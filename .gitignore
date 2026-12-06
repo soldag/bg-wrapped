@@ -1,0 +1,12 @@
+node_modules/
+build/
+coverage/
+*.tsbuildinfo
+*.log
+.DS_Store
+messages.json
+
+# BGStats exports contain personal data
+BGStatsExport.json
+BGStatsExport*.json
+*.bgsplay
