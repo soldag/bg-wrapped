@@ -1,0 +1,596 @@
+/** One descriptor per row of the wrapped-presentation spec, in story order. */
+import type { ReactNode } from "react";
+
+import * as ChapterIntro from "@/components/views/StoryView/cards/ChapterIntroCard";
+import * as FinallyPlayed from "@/components/views/StoryView/cards/collection/FinallyPlayedCard";
+import * as Freeloader from "@/components/views/StoryView/cards/collection/FreeloaderCard";
+import * as InAndOut from "@/components/views/StoryView/cards/collection/InAndOutCard";
+import * as MoneySpent from "@/components/views/StoryView/cards/collection/MoneySpentCard";
+import * as Patience from "@/components/views/StoryView/cards/collection/PatienceCard";
+import * as ShelfOfShame from "@/components/views/StoryView/cards/collection/ShelfOfShameCard";
+import * as ShelfUtilization from "@/components/views/StoryView/cards/collection/ShelfUtilizationCard";
+import * as SoreLoser from "@/components/views/StoryView/cards/collection/SoreLoserCard";
+import * as TryBeforeYouBuy from "@/components/views/StoryView/cards/collection/TryBeforeYouBuyCard";
+import * as PersonalBests from "@/components/views/StoryView/cards/competition/PersonalBestsCard";
+import * as PhotoFinish from "@/components/views/StoryView/cards/competition/PhotoFinishCard";
+import * as Points from "@/components/views/StoryView/cards/competition/PointsCard";
+import * as Rivalry from "@/components/views/StoryView/cards/competition/RivalryCard";
+import * as WinRates from "@/components/views/StoryView/cards/competition/WinRatesCard";
+import * as WinStreak from "@/components/views/StoryView/cards/competition/WinStreakCard";
+import * as DistinctGames from "@/components/views/StoryView/cards/games/DistinctGamesCard";
+import * as FavoriteGame from "@/components/views/StoryView/cards/games/FavoriteGameCard";
+import * as GamingAge from "@/components/views/StoryView/cards/games/GamingAgeCard";
+import * as LateToTheParty from "@/components/views/StoryView/cards/games/LateToThePartyCard";
+import * as Loyal from "@/components/views/StoryView/cards/games/LoyalCard";
+import * as NewToYou from "@/components/views/StoryView/cards/games/NewToYouCard";
+import * as OneHitWonder from "@/components/views/StoryView/cards/games/OneHitWonderCard";
+import * as Revival from "@/components/views/StoryView/cards/games/RevivalCard";
+import * as TimeTraveler from "@/components/views/StoryView/cards/games/TimeTravelerCard";
+import * as TopGamesByTime from "@/components/views/StoryView/cards/games/TopGamesByTimeCard";
+import * as TopGames from "@/components/views/StoryView/cards/games/TopGamesCard";
+import * as BusiestPeriod from "@/components/views/StoryView/cards/plays/BusiestPeriodCard";
+import * as Hours from "@/components/views/StoryView/cards/plays/HoursCard";
+import * as Locations from "@/components/views/StoryView/cards/plays/LocationsCard";
+import * as LongestDay from "@/components/views/StoryView/cards/plays/LongestDayCard";
+import * as Marathon from "@/components/views/StoryView/cards/plays/MarathonCard";
+import * as Online from "@/components/views/StoryView/cards/plays/OnlineCard";
+import * as PlayStreak from "@/components/views/StoryView/cards/plays/PlayStreakCard";
+import * as PlayerCounts from "@/components/views/StoryView/cards/plays/PlayerCountsCard";
+import * as Plays from "@/components/views/StoryView/cards/plays/PlaysCard";
+import * as Badges from "@/components/views/StoryView/cards/profile/BadgesCard";
+import * as Personality from "@/components/views/StoryView/cards/profile/PersonalityCard";
+import * as BusiestDay from "@/components/views/StoryView/cards/social/BusiestDayCard";
+import * as Comeback from "@/components/views/StoryView/cards/social/ComebackCard";
+import * as DiscoveryPartner from "@/components/views/StoryView/cards/social/DiscoveryPartnerCard";
+import * as MostSocialGame from "@/components/views/StoryView/cards/social/MostSocialGameCard";
+import * as NewAcquaintance from "@/components/views/StoryView/cards/social/NewAcquaintanceCard";
+import * as NewPeople from "@/components/views/StoryView/cards/social/NewPeopleCard";
+import * as TopCoPlayers from "@/components/views/StoryView/cards/social/TopCoPlayersCard";
+import {
+  INTRO_DURATION_MS,
+  LONG_DURATION_MS,
+  MEDIUM_DURATION_MS,
+  SHORT_DURATION_MS,
+} from "@/components/views/StoryView/utils/durations";
+import { Period } from "@/components/views/StoryView/utils/enums";
+import type { Streak } from "@/stats/competition/streaks";
+import type { YearStats } from "@/stats/computeYearStats";
+import { CHAPTER_ORDER, Chapter } from "@/types/chapters";
+import { toHours } from "@/utils/hours";
+
+const MIN_STREAK_LENGTH = 3;
+const MIN_LOCATIONS = 2;
+const MIN_RANKING_ROWS = 2;
+const MIN_PERSONAL_BESTS = 2;
+
+interface GameRef {
+  gameId: number;
+}
+
+function hasSameOrder(
+  a: readonly GameRef[],
+  b: readonly GameRef[] | null,
+): boolean {
+  return (
+    b !== null &&
+    a.length === b.length &&
+    a.every((entry, index) => entry.gameId === b[index].gameId)
+  );
+}
+
+export interface CardDescriptor {
+  id: string;
+  chapter: Chapter;
+  durationMs: number;
+  isOwnerOnly?: boolean;
+  render: (stats: YearStats) => ReactNode | null;
+}
+
+function isNonZero(value: number | undefined): boolean {
+  return value !== undefined && value > 0;
+}
+
+function isLongEnough(streak: Streak | undefined): boolean {
+  return streak !== undefined && streak.length >= MIN_STREAK_LENGTH;
+}
+
+const STORY_CARDS: CardDescriptor[] = [
+  {
+    id: "P1",
+    chapter: Chapter.Plays,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.totals &&
+      isNonZero(stats.totals.plays) && <Plays.default totals={stats.totals} />,
+  },
+  {
+    id: "P2",
+    chapter: Chapter.Plays,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.totals?.minutes !== undefined &&
+      isNonZero(toHours(stats.totals.minutes)) && (
+        <Hours.default minutes={stats.totals.minutes} />
+      ),
+  },
+  {
+    id: "P3",
+    chapter: Chapter.Plays,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.months && (
+        <BusiestPeriod.default
+          period={Period.Month}
+          distribution={stats.months}
+        />
+      ),
+  },
+  {
+    id: "P4",
+    chapter: Chapter.Plays,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.weekdays && (
+        <BusiestPeriod.default
+          period={Period.Weekday}
+          distribution={stats.weekdays}
+        />
+      ),
+  },
+  {
+    id: "P5",
+    chapter: Chapter.Plays,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.playStreak &&
+      stats.playStreak.streak.days >= MIN_STREAK_LENGTH && (
+        <PlayStreak.default streak={stats.playStreak} />
+      ),
+  },
+  {
+    id: "P6",
+    chapter: Chapter.Plays,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.longestDay && <LongestDay.default day={stats.longestDay} />,
+  },
+  {
+    id: "P7",
+    chapter: Chapter.Plays,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.marathon && <Marathon.default marathon={stats.marathon} />,
+  },
+  {
+    id: "P8",
+    chapter: Chapter.Plays,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.playerCounts && (
+        <PlayerCounts.default
+          counts={stats.playerCounts}
+          hasDuelistBadge={stats.duelist !== null}
+        />
+      ),
+  },
+  {
+    id: "P10",
+    chapter: Chapter.Plays,
+    durationMs: MEDIUM_DURATION_MS,
+    render: (stats) =>
+      stats.locations &&
+      stats.locations.length >= MIN_LOCATIONS && (
+        <Locations.default locations={stats.locations} />
+      ),
+  },
+  {
+    id: "P11",
+    chapter: Chapter.Plays,
+    durationMs: MEDIUM_DURATION_MS,
+    render: (stats) =>
+      stats.online && (
+        <Online.default
+          online={stats.online}
+          hasDigitalNomadBadge={stats.digitalNomad !== null}
+        />
+      ),
+  },
+  {
+    id: "G1",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.totals &&
+      isNonZero(stats.totals.distinctGames) && (
+        <DistinctGames.default totals={stats.totals} />
+      ),
+  },
+  {
+    id: "G2",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.totals &&
+      isNonZero(stats.totals.newToMe) && (
+        <NewToYou.default totals={stats.totals} />
+      ),
+  },
+  {
+    id: "G3",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.lateToTheParty && (
+        <LateToTheParty.default late={stats.lateToTheParty} />
+      ),
+  },
+  {
+    id: "G4",
+    chapter: Chapter.Games,
+    durationMs: MEDIUM_DURATION_MS,
+    render: (stats) =>
+      stats.topGames &&
+      stats.topGames.length >= MIN_RANKING_ROWS && (
+        <TopGames.default
+          games={stats.topGames}
+          totalPlays={stats.totals?.plays}
+        />
+      ),
+  },
+  {
+    id: "G5",
+    chapter: Chapter.Games,
+    durationMs: MEDIUM_DURATION_MS,
+    render: (stats) =>
+      stats.topGamesByTime &&
+      stats.topGamesByTime.length >= MIN_RANKING_ROWS &&
+      !hasSameOrder(stats.topGamesByTime, stats.topGames) && (
+        <TopGamesByTime.default games={stats.topGamesByTime} />
+      ),
+  },
+  {
+    id: "G6",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.favoriteGame && (
+        <FavoriteGame.default favorite={stats.favoriteGame} />
+      ),
+  },
+  {
+    id: "G7",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) => stats.loyal && <Loyal.default loyal={stats.loyal} />,
+  },
+  {
+    id: "G8",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.revival && <Revival.default revival={stats.revival} />,
+  },
+  {
+    id: "G9",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.oneHitWonder &&
+      isNonZero(stats.oneHitWonder.count) && (
+        <OneHitWonder.default oneHit={stats.oneHitWonder} />
+      ),
+  },
+  {
+    id: "G10",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.gamingAge && <GamingAge.default age={stats.gamingAge} />,
+  },
+  {
+    id: "G11",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.timeTraveler && (
+        <TimeTraveler.default timeTraveler={stats.timeTraveler} />
+      ),
+  },
+  {
+    id: "S1",
+    chapter: Chapter.Social,
+    durationMs: MEDIUM_DURATION_MS,
+    render: (stats) =>
+      stats.coPlayers && <TopCoPlayers.default coPlayers={stats.coPlayers} />,
+  },
+  {
+    id: "S2",
+    chapter: Chapter.Social,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.newPeople &&
+      isNonZero(stats.newPeople.count) && (
+        <NewPeople.default newPeople={stats.newPeople} />
+      ),
+  },
+  {
+    id: "S2a",
+    chapter: Chapter.Social,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.newAcquaintance && (
+        <NewAcquaintance.default acquaintance={stats.newAcquaintance} />
+      ),
+  },
+  {
+    id: "S5a",
+    chapter: Chapter.Social,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.busiestDay && <BusiestDay.default day={stats.busiestDay} />,
+  },
+  {
+    id: "S3",
+    chapter: Chapter.Social,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.comeback && <Comeback.default comeback={stats.comeback} />,
+  },
+  {
+    id: "S5b",
+    chapter: Chapter.Social,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.mostSocialGame && (
+        <MostSocialGame.default social={stats.mostSocialGame} />
+      ),
+  },
+  {
+    id: "S4",
+    chapter: Chapter.Social,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.discoveryPartner && (
+        <DiscoveryPartner.default partner={stats.discoveryPartner} />
+      ),
+  },
+  {
+    id: "C1",
+    chapter: Chapter.Competition,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.winRates &&
+      (stats.winRates.competitive || stats.winRates.coop) && (
+        <WinRates.default winRates={stats.winRates} />
+      ),
+  },
+  {
+    id: "C3",
+    chapter: Chapter.Competition,
+    durationMs: MEDIUM_DURATION_MS,
+    render: (stats) =>
+      stats.rivalry &&
+      stats.rivalry.beats.length + stats.rivalry.losesTo.length > 0 && (
+        <Rivalry.default rivalry={stats.rivalry} />
+      ),
+  },
+  {
+    id: "C4",
+    chapter: Chapter.Competition,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.streaks?.win &&
+      isLongEnough(stats.streaks.win) && (
+        <WinStreak.default streak={stats.streaks.win} />
+      ),
+  },
+  {
+    id: "C8",
+    chapter: Chapter.Competition,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.photoFinish && (
+        <PhotoFinish.default photoFinish={stats.photoFinish} />
+      ),
+  },
+  {
+    id: "C10",
+    chapter: Chapter.Competition,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.points &&
+      isNonZero(stats.points.rawTotal) && (
+        <Points.default points={stats.points} />
+      ),
+  },
+  {
+    id: "C12",
+    chapter: Chapter.Competition,
+    durationMs: MEDIUM_DURATION_MS,
+    render: (stats) =>
+      stats.personalBests &&
+      stats.personalBests.count >= MIN_PERSONAL_BESTS && (
+        <PersonalBests.default personalBests={stats.personalBests} />
+      ),
+  },
+  {
+    id: "K1",
+    chapter: Chapter.Collection,
+    durationMs: MEDIUM_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.inAndOut && (
+        <InAndOut.default
+          flow={stats.inAndOut}
+          hasMarieKondoBadge={stats.marieKondo !== null}
+          hasShoppingSpreeBadge={stats.shoppingSpree !== null}
+        />
+      ),
+  },
+  {
+    id: "K2",
+    chapter: Chapter.Collection,
+    durationMs: SHORT_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.patienceAward && (
+        <Patience.default patience={stats.patienceAward} />
+      ),
+  },
+  {
+    id: "K3",
+    chapter: Chapter.Collection,
+    durationMs: SHORT_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.tryBeforeYouBuy && (
+        <TryBeforeYouBuy.default tryBefore={stats.tryBeforeYouBuy} />
+      ),
+  },
+  {
+    id: "K4",
+    chapter: Chapter.Collection,
+    durationMs: SHORT_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.moneySpent && <MoneySpent.default money={stats.moneySpent} />,
+  },
+  {
+    id: "K10",
+    chapter: Chapter.Collection,
+    durationMs: SHORT_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.soreLoser && <SoreLoser.default soreLoser={stats.soreLoser} />,
+  },
+  {
+    id: "K5",
+    chapter: Chapter.Collection,
+    durationMs: SHORT_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.shelfUtilization &&
+      isNonZero(stats.shelfUtilization.played) && (
+        <ShelfUtilization.default shelf={stats.shelfUtilization} />
+      ),
+  },
+  {
+    id: "K5a",
+    chapter: Chapter.Collection,
+    durationMs: MEDIUM_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.freeloader &&
+      stats.freeloader.games.length >= MIN_RANKING_ROWS && (
+        <Freeloader.default freeloader={stats.freeloader} />
+      ),
+  },
+  {
+    id: "K6",
+    chapter: Chapter.Collection,
+    durationMs: MEDIUM_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.shelfOfShame && <ShelfOfShame.default shame={stats.shelfOfShame} />,
+  },
+  {
+    id: "K7",
+    chapter: Chapter.Collection,
+    durationMs: SHORT_DURATION_MS,
+    isOwnerOnly: true,
+    render: (stats) =>
+      stats.finallyPlayed && (
+        <FinallyPlayed.default finallyPlayed={stats.finallyPlayed} />
+      ),
+  },
+  {
+    id: "R1",
+    chapter: Chapter.Profile,
+    durationMs: LONG_DURATION_MS,
+    render: (stats) =>
+      stats.personality && (
+        <Personality.default personality={stats.personality} />
+      ),
+  },
+  {
+    id: "R1a",
+    chapter: Chapter.Profile,
+    durationMs: LONG_DURATION_MS,
+    render: () => <Badges.default />,
+  },
+];
+
+export const SUMMARY_CARD_ID = "R2";
+const INTRO_IDS: Record<Chapter, string> = {
+  [Chapter.Plays]: "P0",
+  [Chapter.Games]: "G0",
+  [Chapter.Social]: "S0",
+  [Chapter.Competition]: "C0",
+  [Chapter.Collection]: "K0",
+  [Chapter.Profile]: "R0",
+};
+
+export interface StoryCard {
+  id: string;
+  chapter: Chapter;
+  durationMs: number;
+  content: ReactNode;
+  isIntro: boolean;
+  isSummary: boolean;
+}
+
+/** The cards to show: each chapter's cards after its intro, then the summary. */
+export function buildCardSequence(
+  stats: YearStats,
+  cards: readonly CardDescriptor[] = STORY_CARDS,
+): StoryCard[] {
+  const byChapter = new Map(
+    CHAPTER_ORDER.map((chapter): [Chapter, StoryCard[]] => [
+      chapter,
+      cards
+        .filter(
+          (card) =>
+            card.chapter === chapter && (!card.isOwnerOnly || stats.isOwner),
+        )
+        .flatMap((card): StoryCard[] => {
+          const content = card.render(stats);
+          return content === null || content === undefined || content === false
+            ? []
+            : [
+                {
+                  id: card.id,
+                  chapter,
+                  durationMs: card.durationMs,
+                  content,
+                  isIntro: false,
+                  isSummary: false,
+                },
+              ];
+        }),
+    ]).filter(([, chapterCards]) => chapterCards.length > 0),
+  );
+  const chapters = [...byChapter.keys()];
+  const sequence: StoryCard[] = [];
+  for (const [chapter, chapterCards] of byChapter) {
+    sequence.push({
+      id: INTRO_IDS[chapter],
+      chapter,
+      durationMs: INTRO_DURATION_MS,
+      content: <ChapterIntro.default chapter={chapter} chapters={chapters} />,
+      isIntro: true,
+      isSummary: false,
+    });
+    sequence.push(...chapterCards);
+  }
+
+  sequence.push({
+    id: SUMMARY_CARD_ID,
+    chapter: Chapter.Profile,
+    durationMs: 0,
+    content: null,
+    isIntro: false,
+    isSummary: true,
+  });
+  return sequence;
+}
