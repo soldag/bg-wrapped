@@ -1,0 +1,323 @@
+## Purpose
+
+Presents the computed year in review as a Spotify-Wrapped-style story: full-screen cards shown one at a time, ending with a summary card.
+
+## ADDED Requirements
+
+### Requirement: Story card sequence
+After the user selects a year and player, the system SHALL show the review as a sequence of full-screen cards, each focused on one headline stat or badge. Cards SHALL be grouped into chapters in this order: Plays, Games, Social, Competition, Collection, Wrap-up. Plays covers how much, when and where the user played; Games covers which games; Wrap-up holds the personality and the summary. Each chapter SHALL start with a chapter intro card showing the chapter number, its name and a one-line tagline, plus chips for the review's chapters marking the current one. Chapters without cards, such as Collection in a co-player's review, are left out of the numbering and the chips.
+
+#### Scenario: Navigate forward
+- **WHEN** the user taps the right two thirds of the card, swipes left (more than 40 px) or presses the right arrow key
+- **THEN** the next card is shown
+
+#### Scenario: Navigate back
+- **WHEN** the user taps the left third of the card, swipes right or presses the left arrow key
+- **THEN** the previous card is shown
+
+#### Scenario: Toggle play/pause
+- **WHEN** the user clicks the play/pause button at the top right, or presses the space bar
+- **THEN** auto-advance pauses, or resumes if it was paused, with a large play/pause icon flashing in the center; the button shows the play icon while paused; navigating to another card resumes it
+
+#### Scenario: Close
+- **WHEN** the user clicks the close (×) button at the top right
+- **THEN** the story closes and the start screen is shown
+
+#### Scenario: Chapter intro
+- **WHEN** the story reaches the first card of the Social chapter
+- **THEN** a chapter intro card "03 Social" with its tagline is shown before it
+
+### Requirement: Card catalog
+The story SHALL consist of the cards below, in this order. Each card uses one layout type from the design (L1 Big number, L2 Ranking, L3 Featured game, L4 Featured person, L5 Head-to-head, L6 Streak, L7 Distribution, L9 Collection flow) or a one-of-a-kind layout. "Kicker" is the small caps line in the story header: a plain description of what the card measures, never a joke and never a repeat of the badge shown on the card. "Badge" lists the badge shown on top of the card when awarded. "Duration" is the display duration, picked per card from a fixed set: 4 s for chapter intros, 8 s (short), 12 s (medium, for lists and other dense cards) and 15 s (long).
+
+General skip rules, in addition to the "Skip when" column:
+- A card is skipped when its stat is omitted (see Insufficient data handling).
+- An L1 card whose headline number is 0 is skipped, except Gaming age (G10): an age of 0 means the games are typically brand new.
+- A streak card (L6) is skipped when the streak is shorter than 3.
+- A chapter intro is skipped when all cards of its chapter are skipped.
+- Cards marked "owner" are only shown when the subject player is the export owner (see Owner-only stats).
+
+**01 Plays**
+
+| #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P0 | Chapter intro | | intro | "01 Plays" + tagline | | | 4 s |
+| P1 | Plays | Plays | L1 | play count; note: change vs. previous year in percent, "about as many" when it rounds to 0%, as a factor ("2.5× as many") from twice as many, or days played if the previous year had no plays |  |  | 8 s |
+| P2 | Hours | Play time | L1 | total hours; note: whole days, with a playful comparison that fits at least once |  | durations not tracked | 8 s |
+| P3 | Months | Busiest month | L7 | hours per month (plays if durations aren't tracked), busiest highlighted; bar values in whole hours, any play time at least 1 |  |  | 8 s |
+| P4 | Weekdays | Busiest weekday | L7 | hours per weekday (plays if durations aren't tracked), busiest highlighted; bar values as on P3 |  |  | 8 s |
+| P5 | Play streak | Play streak | L6 | longest streak of play days, longest gap as note |  |  | 8 s |
+| P6 | Longest day | Longest day | L1 | hours on the day with the most play time ("hours of play made May 16 your record day"); note: the single game played that day, else the game with more than half of the day's time, else a comparison from 8 h on (workday, transatlantic flight, half a day), else, below 1.5× the average game day, that game days are even in length, else the ratio to the average game day |  | durations not tracked | 8 s |
+| P7 | Marathon | Longest play | L3 | longest single play, as hours and minutes ("5 h 12 min", "5 h" on the hour) |  | durations not tracked | 8 s |
+| P8 | Player counts | Player counts | L7 | plays per player count, counts above 8 in one "8+" bar; the most common count as head, and its own share of all plays in the sentence (when it is above 8, the "8+" bar is highlighted, but the sentence keeps the count's own share); largest table as note | Duelist |  | 8 s |
+| P10 | Locations | Locations | L2 | top locations with plays and play days; note: number of all locations of the year, with a quip by count (up to 3, 4–9, 10 or more) |  | fewer than 2 locations | 12 s |
+| P11 | Online | Online play | L1 | online share of plays; sentence: the online plays with their hours and share of play time, the share highlighted as an ink chip in the chapter color (only the number of plays if durations aren't tracked); top online game as note | Digital Nomad | no online plays | 12 s |
+
+**02 Games**
+
+| #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| G0 | Chapter intro | | intro | "02 Games" + tagline | | | 4 s |
+| G1 | Different games | Different games | L1 | number of distinct games played; date of the 10th different game vs. games most households own as note |  |  | 8 s |
+| G2 | New to you | New to you | L1 | new-to-me games; note: "you stuck to what you know" below 5, the pace in weeks up to 25, in days above, and a joke above one per day |  |  | 8 s |
+| G3 | Late to the party | Late discovery | L3 | featured late discovery, years since its release as fact | Late to the party | not awarded | 8 s |
+| G4 | Top games | Top games | L2 thumb | top 5 games by plays; their share of all plays as note |  | fewer than 2 games | 12 s |
+| G5 | Top games by time | Top games by time | L2 thumb | top 5 games by play time, in hours; the listed game with the longest average play as note (minutes below 1 hour, otherwise hours with one decimal) |  | durations not tracked, fewer than 2 games, or same order as G4 | 12 s |
+| G6 | Favorite game (owner) | Favorite game | L3 | highest-rated game, its rating as note |  | no rated game | 8 s |
+| G7 | Loyal | Most regular game | L3 | game played in the most months |  |  | 8 s |
+| G8 | Revival | Longest break | L3 | game with the longest break ("Back on the table after a long break"), timeline of both dates |  | no game played before the year | 8 s |
+| G9 | One-Hit Wonder | Played once | L1 | games played exactly once |  |  | 8 s |
+| G10 | Gaming age | Gaming age | L1 | gaming age in years ("years old: your games are typically brand new" at 0), share of recent releases as note (a no-hype note at 0 %) |  | no release years | 8 s |
+| G11 | Time Traveler | Oldest game | L3 | oldest game played, years since its release |  | no release years, or oldest game under 10 years | 8 s |
+
+**03 Social**
+
+| #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S0  | Chapter intro | | intro | "03 Social" + tagline | | | 4 s |
+| S1  | Top co-players | Top co-players | L2 | top co-players by hours (by plays when durations aren't tracked), distinct co-players as "+ N more" | | no co-player | 12 s |
+| S2  | New people | New people | L1 | new people met, note by count (1, 2–5, 6–20, 21+) | | | 8 s |
+| S2a | New acquaintance | New acquaintance | L4 | person met this year with the most shared plays, date of the first one | | no one with more than 10 shared plays | 8 s |
+| S5a | Busiest day | Busiest day | L1 | most people on one day, the date and plays as sentence; note: first meetings that day (from 3), else the shared location, else the variety of games | | fewer than 3 people | 8 s |
+| S3  | Comeback | Reunion | L4 | longest reunion, timeline of both dates, reunion game as note | Comeback | no one qualifies | 8 s |
+| S5b | Most social game | Most social game | L3 | game played with the most people | | fewer than 3 people | 8 s |
+| S4  | Discovery partner | Discovery partner | L4 | co-player who discovered the most games with the user | Discovery duo | fewer than 2 shared discoveries or below 25% of the user's new games | 8 s |
+
+**04 Competition**
+
+| #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C0  | Chapter intro | | intro | "04 Competition" + tagline | | | 4 s |
+| C1  | Win rates | Win rates | L5 | the overall win rate across competitive and co-op plays as figure; with both kinds of play, one paper box with a row each for competitive and co-op plays: the record, a bar and the win rate; with only one kind, no box but a sentence naming the kind with its record ("You won 180 competitive plays and lost 120."); as note one standout game: the one whose win rate is further from 50% (the competitive one on a tie) | | no competitive and no co-op play | 8 s |
+| C3  | Rivalry report card | Rivalries | L5 | head-to-head records, nemesis, favorite victim | | no eligible co-player, or every one at exactly 50% | 12 s |
+| C4  | Win streak | Win streak | L6 | longest win streak (competitive and co-op), who or what ended it as note | | | 8 s |
+| C8  | Photo finish | Tiebreaker wins | L1 | tiebreaker wins, the latest 3 listed, then tiebreaker losses | Photo finisher | | 8 s |
+| C10 | Points | Points | L1 | raw point total; as note the main source, or its share of the total when at least 50% | Point hunter or millionaire | no numeric scores | 8 s |
+| C12 | Personal bests | Personal bests | L1 | number of new personal bests; the 3 with the most earlier plays listed without positions, with the new best, its date and the previous best; as note, for the game with the most earlier plays, how many plays it took to break the record since it was last reached | | fewer than 2 new personal bests | 12 s |
+
+**05 Collection** (all cards owner)
+
+| #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| K0  | Chapter intro | | intro | "05 Collection" + tagline | | | 4 s |
+| K1  | In and out | In and out | L9 | acquisitions vs. departures as cover tiles, collection size before and after as note | Marie Kondo or Shopping spree | no acquisitions and no departures | 12 s |
+| K2  | Patience award | Longest wait | L3 | longest wishlist-to-acquisition wait | Test of patience | no wishlisted acquisition after a wait of at least 180 days | 8 s |
+| K3  | Try before you buy | Played before buying | L1 | acquisitions played before; the first 3 by time from first play to acquisition, shortest first, and "+ N more"; note: wins in competitive test plays if at least one, otherwise the total number of test plays | | | 8 s |
+| K4  | Money spent | Money spent | L1 | money spent, price coverage under the headline when incomplete, most expensive purchase as note | | no prices | 8 s |
+| K10 | Sore loser | Sold after losing | L3 | departed game with the worst user record | Sore loser | not awarded | 8 s |
+| K5  | Stocktaking | Shelf utilization | L1 | share of owned base and standalone games played, note by share (<25, <50, <80, <100, 100%) | | | 8 s |
+| K5a | Freeloader | Games not owned | L2 thumb | most played games not owned (in person), their share of in-person plays as note | Freeloader | fewer than 2 such games | 12 s |
+| K6  | Shelf of shame | Shelf of shame | L2 thumb | acquisitions without a play | | none | 12 s |
+| K7  | Finally played | Late first play | L3 | longest wait from acquisition to first play | Finally played | not awarded | 8 s |
+
+**06 Wrap-up**
+
+| #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R0 | Chapter intro | | intro | "06 Wrap-up" + tagline | | | 4 s |
+| R1 | Personality | Gamer personality | personality | 4 axes + title |  |  | 15 s |
+| R1a | Badges | Badges | badges | every badge the review can award (no Collection badges for co-players), earned ones in their chapter color, the rest faded; tapping a badge pauses the story and shows its name and what it takes to earn it |  |  | 15 s |
+| R2 | Summary | | summary | see Summary card |  |  | – |
+
+Badges that are not defined elsewhere SHALL be awarded with these configurable rules: the point badges by the raw point total, only the highest tier reached: Point hunter from 100,000, Point millionaire from 1,000,000; Photo finisher when the user won at least 3 tiebreakers in the year; Freeloader when at least 30% of the year's in-person plays were of games not owned.
+
+#### Scenario: Co-player story
+- **WHEN** the subject player is Nora and the export owner is Hugo
+- **THEN** G6 and all Collection cards, including the Collection chapter intro, are skipped
+
+#### Scenario: Zero headline
+- **WHEN** no new people were met in the year
+- **THEN** card S2 is skipped
+
+#### Scenario: Short streak
+- **WHEN** the longest win streak is 2
+- **THEN** card C4 is skipped
+
+#### Scenario: Badge on card
+- **WHEN** more than 50% of the year's plays had exactly 2 players
+- **THEN** card P8 shows the Duelist badge
+
+### Requirement: Auto-advance and pause
+Each card SHALL advance automatically after its display duration, and the story SHALL stop on the summary card. The display duration SHALL be picked per card from a fixed set, so that cards of the same density stay on screen equally long: 4 seconds for chapter intros, 8 seconds for short cards, 12 seconds for medium ones and 15 seconds for long ones (see Card catalog). Pressing and holding anywhere on the card for more than about 0.2 s SHALL pause the timer until released. The play/pause button at the top right or pressing the space bar SHALL toggle play/pause; the button SHALL show the play icon while paused, and navigating to another card SHALL resume playing. A short tap SHALL always navigate. When the user prefers reduced motion, auto-advance SHALL be off and cards change only on user input.
+
+#### Scenario: Auto-advance
+- **WHEN** the user doesn't interact with a card for its display duration and it is not the summary
+- **THEN** the next card is shown
+
+#### Scenario: Longer duration for dense cards
+- **WHEN** the rivalry report card has the medium duration of 12 seconds
+- **THEN** it advances after 12 seconds, and its progress segment fills over 12 seconds
+
+#### Scenario: Hold to pause
+- **WHEN** the user presses and holds on a card
+- **THEN** the timer stops, the play/pause button shows the play icon, and the timer resumes on release
+
+#### Scenario: Reduced motion
+- **WHEN** the operating system's reduced-motion setting is on
+- **THEN** cards don't advance automatically
+
+### Requirement: Progress bar
+Every story card SHALL show a segmented progress bar at the top with one segment per card in the sequence. Past segments are full, the current one fills over the card's display duration, and future ones are empty. There SHALL be an extra gap between segments where the chapter changes, so the grouping stays visible when cards are skipped. The bar SHALL use the current chapter's color.
+
+#### Scenario: Chapter gap
+- **WHEN** the sequence goes from the last Plays card to the Social intro
+- **THEN** the progress bar shows a wider gap between those two segments
+
+### Requirement: Loading screen
+The same loading screen SHALL be used at two moments:
+1. **Parsing**, after the user picks a file and before the year selection.
+2. **Computing the review**, after the user starts it on the selection screen.
+
+At both moments it shows the same indeterminate animation, with a label for the step: "Counting your plays…" / "Partien werden gezählt …" while parsing, and "Crunching your year…" / "Dein Jahr wird ausgewertet …" while computing.
+
+At both moments, the loading screen SHALL only appear if the work takes longer than 150 ms, and once shown it SHALL stay for at least 600 ms, so it never flashes.
+
+#### Scenario: Fast load
+- **WHEN** parsing takes 80 ms
+- **THEN** no loading screen is shown and the year selection appears directly
+
+#### Scenario: Slow parsing
+- **WHEN** parsing takes 300 ms
+- **THEN** the loading screen appears and stays for at least 600 ms in total
+
+#### Scenario: Slow computation
+- **WHEN** computing Hugo's 2026 review takes 200 ms
+- **THEN** the loading screen appears and stays for at least 600 ms in total
+
+### Requirement: Omit unsupported cards
+A card whose stat is omitted for lack of data SHALL be skipped from the sequence without leaving a gap. If computing a stat throws an error, the stat SHALL be treated as omitted: its card is skipped, the error is logged to the browser console, and the rest of the story is shown.
+
+#### Scenario: Failing stat
+- **WHEN** computing the Points stat throws an error for an unexpected score format
+- **THEN** card C10 is skipped, the error appears in the console, and all other cards are shown
+
+#### Scenario: No rivalries
+- **WHEN** no co-player has 10 decisive plays with the user
+- **THEN** the rivalry report card is not part of the sequence
+
+### Requirement: Readable on phones
+Cards SHALL be legible and fully usable on a phone screen in portrait orientation (width 360 px and up) and on desktop.
+
+On larger screens, the story SHALL keep the same portrait column (at most 420 × 860 px), centered on a dark backdrop, with previous/next arrow buttons beside it.
+
+#### Scenario: Small screen
+- **WHEN** the app is opened at 360×740 px
+- **THEN** every card fits without horizontal scrolling
+
+#### Scenario: Desktop
+- **WHEN** the app is opened at 1440×900 px
+- **THEN** the story is shown as a centered portrait column with arrow buttons, not stretched to the window width
+
+### Requirement: Summary card
+The sequence SHALL end with a summary card showing the year's key numbers:
+- the brand above the year
+- up to six tiles in their chapter's color, so that every chapter is represented: plays and hours (game days when durations aren't tracked), distinct games, distinct co-players, the overall win rate, and base and standalone games acquired in the year (owner only; game days for co-player reviews when hours are shown)
+- the personality title
+- the top 5 games, ranked and without covers: by play time with hours when durations are tracked, otherwise by plays with play counts
+- a bar chart tile in the plays color: play time per month (plays when durations aren't tracked), the busiest month highlighted
+- the app's address as a footnote, so that viewers of the shared image know where to make their own
+
+A row without data, e.g. no personality, SHALL be left out. The summary is not one of the story's cards: it has no progress bar, and shows its content in an ink box on the paper background of the start screen, with its two buttons below the box.
+
+The summary card SHALL have two buttons below the summary content: "Share" on the left and "Replay" on the right. "Replay" restarts the story at its first card for the same year and player. "Share" renders the content of the page shown as a PNG in the browser, in the Instagram story format (9:16, 1080 × 1920 px) regardless of the screen size, and opens the system share sheet with it; where files can't be shared, it downloads the image instead. On devices with a mouse or trackpad, whose share sheets rarely offer social apps, the button reads "Save" and downloads the image directly. The summary content itself SHALL contain no buttons, story controls or cover images, so the image can be rendered without loading anything from other sites. Like every card, the summary SHALL have the close button, which returns to the start screen.
+
+
+#### Scenario: Summary shown
+- **WHEN** the user reaches the end of the story
+- **THEN** the summary card shows the tiles, the personality title, the top 5 games and the months chart
+
+#### Scenario: Replay
+- **WHEN** the user taps "Replay" on the summary card
+- **THEN** the story restarts at its first card with the same year and player
+
+### Requirement: Year and player selection screens
+Before the story, the selection SHALL happen in two steps: first the year, listing each available year with its total number of included plays of all players (partial years labeled), then the player, listing the candidates from the data-import Player selection requirement with play count and a "you" marker on the export owner. When a player other than the export owner is selected, the screen SHALL explain that their review won't include collection stats, naming the owner. The start button SHALL read "Let's go" / "Los geht's"; a back button next to it returns to the year step, and the same back button on the year step returns to the start screen. The left and right arrow keys SHALL act as the back button and the main button (next / start) of the current step.
+
+#### Scenario: Arrow keys
+- **WHEN** the user presses the right arrow key on the year step, then the left arrow key on the player step
+- **THEN** the player step is shown, then the year step again
+
+#### Scenario: Other player selected
+- **WHEN** the user selects Nora while Hugo is the export owner
+- **THEN** the screen shows "Nora's review won't include collection stats, because the collection belongs to Hugo." and the button "Start Nora's 2026"
+
+### Requirement: Game images
+Games SHALL be shown with the cover of the user's own edition when the copy has an image (`copies[].urlThumb` / `copies[].urlImage`), otherwise with the game's cover (`games[].urlThumb` / `games[].urlImage`). Ranking lists (L2) SHALL use the thumbnail; featured-game cards (L3) and the summary card SHALL use the full image. Because the export sometimes stores only a BGG thumbnail (`__small` / `fit-in/200x150`) in a copy's `urlImage`, the full image SHALL be the copy's image when it is full size, otherwise the game's image when it is full size, otherwise whichever image exists (copy first). Images SHALL keep their real aspect ratio. When no image URL exists or the image fails to load, the designed cover placeholder SHALL be shown.
+
+#### Scenario: Own edition
+- **WHEN** Weltstadt's copy has a German-edition image that differs from the game image
+- **THEN** the German-edition cover is shown
+
+#### Scenario: Copy image is only a thumbnail
+- **WHEN** the Marathon card features Galactic Throne, whose copy's `urlImage` is a 200×150 thumbnail and whose game `urlImage` is the full-size original
+- **THEN** the game's full-size cover is shown
+
+#### Scenario: Image fails to load
+- **WHEN** a cover URL returns an error
+- **THEN** the cover placeholder is shown in its place
+
+### Requirement: No player avatars
+Players SHALL be shown by name only. Lists and tables (rankings, head-to-head rows, the player selection, the summary) SHALL NOT show avatars. The featured-person layout (L4) SHALL show the player's name on a tilted "Hello, I'm" name tag instead of a picture.
+
+#### Scenario: Name tag
+- **WHEN** the Comeback card features Konstantin Beispielmann
+- **THEN** her name is shown on a "Hello, I'm" name tag, wrapping to at most two lines and cut off with an ellipsis beyond that
+
+### Requirement: Subject player named
+The selection screen SHALL name the subject player on its start button (see Year and player selection screens), and the story SHALL carry the title "Nora's 2026" / "Noras 2026" as its accessible name. The summary card SHALL NOT name the player: it shows the brand above the year only, so the shared image reads as the viewer's own year. The browser tab title SHALL stay the static "BG Wrapped". The story header SHALL show the current card's kicker instead of a title. There SHALL be no in-app menu to change year or player: to review another year or player, the user loads the file again (e.g. by reloading the page).
+
+#### Scenario: Subject named
+- **WHEN** the subject player is Nora and the language is German
+- **THEN** the story's accessible name is "Noras 2026", and the summary shows "BG Wrapped" above "2026" without her name
+
+#### Scenario: No menu
+- **WHEN** the user is in the story
+- **THEN** there is no control to change year or player
+
+### Requirement: Language selection
+The UI SHALL be available in English and German. The language SHALL be determined only by the browser's preferred languages: the first entry that is English or German (`en*` or `de*`) wins, and English is the fallback. The app SHALL NOT offer a language switcher and SHALL NOT store a language preference.
+
+#### Scenario: German browser
+- **WHEN** the browser's preferred languages are `de-DE, en`
+- **THEN** the app is shown in German
+
+#### Scenario: German as second preference
+- **WHEN** the browser's preferred languages are `fr-FR, de`
+- **THEN** the app is shown in German
+
+#### Scenario: Unsupported language
+- **WHEN** the browser's preferred languages are `fr-FR, es`
+- **THEN** the app is shown in English
+
+#### Scenario: No switcher
+- **WHEN** the user views any screen
+- **THEN** no language switcher is shown
+
+### Requirement: Complete translation
+All UI text SHALL be available in both languages. That includes cards, badge names and conditions, personality titles and descriptions, error messages and the summary card. Names from the export (games, players, locations, expansions) SHALL be shown unchanged.
+
+#### Scenario: Badge in German
+- **WHEN** the language is German and the Marie Kondo badge is shown
+- **THEN** the badge name and condition are German, and the game names stay as exported
+
+### Requirement: Locale-aware formatting
+Numbers, currency amounts, dates, weekday and month names, and plural forms SHALL follow the active language.
+
+#### Scenario: German formatting
+- **WHEN** the language is German and the money spent is 1234 EUR on a Saturday-heavy year
+- **THEN** the amount is shown as "1.234 €" and the busiest weekday as "Samstag"
+
+#### Scenario: English formatting
+- **WHEN** the language is English with the same data
+- **THEN** the amount is shown as "€1,234" and the busiest weekday as "Saturday"
+
+### Requirement: Time spans
+Spans between two dates, such as wishlist to purchase, purchase to first play or ownership, SHALL be shown in days when shorter than a year, and in years with one decimal otherwise ("2,9 Jahre", "2.9 years"), with the unit next to the number in fact boxes, list values and sentences alike. Counts of days that are not a span between two dates, such as streaks or days with plays, SHALL stay in days.
+
+#### Scenario: Under a year
+- **WHEN** a game was owned for 25 days
+- **THEN** the span is shown as "25 days"
+
+#### Scenario: A year or more
+- **WHEN** a game was on the wishlist for 500 days
+- **THEN** the span is shown as "1.4 years"

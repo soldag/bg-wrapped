@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script><style>a{color:#15120F}a:hover{color:#000}</style></helmet>
+<div lang="{{ lang }}" onPointerDown="{{ down }}" onPointerUp="{{ release }}" onPointerLeave="{{ release }}" onClick="{{ tap }}" style="position:relative;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:{{ backdrop }};font-family:'Figtree',sans-serif;color:#15120F;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:pointer">
+<div ref="{{ stageRef }}" style="position:relative;width:100%;max-width:420px;height:100%;max-height:860px;overflow:hidden;container-type:size;border-radius:{{ radius }}">
+
+<sc-if value="{{ isUpload }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FFF4E6;padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px;cursor:default">
+<div style="display:flex;justify-content:space-between;align-items:center;font:800 11px/1 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase"><span>BGStats Wrapped</span><span style="background:#15120F;color:#FFF4E6;padding:5px 9px;border-radius:999px">2026</span></div>
+<div style="display:flex;gap:4px;margin-top:6px"><div style="flex:1;height:10px;border-radius:5px;background:#FF6A3D"></div><div style="flex:1;height:10px;border-radius:5px;background:#FF9BD2"></div><div style="flex:1;height:10px;border-radius:5px;background:#7D95FF"></div><div style="flex:1;height:10px;border-radius:5px;background:#C8F25A"></div><div style="flex:1;height:10px;border-radius:5px;background:#FFD23F"></div></div>
+<div style="font:800 clamp(52px,17cqw,68px)/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;margin-top:6px">Your year<br>on the<br>table.</div>
+<div style="font:600 17px/1.35 'Figtree',sans-serif;text-wrap:pretty">Load your BGStats export and we’ll turn twelve months of plays into a story you can tap through.</div>
+<div style="flex:1"></div>
+<label data-notap="1" style="position:relative;background:#FF6A3D;border-radius:26px;padding:22px 20px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:3px solid #15120F;box-shadow:0 6px 0 #15120F" style-active="transform:translateY(4px);box-shadow:0 2px 0 #15120F">
+<input type="file" accept=".json,.bgsplay,.zip,application/json" onChange="{{ pick }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+<span style="font:800 28px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">Choose your export</span>
+<span style="font:600 13px/1.3 'Figtree',sans-serif">The data file exported from the BGStats app · or drop it here</span>
+</label>
+<div style="display:flex;align-items:center;gap:8px;font:600 12px/1.35 'Figtree',sans-serif;justify-content:center;text-align:center">Read on your device. Nothing is uploaded.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#15120F;color:#FFF4E6;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;cursor:default">
+<div style="display:flex;gap:8px;align-items:flex-end;height:100px"><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#FF6A3D"></div><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#FF9BD2"></div><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#7D95FF"></div><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#C8F25A"></div><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#FFD23F"></div></div>
+<div style="font:800 clamp(44px,15cqw,58px)/0.88 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;text-align:center">Crunching<br>your year…</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FFF4E6;padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px;cursor:default">
+<div style="display:flex;justify-content:space-between;align-items:center;font:800 11px/1 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase"><span>BGStats Wrapped</span><span style="background:#15120F;color:#FFF4E6;padding:5px 9px;border-radius:999px">2026</span></div>
+<div style="position:relative;height:150px;margin-top:10px">
+<div data-fall="1" style="position:absolute;left:6px;bottom:1px;width:62px;height:62px;border-radius:14px;background:#FF6A3D;border:3px solid #15120F;transform:rotate(-8deg)"></div>
+<div data-fall="1" style="position:absolute;left:70px;bottom:0;width:62px;height:62px;border-radius:14px;background:#7D95FF;border:3px solid #15120F;transform:rotate(6deg)"></div>
+<div data-fall="1" style="position:absolute;left:38px;bottom:58px;width:62px;height:62px;border-radius:14px;background:#FF9BD2;border:3px solid #15120F;transform:rotate(-3deg)"></div>
+<div data-fall="1" style="position:absolute;left:150px;bottom:7px;width:62px;height:62px;border-radius:14px;background:#C8F25A;border:3px solid #15120F;transform:rotate(24deg)"></div>
+<div data-fall="1" style="position:absolute;left:226px;bottom:10px;width:62px;height:62px;border-radius:14px;background:#FFD23F;border:3px solid #15120F;transform:rotate(-38deg)"></div>
+<div style="position:absolute;left:0;right:0;bottom:-6px;height:3px;background:#15120F;border-radius:2px"></div>
+</div>
+<div style="font:800 clamp(50px,16.5cqw,64px)/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;margin-top:12px">That file<br>didn’t stack up.</div>
+<div style="font:600 17px/1.35 'Figtree',sans-serif;text-wrap:pretty">We couldn’t read it as a BGStats export. Your plays are fine; this just isn’t the right file.</div>
+<div style="flex:1"></div>
+<label data-notap="1" style="position:relative;background:#FF6A3D;border-radius:26px;padding:22px 20px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:3px solid #15120F;box-shadow:0 6px 0 #15120F" style-active="transform:translateY(4px);box-shadow:0 2px 0 #15120F">
+<input type="file" accept=".json,.bgsplay,.zip,application/json" onChange="{{ pick }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+<span style="font:800 28px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">Choose another file</span>
+</label>
+</div>
+</sc-if>
+
+<sc-if value="{{ isStory }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;right:0;top:0;z-index:5;padding:12px 14px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none">
+<div style="display:flex;gap:3px"><sc-for list="{{ segs }}" as="s" hint-placeholder-count="12"><div style="flex:1;height:5px;border-radius:3px;background:rgba(21,18,15,.22);margin-left:{{ s.ml }};overflow:hidden"><div style="height:100%;width:{{ s.w }};background:#15120F;border-radius:3px"></div></div></sc-for></div>
+<div style="display:flex;justify-content:space-between;align-items:center;font:800 11px/1 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase"><span>{{ chapter }}</span><span style="display:flex;align-items:center;gap:8px"><sc-if value="{{ held }}" hint-placeholder-val="{{ false }}"><span style="background:#15120F;color:#FFF4E6;padding:3px 7px;border-radius:999px;letter-spacing:.08em">❚❚ Paused</span></sc-if>Wrapped ’26</span></div>
+</div>
+
+<sc-if value="{{ k0 }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;background:#FF6A3D;padding:72px 18px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="font:800 36px/0.92 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">2026<br>in plays</div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+<div data-pop="1" style="font:800 clamp(120px,50cqw,210px)/0.8 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.05em;transform-origin:left bottom">400</div>
+<div style="font:700 22px/1.2 'Figtree',sans-serif;margin-top:8px">plays logged this year</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div data-pop="1" style="grid-column:span 2;background:#15120F;color:#FFF4E6;border-radius:20px;padding:14px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="font:800 60px/0.85 'Bricolage Grotesque',sans-serif;font-stretch:75%">300</span><span style="font:700 16px/1.2 'Figtree',sans-serif;text-align:right">hours at the table</span></div>
+<div data-pop="1" style="background:#FFF4E6;border-radius:20px;padding:14px;transform:rotate(-2deg);display:flex;flex-direction:column;gap:4px"><span style="font:800 46px/0.85 'Bricolage Grotesque',sans-serif;font-stretch:75%">120</span><span style="font:700 14px/1.2 'Figtree',sans-serif">different games</span></div>
+<div data-pop="1" style="background:#FFD23F;border-radius:20px;padding:14px;transform:rotate(2deg);display:flex;flex-direction:column;gap:4px"><span style="font:800 46px/0.85 'Bricolage Grotesque',sans-serif;font-stretch:75%">50</span><span style="font:700 14px/1.2 'Figtree',sans-serif">new to you</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ k1 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FF6A3D;padding:70px 14px 18px;display:flex;flex-direction:column;gap:8px">
+<div data-pop="1" style="font:800 46px/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;padding:0 4px 8px;transform-origin:left center">Your top<br>games</div>
+<div data-pop="1" style="background:#15120F;color:#FFF4E6;border-radius:22px;padding:14px;display:grid;grid-template-columns:34px 64px minmax(0,1fr);gap:12px;align-items:center">
+<div style="font:800 64px/0.8 'Bricolage Grotesque',sans-serif;font-stretch:75%;color:#FFD23F">1</div>
+<div style="width:64px;height:64px;border-radius:12px;background:{{ top.slotBg }};display:flex;align-items:center;justify-content:center;overflow:hidden">
+<sc-if value="{{ top.hasImg }}" hint-placeholder-val="{{ true }}"><div style="width:{{ top.tw }};height:{{ top.th }};background:repeating-linear-gradient(135deg,#D9C3A5 0 3px,#EBDAC3 3px 6px);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35)"></div></sc-if>
+<sc-if value="{{ top.noImg }}" hint-placeholder-val="{{ false }}"><div style="font:800 24px/1 'Bricolage Grotesque',sans-serif;color:#15120F">{{ top.mono }}</div></sc-if>
+</div>
+<div style="min-width:0;display:flex;flex-direction:column;gap:6px"><div style="font:700 17px/1.15 'Figtree',sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto">{{ top.name }}</div><div style="display:flex;align-items:baseline;gap:5px"><span style="font:800 32px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;color:#FF6A3D">{{ top.plays }}</span><span style="font:700 12px/1 'Figtree',sans-serif;letter-spacing:.08em;text-transform:uppercase">plays</span></div></div>
+</div>
+<sc-for list="{{ rest }}" as="g" hint-placeholder-count="4">
+<div style="background:#FFF4E6;border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:24px 48px minmax(0,1fr) auto;gap:10px;align-items:center">
+<div style="font:800 30px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">{{ g.rank }}</div>
+<div style="width:48px;height:48px;border-radius:10px;background:{{ g.slotBg }};display:flex;align-items:center;justify-content:center;overflow:hidden">
+<sc-if value="{{ g.hasImg }}" hint-placeholder-val="{{ true }}"><div style="width:{{ g.tw }};height:{{ g.th }};background:repeating-linear-gradient(135deg,#D9C3A5 0 3px,#EBDAC3 3px 6px);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div></sc-if>
+<sc-if value="{{ g.noImg }}" hint-placeholder-val="{{ false }}"><div style="font:800 19px/1 'Bricolage Grotesque',sans-serif;color:#15120F">{{ g.mono }}</div></sc-if>
+</div>
+<div style="font:700 15px/1.2 'Figtree',sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto">{{ g.name }}</div>
+<div style="text-align:right"><div style="font:800 26px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">{{ g.plays }}</div><div style="font:700 10px/1.4 'Figtree',sans-serif;letter-spacing:.08em;text-transform:uppercase">plays</div></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ k2 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FF6A3D;padding:70px 16px 20px;display:flex;flex-direction:column;gap:12px">
+<div data-pop="1" style="font:800 46px/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;padding:0 2px;transform-origin:left center">Your year<br>in rhythm</div>
+<div style="flex:1;min-height:0;background:#FFF4E6;border-radius:22px;padding:16px 12px 12px;display:flex;flex-direction:column;gap:8px">
+<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end">
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="12">
+<div style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0"><span style="font:800 11px/1 'Figtree',sans-serif;opacity:{{ m.vo }}">{{ m.v }}</span><div data-rise="1" style="width:100%;height:{{ m.h }};background:{{ m.c }};border-radius:6px;transform-origin:bottom"></div></div>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px"><sc-for list="{{ months }}" as="m" hint-placeholder-count="12"><span style="font:800 11px/1 'Figtree',sans-serif;text-align:center">{{ m.l }}</span></sc-for></div>
+</div>
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px">
+<div data-pop="1" style="background:#15120F;color:#FFF4E6;border-radius:18px;padding:12px 14px"><div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#FFD23F">Biggest month</div><div style="font:800 30px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;margin-top:6px">December · 52</div></div>
+<div data-pop="1" style="background:#FFF4E6;border-radius:18px;padding:12px 14px"><div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.12em;text-transform:uppercase">Quietest</div><div style="font:800 30px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;margin-top:6px">July · 20</div></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ k3 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FF9BD2;padding:72px 16px 20px;display:flex;flex-direction:column;gap:10px">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:6px 2px 0">Your table</div>
+<div data-pop="1" style="font:800 clamp(130px,52cqw,210px)/0.8 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.05em;transform-origin:left bottom">34</div>
+<div style="font:800 30px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">people sat at<br>your table</div>
+<div data-pop="1" style="align-self:flex-start;background:#FFD23F;border:2.5px solid #15120F;border-radius:999px;padding:7px 12px;font:800 13px/1 'Figtree',sans-serif;transform:rotate(-3deg)">+10 new faces this year</div>
+<div style="flex:1"></div>
+<div style="background:#FFF4E6;border-radius:22px;padding:6px 14px;display:flex;flex-direction:column">
+<sc-for list="{{ friends }}" as="f" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:{{ f.bb }}">
+<div style="width:40px;height:40px;border-radius:50%;background:{{ f.c }};color:#15120F;display:flex;align-items:center;justify-content:center;font:800 17px/1 'Bricolage Grotesque',sans-serif;border:2px solid #15120F">{{ f.ini }}</div>
+<div style="font:700 16px/1.2 'Figtree',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ f.name }}</div>
+<div style="text-align:right"><div style="font:800 24px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">{{ f.n }}</div><div style="font:700 10px/1.3 'Figtree',sans-serif;letter-spacing:.06em;text-transform:uppercase">plays together</div></div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ k4 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FF9BD2;padding:70px 16px 20px;display:flex;flex-direction:column;gap:12px">
+<div data-pop="1" style="font:800 46px/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;padding:0 2px;transform-origin:left center">Your<br>crew</div>
+<div style="flex:1;min-height:0;position:relative">
+<div data-pop="1" style="position:absolute;left:4%;top:8%;width:54%;aspect-ratio:1;border-radius:50%;background:#15120F;color:#FFF4E6;display:flex;align-items:center;justify-content:center;font:800 34px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">You</div>
+<div data-pop="1" style="position:absolute;right:4%;top:2%;width:50%;aspect-ratio:1;border-radius:50%;background:#FF6A3D;border:3px solid #15120F;display:flex;align-items:center;justify-content:center;font:800 34px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;mix-blend-mode:normal">Nora</div>
+<div data-pop="1" style="position:absolute;left:26%;bottom:2%;width:50%;aspect-ratio:1;border-radius:50%;background:#7D95FF;border:3px solid #15120F;display:flex;align-items:center;justify-content:center;font:800 34px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">Emil</div>
+</div>
+<div style="font:700 19px/1.25 'Figtree',sans-serif;text-wrap:pretty">You, Nora and Emil were your most-played group.</div>
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px">
+<div style="background:#15120F;color:#FFF4E6;border-radius:18px;padding:12px 14px"><div style="font:800 36px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">45</div><div style="font:700 12px/1.3 'Figtree',sans-serif">plays together</div></div>
+<div style="background:#FFF4E6;border-radius:18px;padding:12px 14px;min-width:0"><div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.12em;text-transform:uppercase">Go-to game</div><div style="font:800 24px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Secret Street</div></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ k5 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#7D95FF;padding:72px 18px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:6px">You won</div>
+<div data-pop="1" style="font:800 clamp(120px,46cqw,190px)/0.8 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.05em;transform-origin:left bottom">60<span style="margin-left:.12em">%</span></div>
+<div style="font:700 18px/1.3 'Figtree',sans-serif">180 wins in 300 competitive plays.</div>
+<div style="flex:1"></div>
+<div style="background:#FFF4E6;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px">
+<sc-for list="{{ waffle }}" as="w" hint-placeholder-count="100"><div style="aspect-ratio:1;border-radius:4px;background:{{ w.bg }};box-shadow:inset 0 0 0 1.5px #15120F"></div></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;font:700 12px/1.2 'Figtree',sans-serif"><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#15120F"></span>Won</span><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1.5px #15120F"></span>Lost or tied</span></div>
+</div>
+<div data-pop="1" style="background:#15120F;color:#FFF4E6;border-radius:18px;padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font:700 14px/1.2 'Figtree',sans-serif">Most wins in</span><span style="font:800 24px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-align:right">Secret Street · 14</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ k6 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#7D95FF;padding:70px 14px 18px;display:flex;flex-direction:column;gap:8px">
+<div data-pop="1" style="font:800 46px/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;padding:0 4px 8px;transform-origin:left center">Rivalry<br>report card</div>
+<sc-for list="{{ rivals }}" as="r" hint-placeholder-count="4">
+<div style="position:relative;background:{{ r.bg }};color:{{ r.ink }};border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="font:800 20px/1.1 'Figtree',sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.name }}</span><span style="font:800 28px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;font-variant-numeric:tabular-nums;flex:none;white-space:nowrap">{{ r.w }}–{{ r.l }}</span></div>
+<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:14px;border-radius:7px;overflow:hidden;display:flex;border:2px solid {{ r.ink }}"><div style="width:{{ r.pct }};background:{{ r.ink }}"></div></div><span style="font:800 13px/1 'Figtree',sans-serif;width:68px;text-align:right">{{ r.pctL }} wins</span></div>
+<sc-if value="{{ r.nem }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:84px;top:-12px;background:#FF9BD2;color:#15120F;font:800 12px/1 'Figtree',sans-serif;letter-spacing:.12em;padding:6px 10px;border-radius:999px;transform:rotate(6deg);border:2px solid #15120F">NEMESIS</div></sc-if>
+</div>
+</sc-for>
+<div style="flex:1"></div>
+<div data-pop="1" style="font:800 clamp(30px,10cqw,40px)/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;padding:0 4px;transform-origin:left bottom">Oskar is your nemesis.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBadge }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:{{ bd.bg }};padding:84px 18px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+<div data-pop="1" style="position:relative;width:170px;height:170px;flex:none">
+<div style="position:absolute;inset:0;background:#15120F;clip-path:polygon(50% 0%,64.5% 14.9%,85.4% 14.6%,85.1% 35.5%,100% 50%,85.1% 64.5%,85.4% 85.4%,64.5% 85.1%,50% 100%,35.5% 85.1%,14.6% 85.4%,14.9% 64.5%,0% 50%,14.9% 35.5%,14.6% 14.6%,35.5% 14.9%);transform:rotate(8deg)"></div>
+<div style="position:absolute;left:43px;top:43px;width:84px;height:84px;border-radius:18px;border:2px dashed {{ bd.bg }};background:repeating-linear-gradient(135deg,rgba(255,244,230,.16) 0 4px,transparent 4px 9px);display:flex;align-items:center;justify-content:center;font:600 9px/1.2 ui-monospace,Menlo,monospace;color:{{ bd.bg }};letter-spacing:.06em;text-transform:uppercase;box-sizing:border-box">badge<br>icon</div>
+<div style="position:absolute;left:50%;bottom:-6px;transform:translateX(-50%) rotate(-4deg);background:#FFF4E6;border:2.5px solid #15120F;border-radius:999px;padding:7px 14px;font:800 17px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;white-space:nowrap">{{ bd.name }}</div>
+</div>
+<div style="font:700 clamp(18px,6cqw,22px)/1.25 'Figtree',sans-serif;text-wrap:balance;hyphens:auto;margin-top:8px">{{ bd.line }}</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%">
+<sc-for list="{{ bd.chips }}" as="ch" hint-placeholder-count="3">
+<div style="background:{{ ch.bg }};color:{{ ch.ink }};border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font:800 34px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">{{ ch.v }}</span><span style="font:700 11px/1.2 'Figtree',sans-serif;letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere">{{ ch.l }}</span></div>
+</sc-for>
+</div>
+<div style="flex:1"></div>
+<div data-pop="1" style="font:800 clamp(34px,12.5cqw,50px)/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;text-wrap:balance;hyphens:auto">{{ bd.q }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ k9 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#C8F25A;padding:72px 16px 20px;display:flex;flex-direction:column;gap:10px">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:6px 2px 0">Cost of fun</div>
+<div data-pop="1" style="font:800 clamp(96px,36cqw,150px)/0.82 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.04em;transform-origin:left bottom">€0.90</div>
+<div style="font:700 18px/1.25 'Figtree',sans-serif;text-wrap:pretty">per person-hour. That’s <span style="background:#15120F;color:#C8F25A;padding:0 5px;border-radius:5px">8× cheaper</span> than cinema and <span style="background:#15120F;color:#C8F25A;padding:0 5px;border-radius:5px">30× cheaper</span> than a concert.</div>
+<div style="flex:1"></div>
+<div style="background:#FFF4E6;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:5px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;font:700 14px/1 'Figtree',sans-serif"><span>{{ it.label }}</span><span style="font:800 18px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%">{{ it.val }} <span style="opacity:.7">{{ it.x }}</span></span></div>
+<div style="height:22px;border-radius:8px;background:rgba(21,18,15,.08);overflow:hidden"><div data-grow="1" style="height:100%;width:{{ it.w }};background:{{ it.fill }};border-radius:8px;transform-origin:left center"></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ k10 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FFD23F;padding:72px 16px 20px;display:flex;flex-direction:column;gap:10px">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:6px 2px 0">You are</div>
+<div data-pop="1" style="font:800 clamp(54px,19cqw,76px)/0.84 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;transform-origin:left center">The Arena Scout</div>
+<div style="font:700 16px/1.3 'Figtree',sans-serif;text-wrap:pretty">Always hunting for something new, happiest across the table from one sharp opponent.</div>
+<div style="flex:1"></div>
+<sc-for list="{{ traits }}" as="tr" hint-placeholder-count="4">
+<div style="background:{{ tr.bg }};color:{{ tr.ink }};border-radius:18px;padding:11px 14px;display:flex;flex-direction:column;gap:7px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font:800 24px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">{{ tr.name }}</span><span style="font:700 12px/1.2 'Figtree',sans-serif;text-align:right">{{ tr.why }}</span></div>
+<div style="height:8px;border-radius:4px;background:{{ tr.track }};overflow:hidden"><div data-grow="1" style="height:100%;width:{{ tr.v }};background:{{ tr.ink }};border-radius:4px;transform-origin:left"></div></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ k11 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FFD23F;padding:62px 12px 14px;display:flex;flex-direction:column;gap:10px">
+<div ref="{{ shotRef }}" style="flex:1;min-height:0;background:#15120F;color:#FFF4E6;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font:800 84px/0.78 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.04em;color:#FF6A3D">2026</div><div style="font:800 11px/1.3 'Figtree',sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:right">BGStats<br>Wrapped</div></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;color:#15120F">
+<div style="background:#FF6A3D;border-radius:14px;padding:8px 10px"><div style="font:800 32px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">400</div><div style="font:700 11px/1.3 'Figtree',sans-serif">plays</div></div>
+<div style="background:#FF9BD2;border-radius:14px;padding:8px 10px"><div style="font:800 32px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">300h</div><div style="font:700 11px/1.3 'Figtree',sans-serif">played</div></div>
+<div style="background:#C8F25A;border-radius:14px;padding:8px 10px"><div style="font:800 32px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">120</div><div style="font:700 11px/1.3 'Figtree',sans-serif">games</div></div>
+</div>
+<div style="background:#7D95FF;color:#15120F;border-radius:16px;padding:12px">
+<div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase">Personality</div>
+<div style="font:800 32px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;margin:4px 0 8px">The Arena Scout</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px"><span style="background:#15120F;color:#FFF4E6;border-radius:999px;padding:4px 9px;font:700 11px/1.2 'Figtree',sans-serif">Explorer</span><span style="background:#15120F;color:#FFF4E6;border-radius:999px;padding:4px 9px;font:700 11px/1.2 'Figtree',sans-serif">Duelist</span><span style="background:#15120F;color:#FFF4E6;border-radius:999px;padding:4px 9px;font:700 11px/1.2 'Figtree',sans-serif">Rival</span><span style="background:#15120F;color:#FFF4E6;border-radius:999px;padding:4px 9px;font:700 11px/1.2 'Figtree',sans-serif">Snacker</span></div>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px">
+<div style="min-width:0"><div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FFD23F">Top game</div><div style="font:700 15px/1.2 'Figtree',sans-serif;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">Der Bund der Wandernden Krämer</div></div>
+<div style="min-width:0"><div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FFD23F">Top co-player</div><div style="font:700 15px/1.2 'Figtree',sans-serif;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Nora</div></div>
+</div>
+<div style="flex:1"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<sc-for list="{{ sumBadges }}" as="b" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center"><div style="position:relative;width:48px;height:48px"><div style="position:absolute;inset:0;background:{{ b.c }};clip-path:polygon(50% 0%,64.5% 14.9%,85.4% 14.6%,85.1% 35.5%,100% 50%,85.1% 64.5%,85.4% 85.4%,64.5% 85.1%,50% 100%,35.5% 85.1%,14.6% 85.4%,14.9% 64.5%,0% 50%,14.9% 35.5%,14.6% 14.6%,35.5% 14.9%)"></div><div style="position:absolute;left:13px;top:13px;width:22px;height:22px;border-radius:50%;border:1.5px dashed #15120F;background:repeating-linear-gradient(135deg,rgba(21,18,15,.25) 0 2px,transparent 2px 5px);box-sizing:border-box"></div></div><div style="font:700 10.5px/1.2 'Figtree',sans-serif">{{ b.name }}</div></div>
+</sc-for>
+</div>
+</div>
+<button data-notap="1" onClick="{{ save }}" style="flex:none;height:52px;border:none;border-radius:999px;background:#15120F;color:#FFD23F;font:800 17px/1 'Figtree',sans-serif;letter-spacing:.02em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px" style-active="transform:scale(.97)">↓ {{ saveLabel }}</button>
+</div>
+</sc-if>
+</sc-if>
+
+</div>
+<sc-if value="{{ showArrows }}" hint-placeholder-val="{{ false }}">
+<button data-notap="1" onClick="{{ prev }}" aria-label="Previous" style="position:absolute;left:calc(50% - 280px);top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:none;background:#FFF4E6;color:#15120F;font:800 22px/1 'Figtree',sans-serif;cursor:pointer">←</button>
+<button data-notap="1" onClick="{{ next }}" aria-label="Next" style="position:absolute;right:calc(50% - 280px);top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:none;background:#FFF4E6;color:#15120F;font:800 22px/1 'Figtree',sans-serif;cursor:pointer">→</button>
+<div style="position:absolute;left:40px;bottom:32px;color:#FFF4E6;font:600 13px/1.4 'Figtree',sans-serif;opacity:.85">← → keys or click · hold Space to pause</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:360,&quot;height&quot;:740},&quot;start&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:-2,&quot;min&quot;:-2,&quot;max&quot;:11,&quot;tsType&quot;:&quot;number&quot;},&quot;autoplay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;en&quot;,&quot;de&quot;],&quot;default&quot;:&quot;en&quot;,&quot;tsType&quot;:&quot;'en'|'de'&quot;},&quot;edge&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;desktop&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  N = 12;
+  BG = ['#FF6A3D', '#FF6A3D', '#FF6A3D', '#FF9BD2', '#FF9BD2', '#7D95FF', '#7D95FF', '#7D95FF', '#C8F25A', '#C8F25A', '#FFD23F', '#FFD23F'];
+  CH = [0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4];
+  DUR = 6000;
+  state = (() => {
+    const s = this.props.start ?? 0;
+    return { phase: s === -3 ? 'error' : s === -2 ? 'upload' : s === -1 ? 'loading' : 'story', idx: Math.max(0, s), t: 1, lp: s === -1 ? 0.58 : 0, live: !!this.props.autoplay, held: false, prevBg: null, saving: false, toast: '', fileName: s === -3 ? 'IMG_2041.HEIC' : 'BGStatsExport.json', ok: true };
+  })();
+  stageRef = React.createRef();
+  shotRef = React.createRef();
+  componentDidMount() {
+    if (this.state.live && this.state.phase === 'story') this.setState({ t: 0 });
+    this.timer = setInterval(() => this.tick(), 50);
+    if (this.state.phase === 'loading') this.animateLoader();
+    if (this.props.desktop) {
+      this.onKey = e => {
+        if (e.key === 'ArrowRight') this.go(1);
+        if (e.key === 'ArrowLeft') this.go(-1);
+        if (e.key === ' ') { e.preventDefault(); if (!this.state.held) this.setState({ held: true }); }
+      };
+      this.onKeyUp = e => { if (e.key === ' ') this.setState({ held: false }); };
+      window.addEventListener('keydown', this.onKey); window.addEventListener('keyup', this.onKeyUp);
+    }
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer); clearTimeout(this.holdT);
+    if (this.onKey) { window.removeEventListener('keydown', this.onKey); window.removeEventListener('keyup', this.onKeyUp); }
+  }
+  componentDidUpdate(pp, ps) {
+    if (pp.start !== this.props.start) {
+      const s = this.props.start ?? 0;
+      this.setState({ phase: s === -3 ? 'error' : s === -2 ? 'upload' : s === -1 ? 'loading' : 'story', idx: Math.max(0, s), t: 1, lp: s === -1 ? 0.58 : 0 });
+    }
+    if (ps.idx !== this.state.idx || (ps.phase !== this.state.phase && this.state.phase === 'story')) this.animateIn();
+    if (ps.phase !== this.state.phase && this.state.phase === 'loading') this.animateLoader();
+    if (ps.phase !== this.state.phase && this.state.phase === 'error') this.animateError();
+  }
+  tick() {
+    const s = this.state;
+    if (!s.live || s.held) return;
+    if (s.phase === 'loading') {
+      const lp = Math.min(1, s.lp + 50 / 1600);
+      if (s.lp > 0.5 && !s.ok) { this.setState({ phase: 'error', lp: 0 }); }
+      else if (lp >= 1) { this.dir = 1; this.tapPt = { x: 50, y: 50 }; this.setState({ phase: 'story', idx: 0, t: 0, lp: 1, prevBg: '#15120F' }); }
+      else this.setState({ lp });
+    } else if (s.phase === 'story' && s.idx < this.N - 1) {
+      const t = s.t + 50 / this.DUR;
+      if (t >= 1) { this.tapPt = null; this.go(1); } else this.setState({ t });
+    }
+  }
+  animateLoader() {
+    requestAnimationFrame(() => {
+      const el = this.stageRef.current; if (!el) return;
+      el.querySelectorAll('[data-hop]').forEach((n, k) => n.animate([
+        { transform: 'translateY(0) rotate(0deg) scaleY(1)' },
+        { transform: 'translateY(4px) scaleY(.8)', offset: .12 },
+        { transform: 'translateY(-60px) rotate(' + (k % 2 ? -14 : 14) + 'deg) scaleY(1.05)', offset: .45 },
+        { transform: 'translateY(0) rotate(0deg) scaleY(1)', offset: .78 },
+        { transform: 'translateY(0) scaleY(1)' }
+      ], { duration: 900, delay: k * 110, iterations: Infinity, easing: 'cubic-bezier(.4,0,.3,1)' }));
+    });
+  }
+  animateError() {
+    const el = this.stageRef.current; if (!el) return;
+    el.querySelectorAll('[data-fall]').forEach((n, k) => n.animate([
+      { translate: '0 -220px', rotate: '0deg', opacity: 0 },
+      { translate: '0 0', opacity: 1, offset: .6 },
+      { translate: '0 -14px', offset: .78 },
+      { translate: '0 0' }
+    ], { duration: 640, delay: k * 70, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'backwards', composite: 'add' }));
+  }
+  animateIn() {
+    const el = this.stageRef.current; if (!el) return;
+    const p = this.tapPt || { x: this.dir > 0 ? 85 : 15, y: 50 };
+    el.animate([{ clipPath: `circle(0% at ${p.x}% ${p.y}%)` }, { clipPath: `circle(150% at ${p.x}% ${p.y}%)` }], { duration: 560, easing: 'cubic-bezier(.7,0,.2,1)' });
+    el.querySelectorAll('[data-pop]').forEach((n, i) => n.animate([{ transform: 'scale(.4) rotate(-6deg)', opacity: 0 }, { transform: 'scale(1.08) rotate(1deg)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 180 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards', composite: 'add' }));
+    el.querySelectorAll('[data-grow]').forEach((n, i) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 600, delay: 300 + i * 90, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+    el.querySelectorAll('[data-rise]').forEach((n, i) => n.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 500, delay: 250 + i * 40, easing: 'cubic-bezier(.2,.8,.2,1.2)', fill: 'backwards' }));
+  }
+  go(d) {
+    if (this.state.phase !== 'story') return;
+    const n = Math.max(0, Math.min(this.N - 1, this.state.idx + d));
+    if (n === this.state.idx) { if (d < 0) this.setState({ t: this.state.live ? 0 : 1 }); return; }
+    this.dir = d;
+    this.setState({ idx: n, t: this.state.live ? 0 : 1, prevBg: this.BG[this.state.idx], toast: '' });
+  }
+  down = e => {
+    this.sx = e.clientX; this.downAt = Date.now();
+    clearTimeout(this.holdT);
+    if (this.state.phase === 'story') this.holdT = setTimeout(() => this.setState({ held: true }), 220);
+  };
+  release = () => { clearTimeout(this.holdT); if (this.state.held) this.setState({ held: false }); };
+  tap = e => {
+    if (this.state.phase !== 'story') return;
+    if (e.target.closest && e.target.closest('[data-notap]')) return;
+    if (Date.now() - (this.downAt || 0) > 260) return;
+    const dx = e.clientX - (this.sx ?? e.clientX);
+    const r = this.stageRef.current.getBoundingClientRect();
+    if (Math.abs(dx) > 40) { this.tapPt = null; return this.go(dx < 0 ? 1 : -1); }
+    const fx = (e.clientX - r.left) / r.width;
+    this.tapPt = { x: Math.round(fx * 100), y: Math.round((e.clientY - r.top) / r.height * 100) };
+    this.go(fx < 0.33 ? -1 : 1);
+  };
+  startLoading(name, ok) { this.setState({ phase: 'loading', lp: 0, live: true, fileName: name, ok }); }
+  pick = e => {
+    const f = e.target.files && e.target.files[0];
+    const name = f ? f.name : 'BGStatsExport.json';
+    this.startLoading(name, /\.(json|bgsplay|zip)$/i.test(name));
+    e.target.value = '';
+  };
+  sample = e => { e.stopPropagation(); this.startLoading('sample-data.json'); };
+  save = async e => {
+    e.stopPropagation();
+    if (!window.htmlToImage) return this.setState({ toast: 'Still loading…' });
+    this.setState({ saving: true });
+    try {
+      const url = await window.htmlToImage.toPng(this.shotRef.current, { pixelRatio: 3 });
+      const a = document.createElement('a'); a.href = url; a.download = 'bgstats-wrapped-2026.png'; document.body.appendChild(a); a.click(); a.remove();
+      this.setState({ saving: false, toast: 'Saved ✓' });
+    } catch (err) { console.warn(err); this.setState({ saving: false, toast: 'Could not save' }); }
+  };
+  games() {
+    const base = [['Der Bund der Wandernden Krämer', 40, 0.72], ['Secret Street', 25, 1], ['Drift', 13, 1.45], ['Gemfield', 11, 0.62], ['Quizzle', 11, 2.1]];
+    if (this.props.edge) base[2] = ['ESCAPE: Das Spiel – Abenteuer auf Nordland', 13, null];
+    return base.map(([name, plays, ar], k) => {
+      const has = ar != null;
+      const w = has ? (ar >= 1 ? 88 : Math.round(88 * ar)) : 0, h = has ? (ar >= 1 ? Math.round(88 / ar) : 88) : 0;
+      const mono = name.split(/\s+/).map(s => s.replace(/[^A-Za-zÄÖÜäöüß]/g, '')).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('');
+      return { rank: k + 1, name, plays, hasImg: has, noImg: !has, tw: w + '%', th: h + '%', mono, slotBg: has ? (k === 0 ? '#2B2622' : '#F2E2CC') : '#FF9BD2' };
+    });
+  }
+  badge(i, de) {
+    if (i === 7) return de
+      ? { bg: '#7D95FF', kicker: 'Abzeichen freigeschaltet', name: 'Comeback', line: 'Nach 5 Niederlagen in Folge hast du Emil endlich geschlagen.', q: 'Schreib dich nie ab.', chips: [{ v: '5', l: 'Niederlagen in Folge', bg: '#FFF4E6', ink: '#15120F' }, { v: '1', l: 'Sieg danach', bg: '#FFD23F', ink: '#15120F' }, { v: 'Drift', l: 'das Spiel', bg: '#15120F', ink: '#7D95FF' }] }
+      : { bg: '#7D95FF', kicker: 'Badge unlocked', name: 'Comeback', line: 'You beat Emil after 5 losses in a row.', q: 'Never count you out.', chips: [{ v: '5', l: 'losses in a row', bg: '#FFF4E6', ink: '#15120F' }, { v: '1', l: 'win that ended it', bg: '#FFD23F', ink: '#15120F' }, { v: 'Drift', l: 'the game', bg: '#15120F', ink: '#7D95FF' }] };
+    return de
+      ? { bg: '#C8F25A', kicker: 'Abzeichen freigeschaltet', name: 'Marie Kondo', line: '26 Spiele sind in dein Regal eingezogen, 38 sind ausgezogen. Netto −12.', q: 'Macht es dich glücklich?', chips: [{ v: '+26', l: 'eingezogen', bg: '#FFF4E6', ink: '#15120F' }, { v: '−38', l: 'ausgezogen', bg: '#FF6A3D', ink: '#15120F' }, { v: '−12', l: 'netto', bg: '#15120F', ink: '#C8F25A' }] }
+      : { bg: '#C8F25A', kicker: 'Badge unlocked', name: 'Marie Kondo', line: '26 games joined your shelf, 38 left. Net −12.', q: 'Does it spark joy?', chips: [{ v: '+26', l: 'joined', bg: '#FFF4E6', ink: '#15120F' }, { v: '−38', l: 'left', bg: '#FF6A3D', ink: '#15120F' }, { v: '−12', l: 'net', bg: '#15120F', ink: '#C8F25A' }] };
+  }
+  renderVals() {
+    const s = this.state, i = s.idx, de = this.props.lang === 'de', desktop = !!this.props.desktop;
+    const chN = de ? ['Partien', 'Mitspieler', 'Wettkampf', 'Sammlung', 'Profil'] : ['Plays', 'Social', 'Competition', 'Collection', 'Profile'];
+    const games = this.games();
+    const rivals = [['Nora', 96, 60], ['Emil', 50, 35], ['Ida', 16, 8], ['Oskar', 4, 12]].map(([name, w, l]) => {
+      const nem = name === 'Oskar';
+      return { name, w, l, pct: Math.round(w / (w + l) * 100) + '%', pctL: Math.round(w / (w + l) * 100) + '\u202F%', nem, bg: nem ? '#15120F' : '#FFF4E6', ink: nem ? '#FFF4E6' : '#15120F' };
+    });
+    const mv = [36, 30, 34, 28, 32, 25, 20, 24, 33, 41, 45, 52], ml = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    const months = mv.map((v, k) => ({ v, l: ml[k], h: Math.round(v / 52 * 100) + '%', c: k === 11 ? '#15120F' : k === 6 ? 'rgba(21,18,15,.18)' : '#FF6A3D', vo: (k === 11 || k === 6) ? 1 : 0.55 }));
+    return {
+      isUpload: s.phase === 'upload', isLoading: s.phase === 'loading', isStory: s.phase === 'story', isError: s.phase === 'error', fileName: s.fileName,
+      errReason: /\.(json|bgsplay|zip)$/i.test(s.fileName) ? 'No plays found in this file' : 'Not a BGStats export file',
+      k0: i === 0, k1: i === 1, k2: i === 2, k3: i === 3, k4: i === 4, k5: i === 5, k6: i === 6, k9: i === 9, k10: i === 10, k11: i === 11,
+      isBadge: i === 7 || i === 8, bd: this.badge(i, de),
+      lang: de ? 'de' : 'en', chapter: chN[this.CH[i]], held: s.held,
+      segs: this.CH.map((ch, k) => ({ w: k < i ? '100%' : k === i ? Math.round(s.t * 100) + '%' : '0%', ml: k > 0 && this.CH[k - 1] !== ch ? '5px' : '0px' })),
+      top: games[0], rest: games.slice(1), rivals, months,
+      friends: [['Nora', 160, '#FF6A3D'], ['Emil', 85, '#7D95FF'], ['Ida', 24, '#C8F25A']].map(([name, n, c], k) => ({ name, n, c, ini: name[0], bb: k < 2 ? '1.5px solid rgba(21,18,15,.15)' : 'none' })),
+      waffle: Array.from({ length: 100 }, (_, k) => ({ bg: k < 60 ? '#15120F' : 'transparent' })),
+      items: [['Game night', 0.90, ''], ['Cinema', 7.20, '8×'], ['Restaurant', 13.50, '15×'], ['Concert', 27, '30×']].map(([label, v, x], k) => ({ label, x, val: '€' + v.toFixed(2), w: Math.max(4, v / 27 * 100) + '%', fill: k === 0 ? '#FF6A3D' : '#15120F' })),
+      traits: [['Explorer', '50 games new to you', '86%', '#15120F', '#FFF4E6'], ['Duelist', '55\u202F% of plays were 2-player', '72%', '#FFF4E6', '#15120F'], ['Rival', '281 plays vs. your top 4', '64%', '#FFF4E6', '#15120F'], ['Snacker', 'Typical game: 36 min', '58%', '#FFF4E6', '#15120F']].map(([name, why, v, bg, ink]) => ({ name, why, v, bg, ink, track: bg === '#15120F' ? 'rgba(255,244,230,.2)' : 'rgba(21,18,15,.12)' })),
+      sumBadges: [{ name: 'Marie Kondo', c: '#C8F25A' }, { name: 'Comeback', c: '#7D95FF' }, { name: 'Late to the party', c: '#FF9BD2' }],
+      desktop, showArrows: desktop && s.phase === 'story', radius: desktop ? '28px' : '0px',
+      backdrop: desktop ? '#15120F' : (s.phase !== 'story' ? '#15120F' : (s.prevBg || this.BG[i])),
+      saveLabel: s.saving ? 'Saving…' : (s.toast || 'Save image'),
+      stageRef: this.stageRef, shotRef: this.shotRef,
+      down: this.down, release: this.release, tap: this.tap, save: this.save, pick: this.pick, sample: this.sample,
+      prev: e => { e.stopPropagation(); this.tapPt = null; this.go(-1); },
+      next: e => { e.stopPropagation(); this.tapPt = null; this.go(1); }
+    };
+  }
+}
+</script>
+</body>
+</html>

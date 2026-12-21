@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>a{color:#15120F}a:hover{color:#000}</style></helmet>
+<div lang="{{ lang }}" onPointerDown="{{ down }}" onPointerUp="{{ release }}" onPointerLeave="{{ release }}" onClick="{{ tap }}" style="position:relative;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:{{ backdrop }};font-family:'Figtree',sans-serif;color:#15120F;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:pointer">
+<div ref="{{ stageRef }}" style="position:relative;width:100%;max-width:420px;height:100%;max-height:860px;overflow:hidden;container-type:size;border-radius:{{ radius }}">
+
+<sc-if value="{{ isLoad }}" hint-placeholder-val="{{ false }}">
+<div onDragOver="{{ dragOver }}" onDragLeave="{{ dragLeave }}" onDrop="{{ drop }}" style="position:absolute;inset:0;background:#FFF4E6;padding:18px 18px 18px;display:flex;flex-direction:column;gap:12px;cursor:default">
+<div style="display:flex;justify-content:space-between;align-items:center;font:800 11px/1 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase"><span>BGStats Wrapped</span></div>
+<div style="display:flex;gap:4px;margin-top:4px"><div style="flex:1;height:10px;border-radius:5px;background:#FF6A3D"></div><div style="flex:1;height:10px;border-radius:5px;background:#FF9BD2"></div><div style="flex:1;height:10px;border-radius:5px;background:#7D95FF"></div><div style="flex:1;height:10px;border-radius:5px;background:#C8F25A"></div><div style="flex:1;height:10px;border-radius:5px;background:#FFD23F"></div></div>
+<div style="font:800 clamp(50px,16.5cqw,66px)/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;margin-top:6px">Your year<br>on the<br>table.</div>
+<div style="font:600 16px/1.35 'Figtree',sans-serif;text-wrap:pretty">Load your BG Stats export and tap through your year in board games.</div>
+<div style="font:500 14px/1.45 'Figtree',sans-serif;text-wrap:pretty">To export, open BG Stats and go to Settings → Export, import and backup → Mail or share Export. You’ll get a file called <b>BGStatsExport.json</b>.</div>
+<div style="flex:1"></div>
+<label data-notap="1" style="position:relative;background:{{ dropBg }};color:{{ dropInk }};border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:3px {{ dropBorder }} #15120F;box-shadow:0 6px 0 #15120F;min-height:96px;justify-content:center;box-sizing:border-box" style-active="transform:translateY(4px);box-shadow:0 2px 0 #15120F">
+<input type="file" accept=".json,application/json" onChange="{{ pick }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+<span style="font:800 28px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">{{ dropTitle }}</span>
+<span style="font:600 13px/1.3 'Figtree',sans-serif">{{ dropSub }}</span>
+</label>
+<div style="font:700 12.5px/1.35 'Figtree',sans-serif;text-align:center">Your file never leaves this device.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isYear }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FFF4E6;padding:18px;display:flex;flex-direction:column;gap:10px;cursor:default">
+<div style="font:800 11px/1 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase">BGStats Wrapped</div>
+<div style="font:800 46px/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;margin-top:6px">Which year?</div>
+<div style="font:600 15px/1.35 'Figtree',sans-serif;min-height:40px;text-wrap:pretty">Your export has plays from 5 years.</div>
+<div role="radiogroup" aria-label="Year" style="display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{ years }}" as="y" hint-placeholder-count="5">
+<button data-notap="1" role="radio" aria-checked="{{ y.on }}" onClick="{{ y.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px;background:{{ y.bg }};color:{{ y.ink }};border:3px solid #15120F;border-radius:16px;padding:0 12px 0 14px;cursor:pointer;text-align:left;font-family:'Figtree',sans-serif;box-sizing:border-box">
+<span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="font:800 22px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%">{{ y.year }}</span><sc-if value="{{ y.partial }}" hint-placeholder-val="{{ false }}"><span style="flex:none;font:800 10px/1 'Figtree',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#FFD23F;color:#15120F;padding:4px 7px;border-radius:999px">until Sep 14</span></sc-if></span>
+<span style="display:flex;align-items:center;gap:10px;flex:none"><span style="font:700 13px/1 'Figtree',sans-serif">{{ y.plays }} plays</span><span style="width:20px;height:20px;border-radius:50%;border:2.5px solid {{ y.ink }};display:flex;align-items:center;justify-content:center;box-sizing:border-box"><span style="width:10px;height:10px;border-radius:50%;background:{{ y.dot }}"></span></span></span>
+</button>
+</sc-for>
+</div>
+<div style="flex:1"></div>
+<button data-notap="1" onClick="{{ toPlayer }}" style="background:#FF6A3D;border-radius:26px;padding:20px;border:3px solid #15120F;box-shadow:0 6px 0 #15120F;cursor:pointer;text-align:left;font:800 28px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;color:#15120F" style-active="transform:translateY(4px);box-shadow:0 2px 0 #15120F">Next</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPlayer }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FFF4E6;padding:18px;display:flex;flex-direction:column;gap:10px;cursor:default">
+<div style="display:flex;justify-content:space-between;align-items:center;font:800 11px/1 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase"><span>BGStats Wrapped</span><button data-notap="1" onClick="{{ toYear }}" style="background:transparent;border:none;padding:0;font:800 11px/1 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#15120F;cursor:pointer;min-height:24px">← {{ yearSel }}</button></div>
+<div style="font:800 46px/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;margin-top:6px">Whose year?</div>
+<div role="status" style="font:600 15px/1.35 'Figtree',sans-serif;min-height:40px;text-wrap:pretty">{{ playerSub }}</div>
+<div role="radiogroup" aria-label="Player" style="display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{ players }}" as="p" hint-placeholder-count="5">
+<button data-notap="1" role="radio" aria-checked="{{ p.on }}" onClick="{{ p.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px;background:{{ p.bg }};color:{{ p.ink }};border:3px solid #15120F;border-radius:16px;padding:0 12px 0 14px;cursor:pointer;text-align:left;font-family:'Figtree',sans-serif;box-sizing:border-box">
+<span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="font:800 22px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span><sc-if value="{{ p.you }}" hint-placeholder-val="{{ false }}"><span style="flex:none;font:800 10px/1 'Figtree',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#FFD23F;color:#15120F;padding:4px 7px;border-radius:999px">you</span></sc-if></span>
+<span style="display:flex;align-items:center;gap:10px;flex:none"><span style="font:700 13px/1 'Figtree',sans-serif;font-variant-numeric:tabular-nums">{{ p.plays }} plays</span><span style="width:20px;height:20px;border-radius:50%;border:2.5px solid {{ p.ink }};display:flex;align-items:center;justify-content:center;box-sizing:border-box"><span style="width:10px;height:10px;border-radius:50%;background:{{ p.dot }}"></span></span></span>
+</button>
+</sc-for>
+</div>
+<div style="flex:1"></div>
+<button data-notap="1" onClick="{{ wrap }}" style="background:#FF6A3D;border-radius:26px;padding:20px;border:3px solid #15120F;box-shadow:0 6px 0 #15120F;cursor:pointer;text-align:left;font:800 28px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;color:#15120F;overflow-wrap:anywhere" style-active="transform:translateY(4px);box-shadow:0 2px 0 #15120F">Start {{ playerSel }}’s {{ yearSel }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#15120F;color:#FFF4E6;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;cursor:default">
+<div style="display:flex;gap:8px;align-items:flex-end;height:100px"><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#FF6A3D"></div><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#FF9BD2"></div><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#7D95FF"></div><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#C8F25A"></div><div data-hop="1" style="width:34px;height:34px;border-radius:10px;background:#FFD23F"></div></div>
+<div style="font:800 clamp(44px,15cqw,58px)/0.88 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;text-align:center">Crunching<br>your year…</div>
+<div style="font:700 15px/1 'Figtree',sans-serif;font-variant-numeric:tabular-nums">{{ cntPlays }} plays · {{ cntGames }} games</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#FFF4E6;padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px;cursor:default">
+<div style="font:800 11px/1 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase">BGStats Wrapped</div>
+<div style="position:relative;height:150px;margin-top:10px">
+<div data-fall="1" style="position:absolute;left:6px;bottom:1px;width:62px;height:62px;border-radius:14px;background:#FF6A3D;border:3px solid #15120F;transform:rotate(-8deg)"></div>
+<div data-fall="1" style="position:absolute;left:70px;bottom:0;width:62px;height:62px;border-radius:14px;background:#7D95FF;border:3px solid #15120F;transform:rotate(6deg)"></div>
+<div data-fall="1" style="position:absolute;left:38px;bottom:58px;width:62px;height:62px;border-radius:14px;background:#FF9BD2;border:3px solid #15120F;transform:rotate(-3deg)"></div>
+<div data-fall="1" style="position:absolute;left:150px;bottom:7px;width:62px;height:62px;border-radius:14px;background:#C8F25A;border:3px solid #15120F;transform:rotate(24deg)"></div>
+<div data-fall="1" style="position:absolute;left:226px;bottom:10px;width:62px;height:62px;border-radius:14px;background:#FFD23F;border:3px solid #15120F;transform:rotate(-38deg)"></div>
+<div style="position:absolute;left:0;right:0;bottom:-6px;height:3px;background:#15120F;border-radius:2px"></div>
+</div>
+<div style="font:800 40px/0.9 'Bricolage Grotesque',sans-serif;font-size:{{ err.fs }};font-stretch:75%;letter-spacing:-.01em;text-transform:uppercase;margin-top:12px;text-wrap:balance">{{ err.head }}</div>
+<div style="font:600 17px/1.35 'Figtree',sans-serif;text-wrap:pretty">{{ err.body }}</div>
+<div style="flex:1"></div>
+<label data-notap="1" style="position:relative;background:#FF6A3D;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:3px solid #15120F;box-shadow:0 6px 0 #15120F" style-active="transform:translateY(4px);box-shadow:0 2px 0 #15120F">
+<input type="file" accept=".json,application/json" onChange="{{ pick }}" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+<span style="font:800 28px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">{{ err.cta }}</span>
+</label>
+</div>
+</sc-if>
+
+<sc-if value="{{ isStory }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;background:{{ c.bg }};padding:70px 16px 20px;display:flex;flex-direction:column;gap:12px">
+
+<sc-if value="{{ c.hasBadge }}" hint-placeholder-val="{{ false }}">
+<div data-pop="1" style="display:flex;align-items:center;gap:12px;transform-origin:left center">
+<div style="position:relative;width:68px;height:68px;flex:none"><div style="position:absolute;inset:0;background:#15120F;clip-path:polygon(50% 0%,64.5% 14.9%,85.4% 14.6%,85.1% 35.5%,100% 50%,85.1% 64.5%,85.4% 85.4%,64.5% 85.1%,50% 100%,35.5% 85.1%,14.6% 85.4%,14.9% 64.5%,0% 50%,14.9% 35.5%,14.6% 14.6%,35.5% 14.9%);transform:rotate(8deg)"></div><div style="position:absolute;left:19px;top:19px;width:30px;height:30px;border-radius:8px;border:1.5px dashed {{ c.bg }};background:repeating-linear-gradient(135deg,rgba(255,244,230,.2) 0 3px,transparent 3px 6px);box-sizing:border-box"></div></div>
+<div style="background:#FFF4E6;border:2.5px solid #15120F;border-radius:999px;padding:7px 14px;font:800 20px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;transform:rotate(-3deg);min-width:0">{{ c.badge }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ L.big }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:4px">{{ c.kicker }}</div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0">
+<div data-pop="1" style="font:800 200px/0.8 'Bricolage Grotesque',sans-serif;font-size:{{ c.numFs }};font-stretch:75%;letter-spacing:-.04em;transform-origin:left bottom;white-space:nowrap">{{ c.num }}</div>
+<div style="font:800 40px/0.95 'Bricolage Grotesque',sans-serif;font-size:{{ c.headFs }};font-stretch:75%;text-transform:uppercase;margin-top:14px;text-wrap:balance;hyphens:auto">{{ c.head }}</div>
+<sc-if value="{{ c.sub }}" hint-placeholder-val="{{ false }}"><div style="font:700 18px/1.3 'Figtree',sans-serif;margin-top:10px;text-wrap:pretty">{{ c.sub }}</div></sc-if>
+</div>
+<sc-if value="{{ c.note }}" hint-placeholder-val="{{ false }}"><div data-pop="1" style="align-self:flex-start;background:#15120F;color:#FFF4E6;border-radius:14px;padding:10px 14px;font:700 14px/1.3 'Figtree',sans-serif;transform:rotate(-1.5deg)">{{ c.note }}</div></sc-if>
+</sc-if>
+
+<sc-if value="{{ L.rank }}" hint-placeholder-val="{{ false }}">
+<div data-pop="1" style="font:800 46px/0.86 'Bricolage Grotesque',sans-serif;font-size:{{ c.titleFs }};font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;padding:0 2px 6px;transform-origin:left center;text-wrap:balance">{{ c.title }}</div>
+<div data-pop="1" style="background:#15120F;color:#FFF4E6;border-radius:22px;padding:14px;display:grid;grid-template-columns:{{ c.topCols }};gap:12px;align-items:center">
+<div style="font:800 64px/0.8 'Bricolage Grotesque',sans-serif;font-stretch:75%;color:#FFD23F">1</div>
+<sc-if value="{{ c.hasSlot }}" hint-placeholder-val="{{ true }}"><div style="width:64px;height:64px;border-radius:{{ top.rad }};background:{{ top.slotBg }};box-shadow:{{ top.ring }};display:flex;align-items:center;justify-content:center;overflow:hidden">
+<sc-if value="{{ top.hasImg }}" hint-placeholder-val="{{ true }}"><div style="width:{{ top.tw }};height:{{ top.th }};background:repeating-linear-gradient(135deg,#D9C3A5 0 3px,#EBDAC3 3px 6px);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35)"></div></sc-if>
+<sc-if value="{{ top.hasText }}" hint-placeholder-val="{{ false }}"><div style="font:800 26px/1 'Bricolage Grotesque',sans-serif;color:{{ top.txt }}">{{ top.ini }}</div></sc-if>
+</div></sc-if>
+<div style="min-width:0;display:flex;flex-direction:column;gap:6px"><div style="font:700 17px/1.15 'Figtree',sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto">{{ top.name }}</div><div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap"><span style="font:800 32px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;color:{{ c.bg }}">{{ top.v }}</span><span style="font:700 12px/1 'Figtree',sans-serif;letter-spacing:.08em;text-transform:uppercase">{{ c.unit }}</span></div></div>
+</div>
+<sc-for list="{{ rest }}" as="g" hint-placeholder-count="4">
+<div style="background:#FFF4E6;border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:{{ c.restCols }};gap:10px;align-items:center">
+<div style="font:800 30px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">{{ g.rank }}</div>
+<sc-if value="{{ c.hasSlot }}" hint-placeholder-val="{{ true }}"><div style="width:48px;height:48px;border-radius:{{ g.rad }};background:{{ g.slotBg }};box-shadow:{{ g.ring }};display:flex;align-items:center;justify-content:center;overflow:hidden">
+<sc-if value="{{ g.hasImg }}" hint-placeholder-val="{{ true }}"><div style="width:{{ g.tw }};height:{{ g.th }};background:repeating-linear-gradient(135deg,#D9C3A5 0 3px,#EBDAC3 3px 6px);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div></sc-if>
+<sc-if value="{{ g.hasText }}" hint-placeholder-val="{{ false }}"><div style="font:800 19px/1 'Bricolage Grotesque',sans-serif;color:{{ g.txt }}">{{ g.ini }}</div></sc-if>
+</div></sc-if>
+<div style="font:700 15px/1.2 'Figtree',sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto">{{ g.name }}</div>
+<div style="text-align:right"><div style="font:800 26px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">{{ g.v }}</div><div style="font:700 10px/1.4 'Figtree',sans-serif;letter-spacing:.08em;text-transform:uppercase">{{ c.unitShort }}</div></div>
+</div>
+</sc-for>
+<div style="flex:1"></div>
+<sc-if value="{{ c.footnote }}" hint-placeholder-val="{{ false }}"><div style="font:700 14px/1.3 'Figtree',sans-serif;padding:0 4px">{{ c.footnote }}</div></sc-if>
+</sc-if>
+
+<sc-if value="{{ L.feature }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:4px">{{ c.kicker }}</div>
+<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center">
+<sc-if value="{{ c.hasCover }}" hint-placeholder-val="{{ true }}"><div data-pop="1" style="width:{{ c.cw }};height:{{ c.chh }};background:repeating-linear-gradient(135deg,#D9C3A5 0 5px,#EBDAC3 5px 10px);border-radius:10px;border:3px solid #15120F;box-shadow:8px 8px 0 #15120F;transform:rotate(-3deg);display:flex;align-items:flex-end;justify-content:flex-start;padding:8px;box-sizing:border-box"><span style="font:600 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,244,230,.85);padding:3px 5px;border-radius:3px">box cover</span></div></sc-if>
+<sc-if value="{{ c.noCover }}" hint-placeholder-val="{{ false }}"><div data-pop="1" style="width:210px;height:210px;border-radius:22px;background:#15120F;border:3px solid #15120F;box-shadow:8px 8px 0 rgba(21,18,15,.35);transform:rotate(-3deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background-image:repeating-linear-gradient(135deg,rgba(255,244,230,.06) 0 6px,transparent 6px 14px)"><span style="font:800 96px/0.8 'Bricolage Grotesque',sans-serif;font-stretch:75%;color:{{ c.bg }}">{{ c.ini }}</span><span style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FFF4E6">No cover yet</span></div></sc-if>
+</div>
+<div style="font:800 40px/0.92 'Bricolage Grotesque',sans-serif;font-size:{{ c.nameFs }};font-stretch:75%;text-transform:uppercase;text-wrap:balance;hyphens:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">{{ c.name }}</div>
+<div data-pop="1" style="background:#15120F;color:#FFF4E6;border-radius:18px;padding:12px 14px;display:flex;align-items:baseline;gap:12px;transform-origin:left center"><span style="font:800 40px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;color:{{ c.bg }};flex:none">{{ c.factBig }}</span><span style="font:700 14px/1.25 'Figtree',sans-serif">{{ c.factLabel }}</span></div>
+<sc-if value="{{ c.hasRunners }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase">Runners-up</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><sc-for list="{{ c.runners }}" as="ru" hint-placeholder-count="2"><div style="background:#FFF4E6;border-radius:14px;padding:8px;display:flex;align-items:center;gap:8px;min-width:0"><div style="width:34px;height:34px;flex:none;border-radius:8px;background:#F2E2CC;display:flex;align-items:center;justify-content:center"><div style="width:{{ ru.tw }};height:{{ ru.th }};background:repeating-linear-gradient(135deg,#D9C3A5 0 2px,#EBDAC3 2px 4px);border-radius:2px"></div></div><span style="font:700 12.5px/1.15 'Figtree',sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ ru.name }}</span></div></sc-for></div></div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ L.person }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:4px">{{ c.kicker }}</div>
+<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 4px">
+<div data-pop="1" style="width:84%;background:#FFF4E6;border:2.5px solid #15120F;border-radius:18px;box-shadow:4px 4px 0 #15120F;transform:rotate(-2deg);overflow:hidden;display:flex;flex-direction:column">
+<div style="background:#15120F;color:#FFF4E6;padding:9px 14px"><span style="font:800 18px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">Hello, I’m</span></div>
+<div style="padding:14px 14px 16px;min-height:96px;display:flex;align-items:center"><div style="font:800 64px/0.88 'Bricolage Grotesque',sans-serif;font-size:{{ c.tagFs }};font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;overflow-wrap:anywhere">{{ c.name }}</div></div>
+<div style="height:10px;background:#FFD23F;border-top:2.5px solid #15120F"></div>
+</div>
+</div>
+<div data-pop="1" style="background:#15120F;color:#FFF4E6;border-radius:18px;padding:12px 14px;display:flex;align-items:baseline;gap:12px"><span style="font:800 44px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;color:{{ c.bg }};flex:none">{{ c.factBig }}</span><span style="font:700 14px/1.25 'Figtree',sans-serif">{{ c.factLabel }}</span></div>
+<sc-if value="{{ c.line }}" hint-placeholder-val="{{ false }}"><div style="font:700 17px/1.3 'Figtree',sans-serif;text-wrap:pretty;padding:0 2px">{{ c.line }}</div></sc-if>
+</sc-if>
+
+<sc-if value="{{ L.h2h }}" hint-placeholder-val="{{ false }}">
+<div data-pop="1" style="font:800 46px/0.86 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;padding:0 2px 8px;transform-origin:left center">Rivalry<br>report card</div>
+<sc-for list="{{ c.rivals }}" as="r" hint-placeholder-count="4">
+<div style="position:relative;background:{{ r.bg }};color:{{ r.ink }};border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center">
+<span style="font:800 19px/1.1 'Figtree',sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.name }}</span>
+<span style="font:800 28px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;font-variant-numeric:tabular-nums;white-space:nowrap">{{ r.w }}–{{ r.l }}</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:12px;border-radius:6px;overflow:hidden;display:flex;border:2px solid {{ r.ink }}"><div style="width:{{ r.pct }};background:{{ r.ink }}"></div></div><span style="font:800 13px/1 'Figtree',sans-serif;width:72px;text-align:right">{{ r.pctL }} wins</span></div>
+<sc-if value="{{ r.tag }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:78px;top:-11px;background:{{ r.tagBg }};color:#15120F;font:800 11px/1 'Figtree',sans-serif;letter-spacing:.12em;padding:6px 10px;border-radius:999px;transform:rotate(5deg);border:2px solid #15120F">{{ r.tag }}</div></sc-if>
+</div>
+</sc-for>
+<div style="flex:1"></div>
+<div data-pop="1" style="font:800 30px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;padding:0 2px;transform-origin:left bottom;text-wrap:balance">Oskar is your nemesis. Ida is your favorite victim.</div>
+</sc-if>
+
+<sc-if value="{{ L.streak }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:4px">{{ c.kicker }}</div>
+<div data-pop="1" style="font:800 200px/0.8 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.05em;transform-origin:left bottom;margin-top:8px">{{ c.num }}</div>
+<div style="font:800 40px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase">{{ c.head }}</div>
+<div style="flex:1"></div>
+<div style="background:#FFF4E6;border-radius:22px;padding:16px 14px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;gap:5px"><sc-for list="{{ c.chain }}" as="u" hint-placeholder-count="10"><div data-tile="1" style="width:{{ c.cell }};height:{{ c.cell }};border-radius:9px;background:#15120F;color:{{ c.bg }};display:flex;align-items:center;justify-content:center;font:800 17px/1 'Bricolage Grotesque',sans-serif">{{ u.g }}</div></sc-for></div>
+<div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center">
+<span style="font:800 15px/1 'Figtree',sans-serif">{{ c.from }}</span>
+<div style="position:relative;height:12px"><div style="position:absolute;left:0;right:0;top:5px;height:2.5px;background:#15120F"></div><div style="position:absolute;left:0;top:0;width:2.5px;height:12px;background:#15120F"></div><div style="position:absolute;right:0;top:0;width:2.5px;height:12px;background:#15120F"></div></div>
+<span style="font:800 15px/1 'Figtree',sans-serif">{{ c.to }}</span>
+</div>
+<div style="font:700 13px/1.2 'Figtree',sans-serif;text-align:center;margin-top:-6px">{{ c.span }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ L.dist }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:4px">{{ c.kicker }}</div>
+<div data-pop="1" style="font:800 clamp(64px,22cqw,88px)/0.85 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;letter-spacing:-.02em;transform-origin:left bottom">{{ c.head }}</div>
+<div style="font:700 18px/1.3 'Figtree',sans-serif">{{ c.sub }}</div>
+<div style="flex:1;min-height:0;background:#FFF4E6;border-radius:22px;padding:16px 12px 12px;display:flex;flex-direction:column;gap:8px">
+<div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end">
+<sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="7"><div style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0"><span style="font:800 13px/1 'Figtree',sans-serif">{{ b.v }}</span><div data-rise="1" style="width:100%;height:{{ b.h }};background:{{ b.c }};border-radius:8px;transform-origin:bottom"></div></div></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px"><sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="7"><span style="font:800 11px/1 'Figtree',sans-serif;text-align:center;letter-spacing:.04em;text-transform:uppercase">{{ b.l }}</span></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ L.compare }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:4px">{{ c.kicker }}</div>
+<div data-pop="1" style="font:800 clamp(90px,34cqw,140px)/0.82 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.04em;transform-origin:left bottom">€0.90</div>
+<div style="font:700 17px/1.25 'Figtree',sans-serif;text-wrap:pretty">per person-hour. That’s <span style="background:#15120F;color:{{ c.bg }};padding:0 5px;border-radius:5px">8× cheaper</span> than cinema and <span style="background:#15120F;color:{{ c.bg }};padding:0 5px;border-radius:5px">30× cheaper</span> than a concert.</div>
+<div style="flex:1"></div>
+<div style="background:#FFF4E6;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ c.rows }}" as="it" hint-placeholder-count="6">
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;font:700 14px/1 'Figtree',sans-serif"><span style="font-weight:{{ it.fw }}">{{ it.label }}</span><span style="font:800 17px/1 'Bricolage Grotesque',sans-serif;font-stretch:75%">{{ it.val }} <span style="opacity:.7">{{ it.x }}</span></span></div>
+<div style="height:16px;border-radius:6px;background:rgba(21,18,15,.08);overflow:hidden"><div data-grow="1" style="height:100%;width:{{ it.w }};background:{{ it.fill }};border-radius:6px;transform-origin:left center"></div></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ L.flow }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:4px">{{ c.kicker }}</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0;align-items:end">
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:800 52px/0.85 'Bricolage Grotesque',sans-serif;font-stretch:75%">+{{ c.inN }}</div><div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.08em;text-transform:uppercase">{{ c.inL }}</div><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#FFF4E6;border-radius:16px;padding:10px"><sc-for list="{{ c.inTiles }}" as="t" hint-placeholder-count="44"><div data-tile="1" style="aspect-ratio:1;border-radius:3px;background:#15120F"></div></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="font:800 52px/0.85 'Bricolage Grotesque',sans-serif;font-stretch:75%">−{{ c.outN }}</div><div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.08em;text-transform:uppercase">{{ c.outL }}</div><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#FFF4E6;border-radius:16px;padding:10px"><sc-for list="{{ c.outTiles }}" as="t" hint-placeholder-count="63"><div data-tile="1" style="aspect-ratio:1;border-radius:3px;box-shadow:inset 0 0 0 1.5px #15120F"></div></sc-for></div></div>
+</div>
+<div data-pop="1" style="background:#15120F;color:#FFF4E6;border-radius:18px;padding:12px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="font:700 14px/1.2 'Figtree',sans-serif">{{ c.netL }}</span><span style="font:800 40px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;color:{{ c.bg }}">{{ c.net }}</span></div>
+<sc-if value="{{ c.q }}" hint-placeholder-val="{{ false }}"><div data-pop="1" style="font:800 clamp(32px,11cqw,44px)/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;text-wrap:balance">{{ c.q }}</div></sc-if>
+</sc-if>
+
+<sc-if value="{{ L.intro }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+<div data-pop="1" style="font:800 clamp(150px,58cqw,230px)/0.78 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.05em;transform-origin:left bottom">{{ c.n }}</div>
+<div style="font:800 clamp(56px,19cqw,80px)/0.85 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;letter-spacing:-.01em;overflow-wrap:anywhere">{{ c.name }}</div>
+<div style="font:700 20px/1.3 'Figtree',sans-serif;text-wrap:pretty">{{ c.teaser }}</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"><sc-for list="{{ c.chips }}" as="ch" hint-placeholder-count="5"><div data-pop="1" style="height:44px;border-radius:12px;background:{{ ch.bg }};border:2.5px solid #15120F;display:flex;align-items:center;justify-content:center;font:800 13px/1 'Bricolage Grotesque',sans-serif;color:{{ ch.ink }}">{{ ch.n }}</div></sc-for></div>
+</sc-if>
+
+<sc-if value="{{ L.personality }}" hint-placeholder-val="{{ false }}">
+<div style="font:800 12px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding-top:4px">Your gamer personality</div>
+<div data-pop="1" style="font:800 clamp(58px,20cqw,82px)/0.82 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.02em;text-transform:uppercase;transform-origin:left center">The Arena Scout</div>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+<sc-for list="{{ axes }}" as="a" hint-placeholder-count="4">
+<div style="background:#FFF4E6;border-radius:18px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:9px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:800 13px/1 'Figtree',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:{{ a.lBg }};color:{{ a.lInk }}">{{ a.l }}</span><span style="font:800 13px/1 'Figtree',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:{{ a.rBg }};color:{{ a.rInk }}">{{ a.r }}</span></div>
+<div style="position:relative;height:14px;margin:0 9px"><div style="position:absolute;left:-9px;right:-9px;top:4px;height:6px;border-radius:3px;background:rgba(21,18,15,.15)"></div><div style="position:absolute;left:50%;top:0;width:2px;height:14px;background:rgba(21,18,15,.4)"></div><div data-knob="1" style="position:absolute;left:{{ a.pos }};top:-5px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#15120F;border:3px solid #FFD23F;box-sizing:border-box"></div></div>
+</div>
+</sc-for>
+</div>
+<div style="flex:1"></div>
+<div style="display:flex;align-items:center;gap:12px">
+<div style="display:grid;grid-template-columns:repeat(4,14px);gap:3px;flex:none"><sc-for list="{{ grid16 }}" as="q" hint-placeholder-count="16"><div style="width:14px;height:14px;border-radius:3px;background:{{ q.bg }};box-shadow:inset 0 0 0 1.5px #15120F"></div></sc-for></div>
+<div style="font:700 14px/1.3 'Figtree',sans-serif">One of 16 types. You lean Explorer, Duelist, Rival and Snacker.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ L.summary }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;background:#15120F;color:#FFF4E6;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden;margin:-8px -4px -6px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><div style="font:800 84px/0.78 'Bricolage Grotesque',sans-serif;font-stretch:75%;letter-spacing:-.04em;color:#FF6A3D">2026</div><div style="font:700 12px/1 'Figtree',sans-serif;margin-top:6px">until Sep 14</div></div><div style="font:800 11px/1.3 'Figtree',sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:right">BGStats<br>Wrapped</div></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;color:#15120F">
+<div style="background:#FF6A3D;border-radius:14px;padding:8px 10px"><div style="font:800 32px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">400</div><div style="font:700 11px/1.3 'Figtree',sans-serif">plays</div></div>
+<div style="background:#FF9BD2;border-radius:14px;padding:8px 10px"><div style="font:800 32px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">300 h</div><div style="font:700 11px/1.3 'Figtree',sans-serif">played</div></div>
+<div style="background:#C8F25A;border-radius:14px;padding:8px 10px"><div style="font:800 32px/0.9 'Bricolage Grotesque',sans-serif;font-stretch:75%">120</div><div style="font:700 11px/1.3 'Figtree',sans-serif">games</div></div>
+</div>
+<div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center"><div style="width:52px;height:52px;border-radius:10px;background:#2B2622;display:flex;align-items:center;justify-content:center"><div style="width:37px;height:52px;background:repeating-linear-gradient(135deg,#D9C3A5 0 3px,#EBDAC3 3px 6px);border-radius:3px"></div></div><div style="min-width:0"><div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FFD23F">Top game</div><div style="font:700 15px/1.2 'Figtree',sans-serif;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">Der Bund der Wandernden Krämer</div></div></div>
+<div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center"><div></div><div style="min-width:0"><div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FFD23F">Top co-player</div><div style="font:700 15px/1.2 'Figtree',sans-serif;margin-top:4px">Nora · 210 plays</div></div></div>
+<div style="background:#FFD23F;color:#15120F;border-radius:16px;padding:12px">
+<div style="font:800 10px/1 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase">Personality</div>
+<div style="font:800 30px/0.95 'Bricolage Grotesque',sans-serif;font-stretch:75%;text-transform:uppercase;margin:4px 0 6px">The Arena Scout</div>
+<div style="font:700 12px/1.3 'Figtree',sans-serif">Explorer · Duelist · Rival · Snacker</div>
+</div>
+<div style="flex:1"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<sc-for list="{{ sumBadges }}" as="b" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center"><div style="position:relative;width:46px;height:46px"><div style="position:absolute;inset:0;background:{{ b.c }};clip-path:polygon(50% 0%,64.5% 14.9%,85.4% 14.6%,85.1% 35.5%,100% 50%,85.1% 64.5%,85.4% 85.4%,64.5% 85.1%,50% 100%,35.5% 85.1%,14.6% 85.4%,14.9% 64.5%,0% 50%,14.9% 35.5%,14.6% 14.6%,35.5% 14.9%)"></div><div style="position:absolute;left:12px;top:12px;width:22px;height:22px;border-radius:6px;border:1.5px dashed #15120F;background:repeating-linear-gradient(135deg,rgba(21,18,15,.25) 0 2px,transparent 2px 5px);box-sizing:border-box"></div></div><div style="font:700 10.5px/1.2 'Figtree',sans-serif">{{ b.name }}</div></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+<div style="position:absolute;left:0;right:0;top:0;z-index:5;padding:12px 14px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none">
+<div style="display:flex;gap:2px"><sc-for list="{{ segs }}" as="s" hint-placeholder-count="20"><div style="flex:1;height:5px;border-radius:3px;background:rgba(21,18,15,.22);margin-left:{{ s.ml }};overflow:hidden"><div style="height:100%;width:{{ s.w }};background:#15120F;border-radius:3px"></div></div></sc-for></div>
+<div style="display:flex;justify-content:space-between;align-items:center;font:800 11px/1 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase"><span>{{ chapter }}</span><span style="display:flex;align-items:center;gap:8px"><sc-if value="{{ held }}" hint-placeholder-val="{{ false }}"><span style="background:#15120F;color:#FFF4E6;padding:3px 7px;border-radius:999px;letter-spacing:.08em">❚❚ Paused</span></sc-if>Wrapped ’26</span></div>
+</div>
+</sc-if>
+
+</div>
+<sc-if value="{{ showArrows }}" hint-placeholder-val="{{ false }}">
+<button data-notap="1" onClick="{{ prev }}" aria-label="Previous" style="position:absolute;left:calc(50% - 280px);top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:none;background:#FFF4E6;color:#15120F;font:800 22px/1 'Figtree',sans-serif;cursor:pointer">←</button>
+<button data-notap="1" onClick="{{ next }}" aria-label="Next" style="position:absolute;right:calc(50% - 280px);top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:none;background:#FFF4E6;color:#15120F;font:800 22px/1 'Figtree',sans-serif;cursor:pointer">→</button>
+<div style="position:absolute;left:40px;bottom:32px;color:#FFF4E6;font:600 13px/1.4 'Figtree',sans-serif;opacity:.85">← → keys or click · hold Space to pause</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:360,&quot;height&quot;:740},&quot;card&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;load&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;live&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;en&quot;,&quot;de&quot;],&quot;default&quot;:&quot;en&quot;,&quot;tsType&quot;:&quot;'en'|'de'&quot;},&quot;desktop&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  CHC = ['#FF6A3D', '#FF9BD2', '#7D95FF', '#C8F25A', '#FFD23F'];
+  AV = ['#FF6A3D', '#FF9BD2', '#7D95FF', '#C8F25A', '#FFD23F', '#5ED1C1', '#FFA94D', '#C3A6FF'];
+  STORY = ['intro-0', 'big-plays', 'big-hours', 'rank-games', 'dist-weekday', 'feat-fav', 'intro-1', 'rank-people', 'big-new-people', 'person-comeback', 'intro-2', 'h2h', 'streak-wins', 'intro-3', 'flow', 'compare', 'feat-late', 'intro-4', 'personality', 'summary'];
+  SCREENS = { load: 'load', 'load-drag': 'load', year: 'year', player: 'player', loading: 'loading', 'err-format': 'error', 'err-owner': 'error', 'err-size': 'error' };
+  ERR = {
+    'err-format': { head: 'This doesn’t look like a BGStats export', body: 'Pick the BGStatsExport.json file you exported from the BG Stats app.', cta: 'Choose another file' },
+    'err-owner': { head: 'No owner player in this export', body: 'We need to know which player is you. Set yourself as the owner player in BG Stats, export again and pick the new file.', cta: 'Choose the new export' },
+    'err-size': { head: 'This file is too large for this device', body: 'Close other apps and try again, or open BGStats Wrapped on a computer.', cta: 'Try again' }
+  };
+  DUR = 6000;
+  stageRef = React.createRef();
+  constructor(p) {
+    super(p);
+    this.state = Object.assign({ held: false, drag: false, yearSel: 2026, playerSel: 'Hugo', lp: 0.5, prevBg: null }, this.initFor(p.card || 'load', !!p.live));
+  }
+  initFor(card, live) {
+    const scr = this.SCREENS[card];
+    if (scr) return { phase: scr, card, errKey: scr === 'error' ? card : null, drag: card === 'load-drag', live, t: 1, lp: 0.5 };
+    const v = this.CARDS()[card];
+    const base = v && v.of ? v.of : card;
+    const seq = this.STORY.map(id => id === base ? card : id);
+    return { phase: 'story', seq, idx: Math.max(0, seq.indexOf(card)), live, t: live ? 0 : 1 };
+  }
+  ensureTimer() { if (!this.timer) this.timer = setInterval(() => this.tick(), 50); }
+  componentDidMount() {
+    if (this.state.live) this.ensureTimer();
+    if (this.state.phase === 'loading') this.animateLoader();
+    if (this.props.desktop) {
+      this.onKey = e => {
+        if (e.key === 'ArrowRight') this.go(1);
+        if (e.key === 'ArrowLeft') this.go(-1);
+        if (e.key === ' ') { e.preventDefault(); if (!this.state.held) this.setState({ held: true }); }
+      };
+      this.onKeyUp = e => { if (e.key === ' ') this.setState({ held: false }); };
+      window.addEventListener('keydown', this.onKey); window.addEventListener('keyup', this.onKeyUp);
+    }
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer); clearTimeout(this.holdT);
+    if (this.onKey) { window.removeEventListener('keydown', this.onKey); window.removeEventListener('keyup', this.onKeyUp); }
+  }
+  componentDidUpdate(pp, ps) {
+    if (pp.card !== this.props.card) this.setState(this.initFor(this.props.card || 'load', !!this.props.live));
+    const s = this.state;
+    if (s.phase === 'story' && (ps.idx !== s.idx || ps.phase !== 'story')) this.animateIn();
+    if (ps.phase !== s.phase && s.phase === 'loading') this.animateLoader();
+    if (ps.phase !== s.phase && s.phase === 'error') this.animateError();
+  }
+  tick() {
+    const s = this.state;
+    if (!s.live || s.held) return;
+    if (s.phase === 'loading') {
+      const lp = Math.min(1, s.lp + 50 / 1300);
+      if (lp >= 1) { this.tapPt = { x: 50, y: 50 }; this.setState(Object.assign(this.initFor(this.STORY[0], true), { prevBg: '#15120F', lp: 1 })); }
+      else this.setState({ lp });
+    } else if (s.phase === 'story' && s.idx < s.seq.length - 1) {
+      const t = s.t + 50 / this.DUR;
+      if (t >= 1) { this.tapPt = null; this.go(1); } else this.setState({ t });
+    }
+  }
+  animateLoader() {
+    requestAnimationFrame(() => {
+      const el = this.stageRef.current; if (!el) return;
+      el.querySelectorAll('[data-hop]').forEach((n, k) => n.animate([
+        { transform: 'translateY(0) rotate(0deg) scaleY(1)' },
+        { transform: 'translateY(4px) scaleY(.8)', offset: .12 },
+        { transform: 'translateY(-60px) rotate(' + (k % 2 ? -14 : 14) + 'deg) scaleY(1.05)', offset: .45 },
+        { transform: 'translateY(0) rotate(0deg) scaleY(1)', offset: .78 },
+        { transform: 'translateY(0) scaleY(1)' }
+      ], { duration: 900, delay: k * 110, iterations: Infinity, easing: 'cubic-bezier(.4,0,.3,1)' }));
+    });
+  }
+  animateError() {
+    const el = this.stageRef.current; if (!el) return;
+    el.querySelectorAll('[data-fall]').forEach((n, k) => n.animate([
+      { translate: '0 -220px', opacity: 0 }, { translate: '0 0', opacity: 1, offset: .6 }, { translate: '0 -14px', offset: .78 }, { translate: '0 0' }
+    ], { duration: 640, delay: k * 70, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'backwards' }));
+  }
+  animateIn() {
+    const el = this.stageRef.current; if (!el) return;
+    const p = this.tapPt || { x: this.dir > 0 ? 85 : 15, y: 50 };
+    el.animate([{ clipPath: `circle(0% at ${p.x}% ${p.y}%)` }, { clipPath: `circle(150% at ${p.x}% ${p.y}%)` }], { duration: 560, easing: 'cubic-bezier(.7,0,.2,1)' });
+    el.querySelectorAll('[data-pop]').forEach((n, i) => n.animate([{ transform: 'scale(.4) rotate(-6deg)', opacity: 0 }, { transform: 'scale(1.08) rotate(1deg)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 180 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards', composite: 'add' }));
+    el.querySelectorAll('[data-grow]').forEach((n, i) => n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 600, delay: 300 + i * 80, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+    el.querySelectorAll('[data-rise]').forEach((n, i) => n.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 500, delay: 250 + i * 50, easing: 'cubic-bezier(.2,.8,.2,1.2)', fill: 'backwards' }));
+    el.querySelectorAll('[data-tile]').forEach((n, i) => n.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 260, delay: 260 + Math.min(i, 70) * 9, easing: 'cubic-bezier(.2,.8,.2,1.4)', fill: 'backwards' }));
+    el.querySelectorAll('[data-knob]').forEach((n, i) => n.animate([{ left: '50%' }, { left: n.style.left }], { duration: 800, delay: 350 + i * 120, easing: 'cubic-bezier(.3,1.4,.4,1)', fill: 'backwards' }));
+  }
+  go(d) {
+    const s = this.state;
+    if (s.phase !== 'story') return;
+    const n = Math.max(0, Math.min(s.seq.length - 1, s.idx + d));
+    if (n === s.idx) { this.setState({ t: s.live ? 0 : 1 }); return; }
+    this.dir = d;
+    this.setState({ idx: n, t: s.live ? 0 : 1, prevBg: this.bgOf(s.seq[s.idx]) });
+  }
+  down = e => {
+    this.sx = e.clientX; this.downAt = Date.now();
+    clearTimeout(this.holdT);
+    if (this.state.phase === 'story') this.holdT = setTimeout(() => this.setState({ held: true }), 220);
+  };
+  release = () => { clearTimeout(this.holdT); if (this.state.held) this.setState({ held: false }); };
+  tap = e => {
+    if (this.state.phase !== 'story') return;
+    if (e.target.closest && e.target.closest('[data-notap]')) return;
+    if (Date.now() - (this.downAt || 0) > 260) return;
+    const dx = e.clientX - (this.sx ?? e.clientX);
+    const r = this.stageRef.current.getBoundingClientRect();
+    if (Math.abs(dx) > 40) { this.tapPt = null; return this.go(dx < 0 ? 1 : -1); }
+    const fx = (e.clientX - r.left) / r.width;
+    this.tapPt = { x: Math.round(fx * 100), y: Math.round((e.clientY - r.top) / r.height * 100) };
+    this.go(fx < 0.33 ? -1 : 1);
+  };
+  handleFile(name) {
+    this.ensureTimer();
+    if (!/\.json$/i.test(name || '')) return this.setState({ phase: 'error', errKey: 'err-format', live: true, drag: false });
+    this.setState({ phase: 'year', live: true, drag: false });
+  }
+  pick = e => { const f = e.target.files && e.target.files[0]; this.handleFile(f ? f.name : ''); e.target.value = ''; };
+  dragOver = e => { e.preventDefault(); if (!this.state.drag) this.setState({ drag: true }); };
+  dragLeave = () => this.setState({ drag: false });
+  drop = e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; this.handleFile(f ? f.name : ''); };
+  wrap = e => { e.stopPropagation(); this.ensureTimer(); this.setState({ phase: 'loading', lp: 0, live: true }); };
+  hash(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; }
+  avatar(name) {
+    const w = name.trim().split(/\s+/);
+    const ini = w.length > 1 ? (w[0][0] + w[w.length - 1][0]).toUpperCase() : (w[0][0].toUpperCase() + (w[0][1] || '').toLowerCase());
+    return { ini, bg: this.AV[this.hash(name) % this.AV.length] };
+  }
+  mono(name) { return name.split(/\s+/).map(s => s.replace(/[^A-Za-zÄÖÜäöüß]/g, '')).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join(''); }
+  fit(ar, box) { return ar >= 1 ? [box, Math.round(box / ar)] : [Math.round(box * ar), box]; }
+  bgOf(id) { const s = this.SCREENS[id]; if (s) return '#15120F'; const c = this.CARDS()[id]; return c ? this.CHC[c.ch] : '#15120F'; }
+  CARDS() {
+    if (this._cards) return this._cards;
+    const games = [['Der Bund der Wandernden Krämer', 40, 0.72], ['Secret Street', 25, 1], ['Drift', 13, 1.45], ['Gemfield', 11, 0.62], ['Quizzle', 11, 2.1]];
+    const gamesLong = games.slice(); gamesLong[2] = ['ESCAPE: Das Spiel – Abenteuer auf Nordland', 13, null];
+    const intro = [['Plays', 'How much you played, how long, and what.'], ['Social', 'Who sat at your table.'], ['Competition', 'Wins, losses and grudges.'], ['Collection', 'What joined your shelf and what left it.'], ['Profile', 'So… what kind of player are you?']];
+    const C = {};
+    intro.forEach(([name, teaser], k) => { C['intro-' + k] = { layout: 'intro', ch: k, n: '0' + (k + 1), name, teaser }; });
+    Object.assign(C, {
+      'big-plays': { layout: 'big', ch: 0, kicker: '2026 in plays', num: '400', head: 'plays logged', sub: '120 different games · 50 new to you' },
+      'big-hours': { layout: 'big', ch: 0, kicker: 'Time well spent', num: '300', head: 'hours at the table', sub: 'across 400 plays' },
+      'big-new-people': { layout: 'big', ch: 1, kicker: 'New faces', num: '28', head: 'new people at your table' },
+      'big-de': { of: 'big-new-people', layout: 'big', ch: 1, lang: 'de', kicker: 'Lehrer', num: '150', head: 'Personen haben bei dir ein neues Spiel gelernt' },
+      'big-million': { of: 'streak-wins', layout: 'big', ch: 2, kicker: 'Points scored', num: '1,250,480', head: 'points this year', note: 'Mostly High Rollers dollars' },
+      'rank-games': { layout: 'rank', ch: 0, title: 'Your top games', mode: 'thumb', unit: 'plays', unitShort: 'plays', items: games },
+      'rank-games-long': { of: 'rank-games', layout: 'rank', ch: 0, title: 'Your top games', mode: 'thumb', unit: 'plays', unitShort: 'plays', items: gamesLong },
+      'rank-two': { of: 'rank-games', layout: 'rank', ch: 0, title: 'Where you played', mode: 'mono', unit: 'plays', unitShort: 'plays', items: [['Spielkeller', 150], ['Tabletop Online', 80]], footnote: 'Only 2 locations logged this year.' },
+      'rank-people': { layout: 'rank', ch: 1, title: 'Your top co-players', mode: 'avatar', unit: 'plays together', unitShort: 'plays', items: [['Nora', 210], ['Emil', 130], ['Ida', 45]] },
+      'dist-weekday': { layout: 'dist', ch: 0, kicker: 'Busiest weekday', head: 'Saturday', sub: '108 plays, more than any other day.', bars: [['Mon', 38], ['Tue', 30], ['Wed', 41], ['Thu', 39], ['Fri', 62], ['Sat', 108], ['Sun', 82]] },
+      'feat-fav': { layout: 'feature', ch: 0, kicker: 'Favorite game', name: 'Evolvia', ar: 1, factBig: '10/10', factLabel: 'your rating · 9 plays', runners: [['The Towers of Avalora', 1], ['Rekindle', 0.72]] },
+      'feat-long': { of: 'feat-fav', layout: 'feature', ch: 0, kicker: 'Favorite game', name: 'ESCAPE: Das Spiel – Abenteuer auf Nordland', ar: 1.4, factBig: '10/10', factLabel: 'your rating · 9 plays', runners: [['The Towers of Avalora', 1], ['Rekindle', 0.72]] },
+      'feat-late': { layout: 'feature', ch: 3, kicker: 'Better late than never', name: 'Quizzle', ar: 2.1, factBig: '11', factLabel: 'plays of a game released in 2021' },
+      'feat-missing': { of: 'feat-late', layout: 'feature', ch: 3, kicker: 'Off the shelf at last', name: 'The Lantern in the Fog', ar: null, factBig: '2 y 10 m', factLabel: 'between joining your shelf and its first play' },
+      'person-comeback': { layout: 'person', ch: 1, kicker: 'Welcome back', name: 'Konstantin Beispielmann', factBig: '1,896', factLabel: 'days since your last game together (~5.2 years)' },
+      'person-nora': { of: 'person-comeback', layout: 'person', ch: 1, kicker: 'Top online co-player', name: 'Nora', factBig: '62', factLabel: 'of your 80 online plays' },
+      'h2h': { layout: 'h2h', ch: 2 },
+      'streak-wins': { layout: 'streak', ch: 2, kicker: 'Longest winning streak', num: '11', head: 'wins in a row', n: 11, g: 'W', from: 'Apr 11', to: 'Apr 14', span: '4 days, 11 games' },
+      'flow': { layout: 'flow', ch: 3, kicker: 'Your shelf in 2026', inN: 26, outN: 38, inL: 'joined', outL: 'left', netL: 'Net change', net: '−12', q: 'Does it spark joy?' },
+      'compare': { layout: 'compare', ch: 3, kicker: 'Cost of fun' },
+      'personality': { layout: 'personality', ch: 4 },
+      'summary': { layout: 'summary', ch: 4 }
+    });
+    return (this._cards = C);
+  }
+  resolve(id) {
+    const raw = this.CARDS()[id]; if (!raw) return { bg: '#FF6A3D' };
+    const c = Object.assign({}, raw, { bg: this.CHC[raw.ch], hasBadge: !!raw.badge });
+    const len = s => s.length;
+    if (c.layout === 'big') {
+      const w = [...c.num].reduce((a, ch) => a + (/[,.]/.test(ch) ? 0.24 : 0.5), 0);
+      c.numFs = Math.min(200, Math.floor(318 / w)) + 'px';
+      c.headFs = (len(c.head) <= 18 ? 40 : len(c.head) <= 32 ? 34 : 30) + 'px';
+    }
+    if (c.layout === 'rank') {
+      c.titleFs = (len(c.title) <= 16 ? 46 : 40) + 'px';
+      c.hasSlot = c.mode !== 'avatar';
+      c.topCols = c.hasSlot ? '34px 64px minmax(0,1fr)' : '34px minmax(0,1fr)';
+      c.restCols = c.hasSlot ? '24px 48px minmax(0,1fr) auto' : '24px minmax(0,1fr) auto';
+      c.list = c.items.map(([name, v, ar], k) => {
+        const o = { rank: k + 1, name, v, hasImg: false, hasText: true, tw: '0', th: '0', rad: '12px', ring: 'none' };
+        if (c.mode === 'avatar') { const a = this.avatar(name); Object.assign(o, { ini: a.ini, slotBg: a.bg, txt: '#15120F', rad: '50%', ring: 'inset 0 0 0 2px #15120F' }); }
+        else if (c.mode === 'mono') Object.assign(o, { ini: this.mono(name), slotBg: k === 0 ? '#FFF4E6' : '#15120F', txt: k === 0 ? '#15120F' : '#FFF4E6' });
+        else if (ar == null) Object.assign(o, { ini: this.mono(name), slotBg: '#15120F', txt: '#FFF4E6', ring: k === 0 ? 'inset 0 0 0 2px #FFF4E6' : 'none' });
+        else { const [w, h] = this.fit(ar, 88); Object.assign(o, { hasImg: true, hasText: false, tw: w + '%', th: h + '%', slotBg: k === 0 ? '#2B2622' : '#F2E2CC' }); }
+        return o;
+      });
+    }
+    if (c.layout === 'feature') {
+      c.hasCover = c.ar != null; c.noCover = !c.hasCover; c.ini = this.mono(c.name);
+      if (c.hasCover) { const [w, h] = c.ar >= 1 ? [Math.min(280, Math.round(240 * c.ar)), Math.round(Math.min(280, 240 * c.ar) / c.ar)] : [Math.round(240 * c.ar), 240]; c.cw = w + 'px'; c.chh = h + 'px'; }
+      c.nameFs = (len(c.name) <= 12 ? 52 : len(c.name) <= 22 ? 42 : 32) + 'px';
+      c.hasRunners = !!c.runners;
+      if (c.runners) c.runners = c.runners.map(([name, ar]) => { const [w, h] = this.fit(ar, 90); return { name, tw: w + '%', th: h + '%' }; });
+    }
+    if (c.layout === 'person') { const a = this.avatar(c.name); c.ini = a.ini; c.avBg = a.bg; const lw = Math.max(...c.name.split(/\s+/).map(w => w.length)); c.tagFs = Math.max(28, Math.min(56, Math.floor(220 / (lw * 0.52)))) + 'px'; }
+    if (c.layout === 'h2h') {
+      c.rivals = [['Nora', 96, 60], ['Emil', 50, 35], ['Ida', 16, 8], ['Oskar', 4, 12]].map(([name, w, l]) => {
+        const p = Math.round(w / (w + l) * 100), nem = name === 'Oskar', vic = name === 'Ida', a = this.avatar(name);
+        return { name, w, l, pct: p + '%', pctL: p + '\u202F%', ini: a.ini, avBg: a.bg, bg: nem ? '#15120F' : '#FFF4E6', ink: nem ? '#FFF4E6' : '#15120F', tag: nem ? 'NEMESIS' : vic ? 'FAVORITE VICTIM' : '', tagBg: nem ? '#FF9BD2' : '#FFD23F' };
+      });
+    }
+    if (c.layout === 'streak') { c.chain = Array.from({ length: c.n }, () => ({ g: c.g })); c.cell = c.n <= 14 ? '44px' : '28px'; }
+    if (c.layout === 'dist') { const m = Math.max(...c.bars.map(b => b[1])); c.bars = c.bars.map(([l, v]) => ({ l, v, h: Math.round(v / m * 100) + '%', c: v === m ? '#15120F' : c.bg })); }
+    if (c.layout === 'compare') {
+      c.rows = [['Streaming', 0.36, '0.4×'], ['Game night', 0.90, 'you'], ['Cinema', 7.20, '8×'], ['Restaurant', 13.50, '15×'], ['Escape room', 19.80, '22×'], ['Concert', 27, '30×']].map(([label, v, x]) => ({ label, x, val: '€' + v.toFixed(2), w: Math.max(3, v / 27 * 100) + '%', fill: label === 'Game night' ? '#FF6A3D' : '#15120F', fw: label === 'Game night' ? 800 : 600 }));
+    }
+    if (c.layout === 'flow') { c.inTiles = Array.from({ length: c.inN }, (_, k) => ({ k })); c.outTiles = Array.from({ length: c.outN }, (_, k) => ({ k })); }
+    if (c.layout === 'intro') c.chips = this.CHC.map((bg, k) => ({ n: '0' + (k + 1), bg: k === c.ch ? '#15120F' : k < c.ch ? bg : 'transparent', ink: k === c.ch ? c.bg : '#15120F' }));
+    return c;
+  }
+  renderVals() {
+    const s = this.state, desktop = !!this.props.desktop;
+    const isStory = s.phase === 'story';
+    const id = isStory ? s.seq[s.idx] : null;
+    const c = isStory ? this.resolve(id) : { bg: '#FF6A3D' };
+    const de = (c.lang || this.props.lang) === 'de';
+    const chN = de ? ['Partien', 'Mitspieler', 'Wettkampf', 'Sammlung', 'Profil'] : ['Plays', 'Social', 'Competition', 'Collection', 'Profile'];
+    const L = {}; ['big', 'rank', 'feature', 'person', 'h2h', 'streak', 'dist', 'compare', 'flow', 'intro', 'personality', 'summary'].forEach(k => L[k] = c.layout === k);
+    const list = c.list || [];
+    const segs = isStory ? s.seq.map((sid, k) => {
+      const ch = this.CARDS()[sid].ch, pch = k > 0 ? this.CARDS()[s.seq[k - 1]].ch : ch;
+      return { w: k < s.idx ? '100%' : k === s.idx ? Math.round(s.t * 100) + '%' : '0%', ml: k > 0 && pch !== ch ? '5px' : '0px' };
+    }) : [];
+    const yrs = [[2026, 400, true], [2025, 370], [2024, 310], [2023, 260], [2022, 150]];
+    const ax = [['Explorer', 'Loyalist', 74], ['Duelist', 'Party animal', 68], ['Rival', 'Team player', 63], ['Snacker', 'Feaster', 58]];
+    const e = this.ERR[s.errKey] || this.ERR['err-format'];
+    const ease = 1 - Math.pow(1 - Math.min(1, s.lp), 3);
+    return {
+      lang: de ? 'de' : 'en', c, L, top: list[0] || {}, rest: list.slice(1),
+      isLoad: s.phase === 'load', isYear: s.phase === 'year', isLoading: s.phase === 'loading', isError: s.phase === 'error', isStory,
+      chapter: isStory ? chN[c.ch] : '', held: s.held, segs,
+      dropBg: s.drag ? '#15120F' : '#FF6A3D', dropInk: s.drag ? '#FFD23F' : '#15120F', dropBorder: s.drag ? 'dashed' : 'solid',
+      dropTitle: s.drag ? 'Drop it here' : 'Choose your export', dropSub: s.drag ? 'Let go to load BGStatsExport.json' : 'or drag BGStatsExport.json onto this screen',
+      years: yrs.map(([year, plays, partial]) => { const on = year === s.yearSel; return { year, plays, partial: !!partial, on: on ? 'true' : 'false', bg: on ? '#15120F' : '#FFF4E6', ink: on ? '#FFF4E6' : '#15120F', dot: on ? '#FFD23F' : 'transparent', pick: ev => { ev.stopPropagation(); this.setState({ yearSel: year }); } }; }),
+      yearSel: s.yearSel, wrap: this.wrap, playerSel: s.playerSel, isPlayer: s.phase === 'player',
+      toPlayer: ev => { ev.stopPropagation(); this.setState({ phase: 'player' }); },
+      toYear: ev => { ev.stopPropagation(); this.setState({ phase: 'year' }); },
+      playerSub: s.playerSel === 'Hugo' ? 'The 5 players with the most plays in ' + s.yearSel + '.' : s.playerSel + '’s review won’t include collection stats, because the collection belongs to Hugo.',
+      players: [['Hugo', 400], ['Nora', 210], ['Emil', 130], ['Ida', 45], ['Oskar', 30]].map(([name, plays]) => { const on = name === s.playerSel; return { name, plays, you: name === 'Hugo', on: on ? 'true' : 'false', bg: on ? '#15120F' : '#FFF4E6', ink: on ? '#FFF4E6' : '#15120F', dot: on ? '#FFD23F' : 'transparent', pick: ev => { ev.stopPropagation(); this.setState({ playerSel: name }); } }; }),
+      cntPlays: Math.round(400 * ease), cntGames: Math.round(120 * ease),
+      err: Object.assign({}, e, { fs: (e.head.length <= 30 ? 50 : 42) + 'px' }),
+      axes: ax.map(([l, r, v]) => ({ l, r, pos: (100 - v) + '%', lBg: '#15120F', lInk: '#FFF4E6', rBg: 'transparent', rInk: '#15120F' })),
+      grid16: Array.from({ length: 16 }, (_, k) => ({ bg: k === 0 ? '#15120F' : 'transparent' })),
+      noraAv: this.avatar('Nora').bg,
+      sumBadges: [{ name: 'Marie Kondo', c: '#C8F25A' }, { name: 'Comeback', c: '#FF9BD2' }, { name: 'Late to the party', c: '#7D95FF' }],
+      desktop, showArrows: desktop && isStory, radius: desktop ? '28px' : '0px',
+      backdrop: desktop ? '#15120F' : (!isStory ? '#15120F' : (s.prevBg || c.bg)),
+      stageRef: this.stageRef, down: this.down, release: this.release, tap: this.tap,
+      pick: this.pick, dragOver: this.dragOver, dragLeave: this.dragLeave, drop: this.drop,
+      prev: ev => { ev.stopPropagation(); this.tapPt = null; this.go(-1); },
+      next: ev => { ev.stopPropagation(); this.tapPt = null; this.go(1); }
+    };
+  }
+}
+</script>
+</body>
+</html>
