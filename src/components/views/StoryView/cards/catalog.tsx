@@ -164,7 +164,7 @@ const STORY_CARDS: CardDescriptor[] = [
   {
     id: "P8",
     chapter: Chapter.Plays,
-    durationMs: SHORT_DURATION_MS,
+    durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.playerCounts && (
         <PlayerCounts.default
@@ -267,7 +267,7 @@ const STORY_CARDS: CardDescriptor[] = [
   {
     id: "G8",
     chapter: Chapter.Games,
-    durationMs: SHORT_DURATION_MS,
+    durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.revival && <Revival.default revival={stats.revival} />,
   },
@@ -333,7 +333,7 @@ const STORY_CARDS: CardDescriptor[] = [
   {
     id: "S3",
     chapter: Chapter.Social,
-    durationMs: SHORT_DURATION_MS,
+    durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.comeback && <Comeback.default comeback={stats.comeback} />,
   },
@@ -358,7 +358,7 @@ const STORY_CARDS: CardDescriptor[] = [
   {
     id: "C1",
     chapter: Chapter.Competition,
-    durationMs: SHORT_DURATION_MS,
+    durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.winRates &&
       (stats.winRates.competitive || stats.winRates.coop) && (
@@ -388,7 +388,7 @@ const STORY_CARDS: CardDescriptor[] = [
   {
     id: "C8",
     chapter: Chapter.Competition,
-    durationMs: SHORT_DURATION_MS,
+    durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.photoFinish && (
         <PhotoFinish.default photoFinish={stats.photoFinish} />
@@ -441,7 +441,7 @@ const STORY_CARDS: CardDescriptor[] = [
   {
     id: "K3",
     chapter: Chapter.Collection,
-    durationMs: SHORT_DURATION_MS,
+    durationMs: MEDIUM_DURATION_MS,
     isOwnerOnly: true,
     render: (stats) =>
       stats.tryBeforeYouBuy && (

@@ -101,7 +101,7 @@ There is no shared config file. Every threshold, cutoff and price is a named loc
 - the personality axis thresholds → `src/stats/profile/personality.ts`
 - the badge award thresholds (point badges 100,000 / 1,000,000 points, Photo finisher 3 tiebreaker wins, Freeloader 30%) → their badge files
 - the maximum file size (100 MB) → `src/data/parse.ts`
-- the display durations → a fixed set in `src/components/views/StoryView/utils/durations.ts` (intro 4 s, short 8 s, medium 12 s, long 15 s). Each row of the card catalog (`cards/catalog.tsx`) picks one, so cards of the same density stay on screen equally long, and the pacing of the whole story can be read in one file.
+- the display durations → a fixed set in `src/components/views/StoryView/utils/durations.ts` (intro 4 s, short 8 s, medium 15 s, long 20 s). Each row of the card catalog (`cards/catalog.tsx`) picks one, so cards of the same density stay on screen equally long, and the pacing of the whole story can be read in one file.
 
 Cost per play and per hour (best and worst value, Paid off, Big spender) were dropped, as they didn't fit the story of the Collection chapter. The comparison of the collection with leisure activities was dropped earlier, as an all-time collection average says little about the reviewed year.
 
