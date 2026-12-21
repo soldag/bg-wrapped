@@ -254,12 +254,6 @@
   @apply font-sans text-micro/none font-extrabold uppercase tracking-kicker;
 }
 
-/* Own layer, so tilted elements get smooth edges. */
-@utility smooth-edges {
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
 @utility btn {
   @apply border-3 border-ink shadow-[0_6px_0_var(--color-ink)] active:translate-y-1 active:shadow-[0_2px_0_var(--color-ink)] rounded-card disabled:opacity-40;
 }

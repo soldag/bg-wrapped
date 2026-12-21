@@ -88,7 +88,7 @@ export default function FeaturedGameLayout({
       <CardHeader chapter={chapter} badge={badge} title={headline} />
       <div className="flex min-h-0 flex-1 items-center justify-center px-4 py-7">
         <div
-          className="smooth-edges flex size-full -rotate-3 animate-grow-in items-center justify-center"
+          className="flex size-full -rotate-3 animate-grow-in items-center justify-center"
           style={getStaggerStyle(1)}
         >
           <CoverImage

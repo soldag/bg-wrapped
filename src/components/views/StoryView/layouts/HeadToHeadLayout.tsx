@@ -140,7 +140,7 @@ function RecordRowView({ chapter, row, index }: RecordRowViewProps) {
       {row.tag && (
         <span
           className={clsx(
-            "smooth-edges absolute -top-3 left-20 rotate-[5deg] rounded-pill border-2 border-ink px-2 py-2 text-caption/none font-extrabold tracking-kicker text-ink uppercase",
+            "absolute -top-3 left-20 rotate-[5deg] rounded-pill border-2 border-ink px-2 py-2 text-caption/none font-extrabold tracking-kicker text-ink uppercase",
             row.tag.className,
           )}
         >

@@ -44,7 +44,7 @@ export default function FeaturedPersonLayout({
       <CardHeader chapter={chapter} badge={badge} title={headline} />
       <div className="flex min-h-0 flex-1 items-center justify-center px-1 py-2">
         <div
-          className="smooth-edges flex w-[84%] -rotate-2 animate-grow-in flex-col overflow-hidden rounded-row border-[2.5px] border-ink bg-paper shadow-[4px_4px_0_var(--color-ink)]"
+          className="flex w-[84%] -rotate-2 animate-grow-in flex-col overflow-hidden rounded-row border-[2.5px] border-ink bg-paper shadow-[4px_4px_0_var(--color-ink)]"
           style={getStaggerStyle(1)}
           data-testid="name-tag"
         >

@@ -61,7 +61,7 @@ export default function ErrorMessage({ kind, onFile }: ErrorMessageProps) {
           <span
             key={block.color}
             className={clsx(
-              "smooth-edges absolute size-16 animate-fall rounded-tile border-3 border-ink",
+              "absolute size-16 animate-fall rounded-tile border-3 border-ink",
               block.color,
             )}
             style={{
