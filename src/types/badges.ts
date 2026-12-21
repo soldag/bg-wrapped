@@ -1,0 +1,16 @@
+export enum BadgeId {
+  Comeback = "comeback",
+  LateToTheParty = "lateToTheParty",
+  FinallyPlayed = "finallyPlayed",
+  SoreLoser = "soreLoser",
+  MarieKondo = "marieKondo",
+  ShoppingSpree = "shoppingSpree",
+  PointHunter = "pointHunter",
+  PointMillionaire = "pointMillionaire",
+  PhotoFinish = "photoFinish",
+  PatienceAward = "patienceAward",
+  Freeloader = "freeloader",
+  Duelist = "duelist",
+  DigitalNomad = "digitalNomad",
+  DiscoveryDuo = "discoveryDuo",
+}
