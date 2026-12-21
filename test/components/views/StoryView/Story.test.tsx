@@ -391,12 +391,12 @@ describe("Story", () => {
     expect(screen.getByText("Card C3")).toBeInTheDocument();
   });
 
-  it("ignores taps in interactive areas of a card", () => {
+  it("ignores taps on buttons in a card, but not next to them", () => {
     renderStory([
       card("P1", Chapter.Plays, 6000, {
         content: (
-          <div data-no-story-tap="" data-testid="area">
-            Badges
+          <div data-testid="panel">
+            <button type="button">Badge</button>
           </div>
         ),
       }),
@@ -404,10 +404,14 @@ describe("Story", () => {
       ...CARDS.slice(-1),
     ]);
     surface();
-    const area = screen.getByTestId("area");
-    fireEvent.pointerDown(area, { clientX: 380, clientY: 300 });
-    fireEvent.pointerUp(area, { clientX: 380, clientY: 300 });
-    expect(screen.getByTestId("area")).toBeInTheDocument();
+    const badge = screen.getByRole("button", { name: "Badge" });
+    fireEvent.pointerDown(badge, { clientX: 380, clientY: 300 });
+    fireEvent.pointerUp(badge, { clientX: 380, clientY: 300 });
+    expect(screen.queryByText("Card P2")).not.toBeInTheDocument();
+    const panel = screen.getByTestId("panel");
+    fireEvent.pointerDown(panel, { clientX: 380, clientY: 300 });
+    fireEvent.pointerUp(panel, { clientX: 380, clientY: 300 });
+    expect(screen.getByText("Card P2")).toBeInTheDocument();
   });
 
   it("restarts at the first card from the summary", () => {

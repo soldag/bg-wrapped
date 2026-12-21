@@ -8,7 +8,6 @@ import CardTitle from "@/components/views/StoryView/components/card/CardTitle";
 import Kicker from "@/components/views/StoryView/components/card/Kicker";
 import { useStory } from "@/components/views/StoryView/contexts/StoryContext";
 import { useStoryPlayback } from "@/components/views/StoryView/contexts/StoryPlayback";
-import { NO_STORY_TAP_ATTRIBUTE } from "@/components/views/StoryView/hooks/useStoryGestures";
 import {
   BADGE_CHAPTER,
   getAvailableBadges,
@@ -79,7 +78,6 @@ export default function BadgesCard() {
       {/* Ink panel: the chapter colors need a dark background for contrast. */}
       <div
         className="flex min-h-0 flex-1 animate-grow-in flex-col gap-3 rounded-panel bg-ink p-3 text-paper"
-        {...{ [NO_STORY_TAP_ATTRIBUTE]: "" }}
         style={getStaggerStyle(1)}
       >
         <div className="flex min-h-0 flex-1 flex-col">

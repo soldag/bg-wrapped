@@ -7,9 +7,6 @@ import {
 const HOLD_DELAY_MS = 200;
 const SWIPE_MIN_PX = 40;
 
-/** Marks a card area whose taps, swipes and holds don't navigate the story. */
-export const NO_STORY_TAP_ATTRIBUTE = "data-no-story-tap";
-
 export interface Point {
   x: number;
   y: number;
@@ -40,11 +37,7 @@ export function useStoryGestures(
   };
 
   const onPointerDown = (event: ReactPointerEvent) => {
-    if (
-      (event.target as HTMLElement).closest(
-        `button, a, [${NO_STORY_TAP_ATTRIBUTE}]`,
-      )
-    ) {
+    if ((event.target as HTMLElement).closest("button, a")) {
       return;
     }
 
