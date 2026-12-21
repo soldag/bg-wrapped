@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // Relative, as GitHub Pages serves the app from /bg-wrapped/.
+  base: "./",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

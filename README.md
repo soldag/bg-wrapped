@@ -34,5 +34,7 @@ npm run i18n:extract   # update src/translations/en.json from source
 npm run i18n:check     # compare other locales against en.json
 ```
 
+Every push to `main` is deployed to <https://soldag.github.io/bg-wrapped/>.
+
 Changes are planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec);
 see `openspec/`.

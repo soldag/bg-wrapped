@@ -48,7 +48,7 @@ This is the simplest toolchain for a static SPA. Next.js and similar frameworks 
 - **VS Code:** `.vscode/settings.json` sets Prettier as default formatter and non-relative import specifiers.
 - **npm scripts:** `start` (`vite dev`), `build` (`tsc && vite build`), `type-check` (`tsc --noEmit`), `lint`, `format`, `test` (Vitest), `i18n:extract`, `i18n:check`. Scripts in `scripts/*.ts` run with `tsx`.
 - **Utilities:** `src/utils/invariant.ts` provides `invariant(condition, message)`, an assertion that throws with the message in development and a generic message in production. The data layer uses it for "can't happen" states.
-- **Not used:** no CI pipeline in v1, no error tracking service (it would send data off the device), no container or web-server setup (hosting is still open, and a static host needs none).
+- **Not used:** no error tracking service (it would send data off the device), no container or web-server setup (GitHub Pages needs none).
 
 ### Styling: Tailwind CSS
 All styling uses Tailwind CSS. Design tokens from the chosen design (colors including chapter colors, type scale, spacing, radii) are defined once in the Tailwind theme, and components use only theme values, so the design can be implemented 1:1. Arbitrary values are avoided except where the design requires them, such as fluid headline sizes. CSS Modules and plain CSS were considered; Tailwind was chosen because it maps directly to design tokens and to typical design-tool output.
@@ -193,10 +193,9 @@ Values the prototype made up (the year list, the personality "The Arena Scout" a
 
 ## Migration Plan
 
-Not applicable (new app). Deploy by publishing the static build.
+Not applicable (new app). Every push to `main` is tested, built and deployed to GitHub Pages (`.github/workflows/deploy.yml`).
 
 ## Open Questions
 
 - Final badge captions in English and German (wording only). The personality titles are defined in gamer-profile.
 - Custom icons for each badge (the design leaves a slot per badge).
-- Hosting target (GitHub Pages vs. another static host).
