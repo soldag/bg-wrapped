@@ -102,6 +102,8 @@ describe("Story", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     setReducedMotion(false);
+    // jsdom rejects the ids of synthetic pointers.
+    Element.prototype.setPointerCapture = () => {};
   });
 
   afterEach(() => {
