@@ -96,8 +96,6 @@
 
   --breakpoint-desktop: 40rem;
 
-  --ease-reveal: cubic-bezier(0.7, 0, 0.2, 1);
-
   --animate-hop: hop 900ms cubic-bezier(0.4, 0, 0.3, 1) infinite;
   --animate-grow-in: grow-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-rise: rise 500ms cubic-bezier(0.2, 0.8, 0.2, 1.2) backwards;

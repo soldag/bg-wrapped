@@ -13,7 +13,10 @@ import PhoneFrame from "@/components/common/PhoneFrame";
 import type { StoryCard } from "@/components/views/StoryView/cards/catalog";
 import ProgressBar from "@/components/views/StoryView/components/ProgressBar";
 import { StoryPlaybackContext } from "@/components/views/StoryView/contexts/StoryPlayback";
-import { useCardReveal } from "@/components/views/StoryView/hooks/useCardReveal";
+import {
+  type Reveal,
+  useCardReveal,
+} from "@/components/views/StoryView/hooks/useCardReveal";
 import {
   type Point,
   useStoryGestures,
@@ -50,9 +53,8 @@ export interface SummaryControls {
 }
 
 /** The card being left, kept on screen while the next one reveals. */
-interface PreviousCard {
+interface PreviousCard extends Reveal {
   index: number;
-  origin?: Point;
 }
 
 interface Navigation {
@@ -172,6 +174,7 @@ export default function Story({
 
   const surfaceRef = useRef<HTMLDivElement>(null);
   const topLayerRef = useRef<HTMLDivElement>(null);
+  const tintRef = useRef<HTMLDivElement>(null);
 
   const card = cards[index];
   const canPause = shouldAutoAdvance && !card.isSummary;
@@ -187,12 +190,23 @@ export default function Story({
           cards.length - 1,
           Math.max(0, getTarget(current.index)),
         );
-        return next === current.index
-          ? current
-          : { index: next, previous: { index: current.index, origin } };
+        if (next === current.index) {
+          return current;
+        }
+
+        return {
+          index: next,
+          previous: {
+            index: current.index,
+            origin,
+            isBack: next < current.index,
+            isChapterChange:
+              cards[next].chapter !== cards[current.index].chapter,
+          },
+        };
       });
     },
-    [cards.length],
+    [cards],
   );
 
   const goNext = useCallback(
@@ -212,7 +226,7 @@ export default function Story({
     [],
   );
 
-  useCardReveal(topLayerRef, surfaceRef, previous, endReveal);
+  useCardReveal(topLayerRef, tintRef, surfaceRef, previous, endReveal);
 
   const togglePause = useCallback(() => {
     if (!canPause) {
@@ -367,6 +381,17 @@ export default function Story({
             content={renderContent(previous.index)}
             controls={renderControls(previous.index, false)}
             isLeaving
+          />
+        )}
+        {previous && !prefersReducedMotion && (
+          <div
+            key="reveal-tint"
+            ref={tintRef}
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              backgroundColor: `color-mix(in oklab, var(--color-${card.chapter}) 70%, var(--color-paper))`,
+            }}
           />
         )}
         <CardLayer

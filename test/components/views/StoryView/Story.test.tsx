@@ -185,6 +185,31 @@ describe("Story", () => {
     expect(screen.getByText("Card P0")).toBeInTheDocument();
   });
 
+  it("reveals cards in a blob, and new chapters in a wave from the side navigated to", () => {
+    const animate = vi.fn<(keyframes: Keyframe[]) => { cancel: () => void }>(
+      () => ({
+        cancel: () => {},
+      }),
+    );
+    Element.prototype.animate = animate as unknown as Element["animate"];
+    onTestFinished(() => {
+      delete (Element.prototype as Partial<Element>).animate;
+    });
+    renderStory();
+    surface();
+
+    const getLastShape = () => String(animate.mock.lastCall![0][0].clipPath);
+    // Only the wave has straight lines; they run along its outer side.
+    const getOuterX = () => Number(/L(-?[\d.]+)/.exec(getLastShape())?.[1]);
+
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(getLastShape()).not.toContain("L");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(getOuterX()).toBeGreaterThan(300);
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(getOuterX()).toBeLessThan(0);
+  });
+
   it("counts every navigation in one batch", () => {
     renderStory();
     act(() => {
