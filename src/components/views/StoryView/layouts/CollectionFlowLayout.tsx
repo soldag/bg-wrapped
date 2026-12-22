@@ -6,7 +6,10 @@ import CardFooter from "@/components/views/StoryView/components/card/CardFooter"
 import CardHeader from "@/components/views/StoryView/components/card/CardHeader";
 import CardShell from "@/components/views/StoryView/components/card/CardShell";
 import Kicker from "@/components/views/StoryView/components/card/Kicker";
-import { getTileDelayStyle } from "@/components/views/StoryView/utils/styles";
+import {
+  getStaggerStyle,
+  getTileDelayStyle,
+} from "@/components/views/StoryView/utils/styles";
 import type { Game } from "@/data/model";
 import type { BadgeId } from "@/types/badges";
 import type { Chapter } from "@/types/chapters";
@@ -103,7 +106,11 @@ function Side({ games, columns, capacity, label, sign, isFilled }: SideProps) {
   const more = `+${count - shown.length}`;
 
   return (
-    <div className="flex flex-col gap-2">
+    // First, so it doesn't hide the tiles popping up in it.
+    <div
+      className="flex animate-lift-in flex-col gap-2"
+      style={getStaggerStyle(0)}
+    >
       <span className="font-display text-display-xl font-extrabold">
         {sign}
         {count}

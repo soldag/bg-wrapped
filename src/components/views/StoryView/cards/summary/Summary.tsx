@@ -5,6 +5,7 @@ import { FormattedMessage, defineMessage, useIntl } from "react-intl";
 import SummaryCard from "@/components/views/StoryView/cards/summary/SummaryCard";
 import type { SummaryControls } from "@/components/views/StoryView/components/Story";
 import { useStory } from "@/components/views/StoryView/contexts/StoryContext";
+import { getStaggerStyle } from "@/components/views/StoryView/utils/styles";
 import { useFittingScale } from "@/hooks/useFittingScale";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useTimeout } from "@/hooks/useTimeout";
@@ -99,7 +100,10 @@ export default function Summary({ controls }: SummaryProps) {
         </div>
       </div>
       {/* Level with the close button: the summary has no progress bar. */}
-      <span className="kicker absolute top-3 right-22 left-4 flex h-8 items-center">
+      <span
+        className="kicker absolute top-3 right-22 left-4 flex h-8 animate-lift-in items-center"
+        style={getStaggerStyle(0)}
+      >
         <span className="truncate">
           <FormattedMessage
             id="StoryView.SummaryCard.kicker"
@@ -112,8 +116,12 @@ export default function Summary({ controls }: SummaryProps) {
         className="flex min-h-0 flex-1 items-center justify-center"
       >
         <div
-          className="overflow-hidden rounded-row"
-          style={{ width: IMAGE_WIDTH * scale, height: IMAGE_HEIGHT * scale }}
+          className="animate-lift-in overflow-hidden rounded-row"
+          style={{
+            width: IMAGE_WIDTH * scale,
+            height: IMAGE_HEIGHT * scale,
+            ...getStaggerStyle(1),
+          }}
         >
           <div
             className="origin-top-left"
@@ -127,7 +135,10 @@ export default function Summary({ controls }: SummaryProps) {
           </div>
         </div>
       </div>
-      <div className="flex flex-none gap-3">
+      <div
+        className="flex flex-none animate-lift-in gap-3"
+        style={getStaggerStyle(1)}
+      >
         <button
           type="button"
           onClick={share}
