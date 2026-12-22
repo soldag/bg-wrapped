@@ -17,13 +17,11 @@ import {
   type Reveal,
   useCardReveal,
 } from "@/components/views/StoryView/hooks/useCardReveal";
-import {
-  type Point,
-  useStoryGestures,
-} from "@/components/views/StoryView/hooks/useStoryGestures";
+import { useStoryGestures } from "@/components/views/StoryView/hooks/useStoryGestures";
 import { useEventListener } from "@/hooks/useEventListener";
 import { useIsPhoneLandscape } from "@/hooks/useIsPhoneLandscape";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import type { Point } from "@/types/geometry";
 
 const MESSAGES = defineMessages({
   play: {

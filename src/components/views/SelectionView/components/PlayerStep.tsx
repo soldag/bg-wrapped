@@ -43,46 +43,48 @@ export default function PlayerStep({
 
   return (
     <>
-      <h1 className="mt-2 font-display text-display-lg font-extrabold uppercase">
-        <FormattedMessage
-          id="SelectionView.PlayerStep.title"
-          defaultMessage="Whose year?"
-        />
-      </h1>
-      <p className="min-h-10 text-body/normal font-semibold text-pretty">
-        <FormattedMessage
-          id="SelectionView.PlayerStep.subtitle"
-          defaultMessage="Pick the player whose year you want to look back on."
-        />
-      </p>
-      <div
-        role="radiogroup"
-        aria-label={intl.formatMessage(MESSAGES.label)}
-        className="flex flex-col gap-1"
-      >
-        {candidates.map(({ player, playCount, isOwner }) => (
-          <ChoiceRow
-            key={player.id}
-            isSelected={player.id === selectedId}
-            onSelect={() => onSelect(player.id)}
-            title={player.name}
-            tag={
-              isOwner && (
-                <FormattedMessage
-                  id="SelectionView.PlayerStep.you"
-                  defaultMessage="you"
-                />
-              )
-            }
-            detail={
-              <FormattedMessage
-                id="SelectionView.PlayerStep.plays"
-                defaultMessage="{count, plural, one {# play} other {# plays}}"
-                values={{ count: playCount }}
-              />
-            }
+      <div className="flex animate-step-in flex-col gap-2">
+        <h1 className="mt-2 font-display text-display-lg font-extrabold uppercase">
+          <FormattedMessage
+            id="SelectionView.PlayerStep.title"
+            defaultMessage="Whose year?"
           />
-        ))}
+        </h1>
+        <p className="min-h-10 text-body/normal font-semibold text-pretty">
+          <FormattedMessage
+            id="SelectionView.PlayerStep.subtitle"
+            defaultMessage="Pick the player whose year you want to look back on."
+          />
+        </p>
+        <div
+          role="radiogroup"
+          aria-label={intl.formatMessage(MESSAGES.label)}
+          className="flex flex-col gap-1"
+        >
+          {candidates.map(({ player, playCount, isOwner }) => (
+            <ChoiceRow
+              key={player.id}
+              isSelected={player.id === selectedId}
+              onSelect={() => onSelect(player.id)}
+              title={player.name}
+              tag={
+                isOwner && (
+                  <FormattedMessage
+                    id="SelectionView.PlayerStep.you"
+                    defaultMessage="you"
+                  />
+                )
+              }
+              detail={
+                <FormattedMessage
+                  id="SelectionView.PlayerStep.plays"
+                  defaultMessage="{count, plural, one {# play} other {# plays}}"
+                  values={{ count: playCount }}
+                />
+              }
+            />
+          ))}
+        </div>
       </div>
       <div className="flex-1" />
       <div className="sticky bottom-0 flex items-stretch gap-3">

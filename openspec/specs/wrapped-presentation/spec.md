@@ -212,11 +212,11 @@ The same loading screen SHALL be used at two moments:
 
 At both moments it shows the same indeterminate animation, with a label for the step: "Counting your plays…" / "Partien werden gezählt …" while parsing, and "Crunching your year…" / "Dein Jahr wird ausgewertet …" while preparing the review.
 
-At both moments, the loading screen SHALL only appear if the work takes longer than 150 ms, and once shown it SHALL stay for at least 600 ms, so it never flashes.
+At both moments, the loading screen SHALL only appear if the work takes longer than 150 ms, and once shown it SHALL stay for at least 600 ms, so it never flashes. It SHALL fade in, unless the user prefers reduced motion.
 
 #### Scenario: Fast load
 - **WHEN** parsing takes 80 ms
-- **THEN** no loading screen is shown and the year selection appears directly
+- **THEN** no loading screen is shown and the year selection follows right away
 
 #### Scenario: Slow parsing
 - **WHEN** parsing takes 300 ms
@@ -232,7 +232,18 @@ At both moments, the loading screen SHALL only appear if the work takes longer t
 
 #### Scenario: Covers already cached
 - **WHEN** Hugo's review is computed and its covers come from the browser cache within 150 ms in total
-- **THEN** no loading screen is shown and the story opens directly
+- **THEN** no loading screen is shown and the story opens right away
+
+### Requirement: Opening the story
+When the review is ready, the story SHALL open in the same softly wobbling blob as within a chapter (see Card transition), without a tint and growing from the center, over the loading screen, or over the selection screen when no loading screen is shown. When the user prefers reduced motion, it SHALL fade in instead. In browsers without view transitions, it SHALL appear directly.
+
+#### Scenario: Story opens after loading
+- **WHEN** the loading screen is shown and the review is ready
+- **THEN** the first card is revealed in a growing blob, with the loading screen visible around it until it is covered
+
+#### Scenario: Opening with reduced motion
+- **WHEN** the operating system's reduced-motion setting is on and the review is ready
+- **THEN** the story fades in without a blob
 
 ### Requirement: Covers loaded before the story
 The system SHALL load every game cover the review's cards can show, in the size each card uses, before the story opens. Games a card only counts in its "+ N more" remainder MAY be included, because how many fit can depend on the screen size. Games on none of the review's cards SHALL NOT be loaded.
@@ -362,9 +373,19 @@ The summary card SHALL have two buttons below the summary content: "Share" on th
 ### Requirement: Year and player selection screens
 Before the story, the selection SHALL happen in two steps: first the year, listing each available year with its total number of included plays of all players (partial years labeled), then the player, listing the candidates from the data-import Player selection requirement with play count and a "you" marker on the export owner. When a player other than the export owner is selected, the screen SHALL explain that their review won't include collection stats, naming the owner. The start button SHALL read "Let's go" / "Los geht's"; a back button next to it returns to the year step, and the same back button on the year step returns to the start screen. The left and right arrow keys SHALL act as the back button and the main button (next / start) of the current step.
 
+When a step appears, including the year step after the file has loaded, its heading, explanation and list SHALL slide in slightly, from the right going forward and from the left going back, while the buttons stay in place. When the user prefers reduced motion, they SHALL appear directly.
+
 #### Scenario: Arrow keys
 - **WHEN** the user presses the right arrow key on the year step, then the left arrow key on the player step
 - **THEN** the player step is shown, then the year step again
+
+#### Scenario: File loaded
+- **WHEN** the user has picked a file and the year step appears
+- **THEN** the year list slides in from the right
+
+#### Scenario: Step change
+- **WHEN** the user goes from the year step to the player step and back
+- **THEN** the player list slides in from the right, then the year list from the left
 
 #### Scenario: Other player selected
 - **WHEN** the user selects Nora while Hugo is the export owner

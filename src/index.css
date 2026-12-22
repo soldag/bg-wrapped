@@ -105,6 +105,9 @@
   --animate-fade-in: fade-in 300ms ease-out both;
   --animate-sheet-in: sheet-in 560ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-lift-in: lift-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-step-in: step-in 480ms cubic-bezier(0.25, 0.5, 0.25, 1) backwards;
+  --animate-step-back: step-back 480ms cubic-bezier(0.25, 0.5, 0.25, 1)
+    backwards;
   --animate-toggle-flash: toggle-flash 600ms ease-out both;
   /* Duration is set per card inline. */
   --animate-progress-fill: progress-fill 1s linear forwards;
@@ -137,6 +140,20 @@
     from {
       opacity: 0;
       transform: translateY(24px);
+    }
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes step-back {
+    from {
+      opacity: 0;
+      transform: translateX(-24px);
     }
   }
 
@@ -256,7 +273,28 @@
   @apply border-3 border-ink shadow-[0_6px_0_var(--color-ink)] active:translate-y-1 active:shadow-[0_2px_0_var(--color-ink)] rounded-card disabled:opacity-40;
 }
 
+/* For reduced motion; otherwise the story opens in a blob, see withViewTransition. */
+@keyframes story-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* The rule below doesn't match view transitions. */
+  ::view-transition-new(root) {
+    animation: story-fade 200ms ease-out;
+  }
+
   *,
   *::before,
   *::after {
