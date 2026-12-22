@@ -80,7 +80,7 @@ interface PlayPauseIconProps {
 function PlayPauseIcon({ showPauseIcon, className }: PlayPauseIconProps) {
   const Icon = showPauseIcon ? Pause : Play;
 
-  return <Icon className={className} strokeWidth={3} />;
+  return <Icon className={className} fill="currentColor" stroke="none" />;
 }
 
 interface NavButtonProps {
@@ -322,7 +322,7 @@ export default function Story({
               aria-label={intl.formatMessage(MESSAGES.close)}
               className="flex size-8 items-center justify-center rounded-full hover:bg-ink/10"
             >
-              <X className="size-4" strokeWidth={3} />
+              <X className="size-4" strokeWidth={4} />
             </button>
           </div>
         </div>
