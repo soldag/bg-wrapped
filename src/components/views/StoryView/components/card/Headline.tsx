@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { useRef } from "react";
 
+import { getStaggerStyle } from "@/components/views/StoryView/utils/styles";
 import { useFitText } from "@/hooks/useFitText";
 
 interface HeadlineProps {
@@ -16,10 +17,10 @@ export default function Headline({ text, className }: HeadlineProps) {
     <h2
       ref={ref}
       className={clsx(
-        "font-display leading-heading font-extrabold text-balance uppercase hyphens-auto",
+        "animate-lift-in font-display leading-heading font-extrabold text-balance uppercase hyphens-auto",
         className,
       )}
-      style={{ fontSize }}
+      style={{ fontSize, ...getStaggerStyle(2) }}
     >
       {text}
     </h2>

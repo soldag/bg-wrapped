@@ -180,7 +180,8 @@ export default function StreakLayout({
         <Headline text={headline} className="mt-4" />
       </CenteredFigure>
       <CardFooter note={note} noteAnimationOrder={2}>
-        <PaperPanel className="flex flex-col gap-3">
+        {/* First, so it doesn't hide the tiles popping up in it. */}
+        <PaperPanel className="flex flex-col gap-3" animationOrder={0}>
           <p className="text-body/none font-extrabold">{range}</p>
           {isCalendar ? (
             <div className="flex flex-col gap-1" aria-hidden="true">

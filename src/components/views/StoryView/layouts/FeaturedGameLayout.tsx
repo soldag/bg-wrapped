@@ -104,9 +104,9 @@ export default function FeaturedGameLayout({
       <h2
         ref={gameNameRef}
         className={clsx(
-          "line-clamp-3 font-display leading-heading font-extrabold text-balance uppercase hyphens-auto",
+          "line-clamp-3 animate-lift-in font-display leading-heading font-extrabold text-balance uppercase hyphens-auto",
         )}
-        style={{ fontSize: gameNameSize }}
+        style={{ fontSize: gameNameSize, ...getStaggerStyle(2) }}
       >
         {game.name}
       </h2>

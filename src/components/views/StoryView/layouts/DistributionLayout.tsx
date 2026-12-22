@@ -54,7 +54,11 @@ export default function DistributionLayout({
         {subtitle && <Subtitle>{subtitle}</Subtitle>}
       </CenteredFigure>
       <CardFooter note={note} noteAnimationOrder={2}>
-        <PaperPanel className="flex h-[48%] min-h-0 flex-col gap-2">
+        {/* First, so it doesn't hide the bars rising in it. */}
+        <PaperPanel
+          className="flex h-[48%] min-h-0 flex-col gap-2"
+          animationOrder={0}
+        >
           <div className="flex items-baseline gap-1">
             <span className="eyebrow">{title}</span>
             {unit && (

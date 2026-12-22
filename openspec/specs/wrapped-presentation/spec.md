@@ -52,6 +52,23 @@ When the user prefers reduced motion, the next card SHALL fade in instead.
 - **WHEN** the operating system's reduced-motion setting is on and the card changes
 - **THEN** the next card fades in without a blob or wave
 
+### Requirement: Entrance animations
+Every element on a card SHALL enter with at least a slight animation, staggered by short delays, including the kicker, headlines, subtitles and panels. A panel whose content has its own animation, such as rising bars or popping tiles, SHALL enter first, so it doesn't hide that animation. On the summary, the summary card SHALL enter as a whole, and the shared image SHALL NOT be affected.
+
+When the user prefers reduced motion, all elements SHALL be in place right away.
+
+#### Scenario: Big number card
+- **WHEN** a card with a big number, a headline and a subtitle appears
+- **THEN** the number, the headline and the subtitle enter one after the other
+
+#### Scenario: Panel with animated content
+- **WHEN** the busiest month card appears
+- **THEN** the chart panel enters first and its bars rise visibly in it
+
+#### Scenario: Entrance with reduced motion
+- **WHEN** the operating system's reduced-motion setting is on and a card appears
+- **THEN** its elements don't move or fade in one by one
+
 ### Requirement: Card catalog
 The story SHALL consist of the cards below, in this order. Each card uses one layout type from the design (L1 Big number, L2 Ranking, L3 Featured game, L4 Featured person, L5 Head-to-head, L6 Streak, L7 Distribution, L9 Collection flow) or a one-of-a-kind layout. "Kicker" is the small caps line in the story header: a plain description of what the card measures, never a joke and never a repeat of the badge shown on the card. "Badge" lists the badge shown on top of the card when awarded. "Duration" is the display duration, picked per card from a fixed set: 4 s for chapter intros, 8 s (short), 15 s (medium, for lists and other dense cards) and 20 s (long).
 

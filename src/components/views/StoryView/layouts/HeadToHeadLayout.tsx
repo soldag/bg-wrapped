@@ -194,7 +194,13 @@ export default function HeadToHeadLayout(props: HeadToHeadLayoutProps) {
           key={group.key}
           className={clsx("flex flex-col gap-6", groupIndex > 0 && "mt-6")}
         >
-          <h3 className="px-1 pt-1 text-lead font-bold">{group.label}</h3>
+          {/* Together with the group's first row. */}
+          <h3
+            className="animate-lift-in px-1 pt-1 text-lead font-bold"
+            style={getStaggerStyle(2 + index)}
+          >
+            {group.label}
+          </h3>
           <div className="flex flex-col gap-3">
             {group.rows.map((row) => (
               <RecordRowView

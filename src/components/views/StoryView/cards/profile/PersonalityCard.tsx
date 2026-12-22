@@ -65,9 +65,10 @@ const MESSAGES = defineMessages<{
 interface AxisSliderProps {
   axis: AxisResult;
   isDominant: boolean;
+  animationOrder: number;
 }
 
-function AxisSlider({ axis, isDominant }: AxisSliderProps) {
+function AxisSlider({ axis, isDominant, animationOrder }: AxisSliderProps) {
   const intl = useIntl();
 
   const [firstPole, secondPole] = AXIS_POLES[axis.axis];
@@ -94,10 +95,11 @@ function AxisSlider({ axis, isDominant }: AxisSliderProps) {
   return (
     <li
       className={clsx(
-        "flex flex-col gap-2 rounded-row px-3 pt-2 pb-3",
+        "flex animate-lift-in flex-col gap-2 rounded-row px-3 pt-2 pb-3",
         // Inverts the axis the title comes from.
         isDominant ? "bg-ink text-paper" : "bg-paper",
       )}
+      style={getStaggerStyle(animationOrder)}
     >
       <span className="flex items-center justify-between gap-2">
         {renderPill(lowLabel, !isHighActive)}
@@ -121,7 +123,10 @@ function AxisSlider({ axis, isDominant }: AxisSliderProps) {
             "absolute -top-1 -ml-3 size-6 animate-knob rounded-full border-3 border-profile",
             isDominant ? "bg-paper" : "bg-ink",
           )}
-          style={{ left: `${axis.position * 100}%` }}
+          style={{
+            left: `${axis.position * 100}%`,
+            ...getStaggerStyle(animationOrder),
+          }}
         />
       </span>
       <span className="relative mx-2 block h-3">
@@ -212,15 +217,19 @@ export default function PersonalityCard({ personality }: PersonalityCardProps) {
       >
         {titleText}
       </h2>
-      <p className="mt-2 text-body font-bold text-pretty">
+      <p
+        className="mt-2 animate-lift-in text-body font-bold text-pretty"
+        style={getStaggerStyle(2)}
+      >
         <FormattedMessage {...description} />
       </p>
       <ul className="mt-1 flex flex-col gap-4">
-        {personality.axes.map((axis) => (
+        {personality.axes.map((axis, index) => (
           <AxisSlider
             key={axis.axis}
             axis={axis}
             isDominant={axis.axis === personality.dominantAxis}
+            animationOrder={3 + index}
           />
         ))}
       </ul>
