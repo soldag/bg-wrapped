@@ -4,6 +4,8 @@ import {
   useRef,
 } from "react";
 
+import { useEventListener } from "@/hooks/useEventListener";
+
 const HOLD_DELAY_MS = 200;
 const SWIPE_MIN_PX = 40;
 
@@ -24,6 +26,10 @@ interface StoryGestureHandlers {
   onHoldPauseChange: (isHoldPaused: boolean) => void;
 }
 
+function isOnControl(event: { target: EventTarget | null }): boolean {
+  return (event.target as HTMLElement).closest("button, a") !== null;
+}
+
 /** Taps on the left third and right swipes go back, other taps and swipes go next; holding pauses. */
 export function useStoryGestures(
   surfaceRef: RefObject<HTMLElement | null>,
@@ -31,13 +37,21 @@ export function useStoryGestures(
 ) {
   const pressRef = useRef<Press | null>(null);
 
+  // Stops the browser's own long press, which vibrates after the hold has already paused.
+  // React's onTouchStart is passive, so it can't prevent the default.
+  useEventListener(surfaceRef, "touchstart", (event) => {
+    if (!isOnControl(event)) {
+      event.preventDefault();
+    }
+  });
+
   const toLocalPoint = (event: ReactPointerEvent): Point => {
     const rect = surfaceRef.current!.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
 
   const onPointerDown = (event: ReactPointerEvent) => {
-    if ((event.target as HTMLElement).closest("button, a")) {
+    if (isOnControl(event)) {
       return;
     }
 

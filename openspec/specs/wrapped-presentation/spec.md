@@ -152,7 +152,7 @@ Each card SHALL advance automatically after its display duration, and the story 
 
 #### Scenario: Hold to pause
 - **WHEN** the user presses and holds on a card
-- **THEN** the timer stops, the play/pause button shows the play icon, and the timer resumes on release
+- **THEN** the timer stops without the device vibrating, the play/pause button shows the play icon, and the timer resumes on release
 
 #### Scenario: Reduced motion
 - **WHEN** the operating system's reduced-motion setting is on

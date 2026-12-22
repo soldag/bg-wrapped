@@ -372,6 +372,14 @@ describe("Story", () => {
     expect(capture).toHaveBeenCalledWith(7);
   });
 
+  it("prevents the browser's long press, except on buttons", () => {
+    renderStory();
+
+    // fireEvent returns false when the default was prevented.
+    expect(fireEvent.touchStart(surface())).toBe(false);
+    expect(fireEvent.touchStart(playPauseButton())).toBe(true);
+  });
+
   it("toggles play/pause with the space bar", () => {
     renderStory();
     fireEvent.keyDown(window, { key: " ", code: "Space" });
