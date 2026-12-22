@@ -8,7 +8,7 @@ import { useFormat } from "@/hooks/useFormat";
 import type { TryBeforeYouBuy } from "@/stats/collection/buyingHabits";
 import { Chapter } from "@/types/chapters";
 
-const LISTED_GAMES = 3;
+export const LISTED_GAMES = 3;
 
 const HEADLINE_MESSAGE = defineMessage<{ total: number }>({
   id: "StoryView.TryBeforeYouBuyCard.headline",

@@ -6,7 +6,7 @@ import { toGameEntry } from "@/components/views/StoryView/utils/entries";
 import type { ShelfOfShame } from "@/stats/collection/shelfOfShame";
 import { Chapter } from "@/types/chapters";
 
-const MAX_ROWS = 5;
+export const MAX_ROWS = 5;
 
 const HEADLINE_MESSAGE = defineMessage<{ count: number }>({
   id: "StoryView.ShelfOfShameCard.headline",

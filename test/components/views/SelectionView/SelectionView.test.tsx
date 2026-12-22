@@ -19,11 +19,16 @@ const ds = createDataset({
   ],
 });
 
-function renderSelection() {
+function renderSelection(isLoading = false) {
   const onStart = vi.fn();
   const onBack = vi.fn();
   renderWithIntl(
-    <SelectionView dataset={ds} onStart={onStart} onBack={onBack} />,
+    <SelectionView
+      dataset={ds}
+      isLoading={isLoading}
+      onStart={onStart}
+      onBack={onBack}
+    />,
   );
   return { onStart, onBack };
 }
@@ -53,5 +58,15 @@ describe("arrow keys", () => {
     renderSelection();
     press("ArrowRight", { repeat: true });
     expect(screen.getByText("Which year?")).toBeInTheDocument();
+  });
+
+  it("do nothing while the review is prepared", () => {
+    const { onStart, onBack } = renderSelection(true);
+    press("ArrowLeft");
+    press("ArrowRight");
+    press("ArrowRight");
+    expect(onStart).not.toHaveBeenCalled();
+    expect(onBack).not.toHaveBeenCalled();
+    expect(screen.getByRole("main", { hidden: true })).toHaveAttribute("inert");
   });
 });

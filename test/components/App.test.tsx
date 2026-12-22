@@ -1,8 +1,15 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import App from "@/components/App";
 
+import {
+  ME,
+  createDuel,
+  createRawExport,
+  createRawGame,
+} from "@test/helpers/fixtures";
 import { mockPhoneOrientation } from "@test/helpers/phoneOrientation";
+import { type StubImage, stubImages } from "@test/helpers/stubImage";
 
 const originalMatchMedia = window.matchMedia;
 
@@ -32,5 +39,74 @@ describe("App", () => {
     mockPhoneOrientation(true);
     render(<App />);
     expect(screen.getByText("Rotate your phone")).toBeInTheDocument();
+  });
+});
+
+const LOADING_LABEL = "Crunching your year…";
+
+const rawExport = createRawExport({
+  games: [
+    createRawGame(10, "Amberfield", {
+      urlThumb: "https://cf.geekdo-images.com/thumb.png",
+      urlImage: "https://cf.geekdo-images.com/image.png",
+    }),
+  ],
+  plays: Array(3)
+    .keys()
+    .map((index) => createDuel(10, `2026-02-0${index + 1}`, ME, 2))
+    .toArray(),
+});
+
+const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+const queryStory = () => screen.queryByTestId("story-surface");
+
+let images: StubImage[];
+
+/** Loads the export and starts Hugo's review, up to the pending covers. */
+async function startReview() {
+  const file = new File([], "BGStatsExport.json");
+  file.text = () => Promise.resolve(JSON.stringify(rawExport));
+  const { container } = render(<App />);
+  fireEvent.change(container.querySelector("input[type=file]")!, {
+    target: { files: [file] },
+  });
+  await advance(1000);
+  fireEvent.keyDown(window, { key: "ArrowRight" });
+  fireEvent.keyDown(window, { key: "ArrowRight" });
+  await advance(1000);
+}
+
+describe("starting the review", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    images = stubImages();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("shows the loading screen until the covers have settled", async () => {
+    await startReview();
+    expect(images.length).toBeGreaterThan(1);
+    expect(screen.getByText(LOADING_LABEL)).toBeInTheDocument();
+    expect(queryStory()).not.toBeInTheDocument();
+
+    const [failing, ...loading] = images;
+    failing.onerror?.();
+    loading.forEach((image) => image.onload?.());
+    await advance(0);
+    expect(screen.queryByText(LOADING_LABEL)).not.toBeInTheDocument();
+    expect(queryStory()).toBeInTheDocument();
+  });
+
+  it("starts the story after 10 seconds even if covers are missing", async () => {
+    await startReview();
+    await advance(8500);
+    expect(queryStory()).not.toBeInTheDocument();
+    await advance(1000);
+    expect(queryStory()).toBeInTheDocument();
   });
 });

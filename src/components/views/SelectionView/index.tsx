@@ -60,7 +60,13 @@ export default function SelectionView({
 
   // Held keys are ignored so one press doesn't skip through the steps.
   useEventListener(window, "keydown", (event) => {
-    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) {
+    if (
+      isLoading ||
+      event.repeat ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
       return;
     }
 
@@ -73,7 +79,10 @@ export default function SelectionView({
 
   return (
     <PhoneFrame className="bg-paper text-ink">
-      <main className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
+      <main
+        inert={isLoading}
+        className="flex flex-1 flex-col gap-2 overflow-y-auto p-4"
+      >
         <div className="flex min-h-6 items-center">
           <span className="label">
             <FormattedMessage
