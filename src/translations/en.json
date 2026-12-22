@@ -80,6 +80,8 @@
   "Personalities.title.RT.second": "The Team Player",
   "Personalities.title.SF.first": "The Snacker",
   "Personalities.title.SF.second": "The Feaster",
+  "RotateOverlay.hint": "BG Wrapped only works in portrait mode.",
+  "RotateOverlay.title": "Rotate your phone",
   "SelectionView.PlayerStep.back": "Back to the year ({year})",
   "SelectionView.PlayerStep.label": "Player",
   "SelectionView.PlayerStep.plays": "{count, plural, one {# play} other {# plays}}",

@@ -1,12 +1,14 @@
 import { useCallback, useState } from "react";
 import { IntlProvider } from "react-intl";
 
+import RotateOverlay from "@/components/common/RotateOverlay";
 import ImportView from "@/components/views/ImportView";
 import SelectionView from "@/components/views/SelectionView";
 import StoryView from "@/components/views/StoryView";
 import { loadExport } from "@/data/load";
 import type { Dataset } from "@/data/model";
 import { ImportError, ImportErrorKind } from "@/data/parse";
+import { useIsPhoneLandscape } from "@/hooks/useIsPhoneLandscape";
 import {
   type YearStats,
   computeYearStatsAsync,
@@ -47,6 +49,7 @@ document.documentElement.lang = locale;
 export default function App() {
   const [view, setView] = useState<ActiveView>({ kind: ViewKind.Import });
   const [isLoading, setIsLoading] = useState(false);
+  const isPhoneLandscape = useIsPhoneLandscape();
 
   const handleFile = useCallback(async (file: File) => {
     try {
@@ -90,30 +93,33 @@ export default function App() {
       defaultLocale={Locale.En}
       messages={translations[locale]}
     >
-      {view.kind === ViewKind.Import && (
-        <ImportView
-          error={view.error}
-          isLoading={isLoading}
-          onFile={handleFile}
-        />
-      )}
-      {view.kind === ViewKind.Selection && (
-        <SelectionView
-          dataset={view.dataset}
-          isLoading={isLoading}
-          onStart={(year, subjectId) =>
-            void handleStart(view.dataset, year, subjectId)
-          }
-          onBack={() => setView({ kind: ViewKind.Import })}
-        />
-      )}
-      {view.kind === ViewKind.Story && (
-        <StoryView
-          dataset={view.dataset}
-          stats={view.stats}
-          onClose={() => setView({ kind: ViewKind.Import })}
-        />
-      )}
+      <div className="contents" inert={isPhoneLandscape}>
+        {view.kind === ViewKind.Import && (
+          <ImportView
+            error={view.error}
+            isLoading={isLoading}
+            onFile={handleFile}
+          />
+        )}
+        {view.kind === ViewKind.Selection && (
+          <SelectionView
+            dataset={view.dataset}
+            isLoading={isLoading}
+            onStart={(year, subjectId) =>
+              void handleStart(view.dataset, year, subjectId)
+            }
+            onBack={() => setView({ kind: ViewKind.Import })}
+          />
+        )}
+        {view.kind === ViewKind.Story && (
+          <StoryView
+            dataset={view.dataset}
+            stats={view.stats}
+            onClose={() => setView({ kind: ViewKind.Import })}
+          />
+        )}
+      </div>
+      {isPhoneLandscape && <RotateOverlay />}
     </IntlProvider>
   );
 }

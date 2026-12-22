@@ -19,7 +19,8 @@ import {
   useStoryGestures,
 } from "@/components/views/StoryView/hooks/useStoryGestures";
 import { useEventListener } from "@/hooks/useEventListener";
-import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
+import { useIsPhoneLandscape } from "@/hooks/useIsPhoneLandscape";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 const MESSAGES = defineMessages({
   play: {
@@ -153,6 +154,7 @@ export default function Story({
 }: StoryProps) {
   const intl = useIntl();
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isPhoneLandscape = useIsPhoneLandscape();
 
   const shouldAutoAdvance = !prefersReducedMotion;
 
@@ -164,7 +166,7 @@ export default function Story({
   const [isTogglePaused, setIsTogglePaused] = useState(false);
 
   const { index, previous } = navigation;
-  const isPaused = isHoldPaused || isTogglePaused;
+  const isPaused = isHoldPaused || isTogglePaused || isPhoneLandscape;
 
   const [toggleFlash, setToggleFlash] = useState<ToggleFlashState | null>(null);
 
