@@ -5,6 +5,8 @@ import RotateOverlay from "@/components/common/RotateOverlay";
 import ImportView from "@/components/views/ImportView";
 import SelectionView from "@/components/views/SelectionView";
 import StoryView from "@/components/views/StoryView";
+import { buildCardSequence } from "@/components/views/StoryView/cards/catalog";
+import { getImageUrls } from "@/components/views/StoryView/utils/images";
 import { loadExport } from "@/data/load";
 import type { Dataset } from "@/data/model";
 import { ImportError, ImportErrorKind } from "@/data/parse";
@@ -17,6 +19,9 @@ import { translations } from "@/translations";
 import { Locale } from "@/types/i18n";
 import { detectLocale, getBrowserLanguages } from "@/utils/i18n";
 import { withLoadingOverlay } from "@/utils/loadingOverlay";
+import { preloadImages } from "@/utils/preloadImages";
+
+const IMAGE_PRELOAD_TIMEOUT_MS = 10_000;
 
 enum ViewKind {
   Import = "import",
@@ -76,7 +81,20 @@ export default function App() {
   const handleStart = useCallback(
     async (dataset: Dataset, year: number, subjectId: number) => {
       const stats = await withLoadingOverlay(
-        () => computeYearStatsAsync(dataset, year, subjectId),
+        async () => {
+          const yearStats = await computeYearStatsAsync(
+            dataset,
+            year,
+            subjectId,
+          );
+
+          await preloadImages(
+            getImageUrls(dataset, buildCardSequence(yearStats)),
+            IMAGE_PRELOAD_TIMEOUT_MS,
+          );
+
+          return yearStats;
+        },
         {
           onShow: () => setIsLoading(true),
           onHide: () => setIsLoading(false),

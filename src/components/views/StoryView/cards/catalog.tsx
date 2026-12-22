@@ -56,6 +56,7 @@ import { Period } from "@/components/views/StoryView/utils/enums";
 import type { Streak } from "@/stats/competition/streaks";
 import type { YearStats } from "@/stats/computeYearStats";
 import { CHAPTER_ORDER, Chapter } from "@/types/chapters";
+import { CoverVariant } from "@/types/cover";
 import { toHours } from "@/utils/hours";
 
 const MIN_STREAK_LENGTH = 3;
@@ -78,12 +79,30 @@ function hasSameOrder(
   );
 }
 
+/** The games whose covers a card shows, all in the same variant. */
+interface CardCovers {
+  variant: CoverVariant;
+  gameIds: number[];
+}
+
+function toCovers(
+  variant: CoverVariant,
+  games: readonly (GameRef | null | undefined)[] | null | undefined,
+): CardCovers {
+  return {
+    variant,
+    gameIds: (games ?? []).flatMap((game) => (game ? [game.gameId] : [])),
+  };
+}
+
 export interface CardDescriptor {
   id: string;
   chapter: Chapter;
   durationMs: number;
   isOwnerOnly?: boolean;
   render: (stats: YearStats) => ReactNode | null;
+  /** Every cover the card can show, so they load before the story starts. */
+  getCovers?: (stats: YearStats) => CardCovers;
 }
 
 function isNonZero(value: number | undefined): boolean {
@@ -160,6 +179,7 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: SHORT_DURATION_MS,
     render: (stats) =>
       stats.marathon && <Marathon.default marathon={stats.marathon} />,
+    getCovers: (stats) => toCovers(CoverVariant.Image, [stats.marathon]),
   },
   {
     id: "P8",
@@ -223,6 +243,8 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.lateToTheParty && (
         <LateToTheParty.default late={stats.lateToTheParty} />
       ),
+    getCovers: (stats) =>
+      toCovers(CoverVariant.Image, [stats.lateToTheParty?.featured]),
   },
   {
     id: "G4",
@@ -236,6 +258,7 @@ const STORY_CARDS: CardDescriptor[] = [
           totalPlays={stats.totals?.plays}
         />
       ),
+    getCovers: (stats) => toCovers(CoverVariant.Thumb, stats.topGames),
   },
   {
     id: "G5",
@@ -247,6 +270,7 @@ const STORY_CARDS: CardDescriptor[] = [
       !hasSameOrder(stats.topGamesByTime, stats.topGames) && (
         <TopGamesByTime.default games={stats.topGamesByTime} />
       ),
+    getCovers: (stats) => toCovers(CoverVariant.Thumb, stats.topGamesByTime),
   },
   {
     id: "G6",
@@ -257,12 +281,15 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.favoriteGame && (
         <FavoriteGame.default favorite={stats.favoriteGame} />
       ),
+    getCovers: (stats) =>
+      toCovers(CoverVariant.Image, [stats.favoriteGame?.favorite]),
   },
   {
     id: "G7",
     chapter: Chapter.Games,
     durationMs: SHORT_DURATION_MS,
     render: (stats) => stats.loyal && <Loyal.default loyal={stats.loyal} />,
+    getCovers: (stats) => toCovers(CoverVariant.Image, [stats.loyal]),
   },
   {
     id: "G8",
@@ -270,6 +297,7 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.revival && <Revival.default revival={stats.revival} />,
+    getCovers: (stats) => toCovers(CoverVariant.Image, [stats.revival]),
   },
   {
     id: "G9",
@@ -296,6 +324,8 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.timeTraveler && (
         <TimeTraveler.default timeTraveler={stats.timeTraveler} />
       ),
+    getCovers: (stats) =>
+      toCovers(CoverVariant.Image, [stats.timeTraveler?.oldest]),
   },
   {
     id: "S1",
@@ -345,6 +375,7 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.mostSocialGame && (
         <MostSocialGame.default social={stats.mostSocialGame} />
       ),
+    getCovers: (stats) => toCovers(CoverVariant.Image, [stats.mostSocialGame]),
   },
   {
     id: "S4",
@@ -384,6 +415,10 @@ const STORY_CARDS: CardDescriptor[] = [
       isLongEnough(stats.streaks.win) && (
         <WinStreak.default streak={stats.streaks.win} />
       ),
+    getCovers: (stats) => ({
+      variant: CoverVariant.Thumb,
+      gameIds: stats.streaks?.win?.gameIds ?? [],
+    }),
   },
   {
     id: "C8",
@@ -393,6 +428,8 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.photoFinish && (
         <PhotoFinish.default photoFinish={stats.photoFinish} />
       ),
+    getCovers: (stats) =>
+      toCovers(CoverVariant.Thumb, stats.photoFinish?.latest),
   },
   {
     id: "C10",
@@ -413,6 +450,8 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.personalBests.count >= MIN_PERSONAL_BESTS && (
         <PersonalBests.default personalBests={stats.personalBests} />
       ),
+    getCovers: (stats) =>
+      toCovers(CoverVariant.Thumb, stats.personalBests?.games),
   },
   {
     id: "K1",
@@ -427,6 +466,13 @@ const STORY_CARDS: CardDescriptor[] = [
           hasShoppingSpreeBadge={stats.shoppingSpree !== null}
         />
       ),
+    getCovers: (stats) => ({
+      variant: CoverVariant.Thumb,
+      gameIds: [
+        ...(stats.inAndOut?.acquired.gameIds ?? []),
+        ...(stats.inAndOut?.departed.gameIds ?? []),
+      ],
+    }),
   },
   {
     id: "K2",
@@ -437,6 +483,8 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.patienceAward && (
         <Patience.default patience={stats.patienceAward} />
       ),
+    getCovers: (stats) =>
+      toCovers(CoverVariant.Image, [stats.patienceAward?.longest]),
   },
   {
     id: "K3",
@@ -446,6 +494,11 @@ const STORY_CARDS: CardDescriptor[] = [
     render: (stats) =>
       stats.tryBeforeYouBuy && (
         <TryBeforeYouBuy.default tryBefore={stats.tryBeforeYouBuy} />
+      ),
+    getCovers: (stats) =>
+      toCovers(
+        CoverVariant.Thumb,
+        stats.tryBeforeYouBuy?.games.slice(0, TryBeforeYouBuy.LISTED_GAMES),
       ),
   },
   {
@@ -463,6 +516,8 @@ const STORY_CARDS: CardDescriptor[] = [
     isOwnerOnly: true,
     render: (stats) =>
       stats.soreLoser && <SoreLoser.default soreLoser={stats.soreLoser} />,
+    getCovers: (stats) =>
+      toCovers(CoverVariant.Image, [stats.soreLoser?.featured]),
   },
   {
     id: "K5",
@@ -485,6 +540,7 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.freeloader.games.length >= MIN_RANKING_ROWS && (
         <Freeloader.default freeloader={stats.freeloader} />
       ),
+    getCovers: (stats) => toCovers(CoverVariant.Thumb, stats.freeloader?.games),
   },
   {
     id: "K6",
@@ -493,6 +549,11 @@ const STORY_CARDS: CardDescriptor[] = [
     isOwnerOnly: true,
     render: (stats) =>
       stats.shelfOfShame && <ShelfOfShame.default shame={stats.shelfOfShame} />,
+    getCovers: (stats) => ({
+      variant: CoverVariant.Thumb,
+      gameIds:
+        stats.shelfOfShame?.gameIds.slice(0, ShelfOfShame.MAX_ROWS) ?? [],
+    }),
   },
   {
     id: "K7",
@@ -503,6 +564,8 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.finallyPlayed && (
         <FinallyPlayed.default finallyPlayed={stats.finallyPlayed} />
       ),
+    getCovers: (stats) =>
+      toCovers(CoverVariant.Image, [stats.finallyPlayed?.featured]),
   },
   {
     id: "R1",
@@ -536,6 +599,7 @@ export interface StoryCard {
   chapter: Chapter;
   durationMs: number;
   content: ReactNode;
+  covers?: CardCovers;
   isIntro: boolean;
   isSummary: boolean;
 }
@@ -563,6 +627,7 @@ export function buildCardSequence(
                   chapter,
                   durationMs: card.durationMs,
                   content,
+                  covers: card.getCovers?.(stats),
                   isIntro: false,
                   isSummary: false,
                 },

@@ -1,13 +1,11 @@
+import { wait } from "@/utils/wait";
+
 export const LOADING_DELAY_MS = 150;
 export const LOADING_MIN_VISIBLE_MS = 600;
 
 export interface LoadingCallbacks {
   onShow: () => void;
   onHide: () => void;
-}
-
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /** Long tasks must yield (see `yieldToBrowser`) so the show timer can fire. */

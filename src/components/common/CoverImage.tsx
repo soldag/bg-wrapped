@@ -2,7 +2,8 @@ import { clsx } from "clsx";
 import { type ReactNode, useState } from "react";
 
 import type { Game } from "@/data/model";
-import { CoverFit, CoverVariant } from "@/types/cover";
+import { CoverFit, type CoverVariant } from "@/types/cover";
+import { getCoverUrl } from "@/utils/cover";
 
 interface CoverImageProps {
   game: Game;
@@ -25,10 +26,7 @@ export default function CoverImage({
   fallback,
   onLoad,
 }: CoverImageProps) {
-  const url =
-    variant === CoverVariant.Thumb
-      ? (game.thumbUrl ?? game.imageUrl)
-      : (game.imageUrl ?? game.thumbUrl);
+  const url = getCoverUrl(game, variant);
 
   const [failedUrl, setFailedUrl] = useState<string>();
 
@@ -40,7 +38,6 @@ export default function CoverImage({
     <img
       src={url}
       alt={game.name}
-      loading="lazy"
       decoding="async"
       referrerPolicy="no-referrer"
       onLoad={(event) => onLoad?.(event.currentTarget)}
