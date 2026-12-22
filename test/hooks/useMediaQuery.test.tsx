@@ -1,25 +1,11 @@
-import { act, renderHook } from "@testing-library/react";
+import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
+import { changeMatches, mockMediaQueryList } from "@test/helpers/mediaQuery";
+
 const originalMatchMedia = window.matchMedia;
-
-function mockMediaQueryList(matches: boolean) {
-  const mediaQueryList = Object.assign(new EventTarget(), { matches });
-  window.matchMedia = vi.fn(
-    () => mediaQueryList,
-  ) as unknown as typeof window.matchMedia;
-  return mediaQueryList;
-}
-
-function changeMatches(mediaQueryList: EventTarget, matches: boolean) {
-  act(() => {
-    mediaQueryList.dispatchEvent(
-      Object.assign(new Event("change"), { matches }),
-    );
-  });
-}
 
 describe("useMediaQuery", () => {
   afterEach(() => {

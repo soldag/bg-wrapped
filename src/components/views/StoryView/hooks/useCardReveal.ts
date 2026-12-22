@@ -1,7 +1,7 @@
 import { type RefObject, useLayoutEffect } from "react";
 
 import type { Point } from "@/components/views/StoryView/hooks/useStoryGestures";
-import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 const REVEAL_DURATION_MS = 560;
 const REVEAL_EASING = "cubic-bezier(.7,0,.2,1)";

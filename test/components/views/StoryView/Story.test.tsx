@@ -5,6 +5,7 @@ import Story from "@/components/views/StoryView/components/Story";
 import { useStoryPlayback } from "@/components/views/StoryView/contexts/StoryPlayback";
 import { Chapter } from "@/types/chapters";
 
+import { mockPhoneOrientation } from "@test/helpers/phoneOrientation";
 import { renderWithIntl } from "@test/helpers/renderWithIntl";
 
 function card(
@@ -306,6 +307,42 @@ describe("Story", () => {
       configurable: true,
       value: false,
     });
+  });
+
+  it("pauses in phone landscape and plays on when upright again", () => {
+    const rotatePhone = mockPhoneOrientation();
+    renderStory();
+    tap(250);
+    const fill = currentFill();
+    expect(fill.style.animationPlayState).toBe("running");
+    rotatePhone(true);
+    expect(fill.style.animationPlayState).toBe("paused");
+    rotatePhone(false);
+    // The same element, so the fill continues instead of starting over.
+    expect(currentFill()).toBe(fill);
+    expect(fill.style.animationPlayState).toBe("running");
+    expect(screen.getByText("Card P1")).toBeInTheDocument();
+    expect(screen.queryByTestId("toggle-flash")).not.toBeInTheDocument();
+  });
+
+  it("stays paused after phone landscape when it was paused before", () => {
+    const rotatePhone = mockPhoneOrientation();
+    renderStory();
+    fireEvent.click(playPauseButton());
+    rotatePhone(true);
+    rotatePhone(false);
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+    expect(currentFill().style.animationPlayState).toBe("paused");
+    expect(screen.getByText("Card P0")).toBeInTheDocument();
+  });
+
+  it("waits on the first card when opened in phone landscape", () => {
+    const rotatePhone = mockPhoneOrientation(true);
+    renderStory();
+    expect(currentFill().style.animationPlayState).toBe("paused");
+    rotatePhone(false);
+    expect(currentFill().style.animationPlayState).toBe("running");
+    expect(screen.getByText("Card P0")).toBeInTheDocument();
   });
 
   it("pauses while holding and resumes on release", () => {

@@ -80,6 +80,8 @@
   "Personalities.title.RT.second": "Der Teamplayer",
   "Personalities.title.SF.first": "Der Snacker",
   "Personalities.title.SF.second": "Der Genießer",
+  "RotateOverlay.hint": "BG Wrapped funktioniert nur im Hochformat.",
+  "RotateOverlay.title": "Dreh dein Handy",
   "SelectionView.PlayerStep.back": "Zurück zum Jahr ({year})",
   "SelectionView.PlayerStep.label": "Person",
   "SelectionView.PlayerStep.plays": "{count, plural, one {# Partie} other {# Partien}}",
