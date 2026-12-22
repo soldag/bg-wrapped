@@ -29,6 +29,29 @@ After the user selects a year and player, the system SHALL show the review as a 
 - **WHEN** the story reaches the first card of the Social chapter
 - **THEN** a chapter intro card "03 Social" with its tagline is shown before it
 
+### Requirement: Card transition
+When the card changes, a growing liquid shape SHALL reveal the next card. A pale tint of the next card's chapter color SHALL run ahead of the card, so the change shows right away, even between cards with the same background color.
+- Within a chapter, the shape SHALL be a softly wobbling blob that grows from the tap point, or from the center of the card when there is none (swipe, arrow key or button, auto-advance). Its tint SHALL fade out as it spreads.
+- When the chapter changes, the shape SHALL be a wave that comes in from the right, or from the left when going back, and bulges at the height of the tap point or center.
+
+When the user prefers reduced motion, the next card SHALL fade in instead.
+
+#### Scenario: Tap within a chapter
+- **WHEN** the user taps an empty area of a Plays card and the next card is also a Plays card
+- **THEN** a tinted blob appears at the tap point right away and grows until the next card is fully revealed
+
+#### Scenario: Next chapter
+- **WHEN** the story goes from the last Plays card to the Games intro
+- **THEN** a wave in the Games color comes in from the right and reveals the intro
+
+#### Scenario: Back to the previous chapter
+- **WHEN** the user goes back from the Games intro
+- **THEN** a wave in the Plays color comes in from the left and reveals the last Plays card
+
+#### Scenario: Transition with reduced motion
+- **WHEN** the operating system's reduced-motion setting is on and the card changes
+- **THEN** the next card fades in without a blob or wave
+
 ### Requirement: Card catalog
 The story SHALL consist of the cards below, in this order. Each card uses one layout type from the design (L1 Big number, L2 Ranking, L3 Featured game, L4 Featured person, L5 Head-to-head, L6 Streak, L7 Distribution, L9 Collection flow) or a one-of-a-kind layout. "Kicker" is the small caps line in the story header: a plain description of what the card measures, never a joke and never a repeat of the badge shown on the card. "Badge" lists the badge shown on top of the card when awarded. "Duration" is the display duration, picked per card from a fixed set: 4 s for chapter intros, 8 s (short), 15 s (medium, for lists and other dense cards) and 20 s (long).
 
