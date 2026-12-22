@@ -31,6 +31,7 @@ export default function SelectionView({
   const years = useMemo(() => getAvailableYears(dataset), [dataset]);
 
   const [step, setStep] = useState(Step.Year);
+  const [hasReturned, setHasReturned] = useState(false);
   const [year, setYear] = useState(years[0].year);
   const [chosenPlayerId, setChosenPlayerId] = useState<number>();
 
@@ -46,6 +47,7 @@ export default function SelectionView({
       onBack();
     } else {
       setStep(Step.Year);
+      setHasReturned(true);
       setChosenPlayerId(undefined);
     }
   }, [step, onBack]);
@@ -81,7 +83,7 @@ export default function SelectionView({
     <PhoneFrame className="bg-paper text-ink">
       <main
         inert={isLoading}
-        className="flex flex-1 flex-col gap-2 overflow-y-auto p-4"
+        className="flex flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto p-4"
       >
         <div className="flex min-h-6 items-center">
           <span className="label">
@@ -95,6 +97,7 @@ export default function SelectionView({
           <YearStep
             years={years}
             selectedYear={year}
+            isReturning={hasReturned}
             onSelect={setYear}
             onContinue={goNext}
             onBack={goBack}

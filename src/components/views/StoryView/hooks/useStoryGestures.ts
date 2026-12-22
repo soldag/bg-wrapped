@@ -5,14 +5,10 @@ import {
 } from "react";
 
 import { useEventListener } from "@/hooks/useEventListener";
+import type { Point } from "@/types/geometry";
 
 const HOLD_DELAY_MS = 200;
 const SWIPE_MIN_PX = 40;
-
-export interface Point {
-  x: number;
-  y: number;
-}
 
 interface Press extends Point {
   holdTimer: number;

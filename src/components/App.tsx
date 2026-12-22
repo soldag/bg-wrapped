@@ -11,6 +11,7 @@ import { loadExport } from "@/data/load";
 import type { Dataset } from "@/data/model";
 import { ImportError, ImportErrorKind } from "@/data/parse";
 import { useIsPhoneLandscape } from "@/hooks/useIsPhoneLandscape";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   type YearStats,
   computeYearStatsAsync,
@@ -20,8 +21,15 @@ import { Locale } from "@/types/i18n";
 import { detectLocale, getBrowserLanguages } from "@/utils/i18n";
 import { withLoadingOverlay } from "@/utils/loadingOverlay";
 import { preloadImages } from "@/utils/preloadImages";
+import {
+  REVEAL_DURATION_MS,
+  getCenteredBlobKeyframes,
+} from "@/utils/revealShapes";
+import { withViewTransition } from "@/utils/viewTransition";
 
 const IMAGE_PRELOAD_TIMEOUT_MS = 10_000;
+/** `--container-story` in px; a blob sized to a wide window would rush over the story. */
+const STORY_MAX_WIDTH = 420;
 
 enum ViewKind {
   Import = "import",
@@ -55,6 +63,7 @@ export default function App() {
   const [view, setView] = useState<ActiveView>({ kind: ViewKind.Import });
   const [isLoading, setIsLoading] = useState(false);
   const isPhoneLandscape = useIsPhoneLandscape();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const handleFile = useCallback(async (file: File) => {
     try {
@@ -80,29 +89,46 @@ export default function App() {
 
   const handleStart = useCallback(
     async (dataset: Dataset, year: number, subjectId: number) => {
-      const stats = await withLoadingOverlay(
-        async () => {
-          const yearStats = await computeYearStatsAsync(
-            dataset,
-            year,
-            subjectId,
-          );
+      try {
+        const stats = await withLoadingOverlay(
+          async () => {
+            const yearStats = await computeYearStatsAsync(
+              dataset,
+              year,
+              subjectId,
+            );
 
-          await preloadImages(
-            getImageUrls(dataset, buildCardSequence(yearStats)),
-            IMAGE_PRELOAD_TIMEOUT_MS,
-          );
+            await preloadImages(
+              getImageUrls(dataset, buildCardSequence(yearStats)),
+              IMAGE_PRELOAD_TIMEOUT_MS,
+            );
 
-          return yearStats;
-        },
-        {
-          onShow: () => setIsLoading(true),
-          onHide: () => setIsLoading(false),
-        },
-      );
-      setView({ kind: ViewKind.Story, dataset, stats });
+            return yearStats;
+          },
+          {
+            onShow: () => setIsLoading(true),
+            // Stays until the transition, so the story opens over it.
+            onHide: () => {},
+          },
+        );
+        withViewTransition(
+          () => {
+            setIsLoading(false);
+            setView({ kind: ViewKind.Story, dataset, stats });
+          },
+          prefersReducedMotion
+            ? undefined
+            : {
+                keyframes: getCenteredBlobKeyframes(STORY_MAX_WIDTH),
+                duration: REVEAL_DURATION_MS,
+              },
+        );
+      } catch (error) {
+        setIsLoading(false);
+        throw error;
+      }
     },
-    [],
+    [prefersReducedMotion],
   );
 
   return (

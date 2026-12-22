@@ -102,6 +102,42 @@ describe("starting the review", () => {
     expect(queryStory()).toBeInTheDocument();
   });
 
+  it("opens the story over the loading screen", async () => {
+    let update: (() => void) | undefined;
+    const startViewTransition = vi.fn((callback: () => void) => {
+      update = callback;
+      return { ready: Promise.resolve() };
+    });
+    Object.assign(document, { startViewTransition });
+    const animate = vi.fn();
+    Object.assign(document.documentElement, { animate });
+
+    try {
+      await startReview();
+      images.forEach((image) => image.onload?.());
+      await advance(0);
+      // The browser captures the old view before it runs the update.
+      expect(startViewTransition).toHaveBeenCalledOnce();
+      expect(screen.getByText(LOADING_LABEL)).toBeInTheDocument();
+      expect(queryStory()).not.toBeInTheDocument();
+
+      act(() => update?.());
+      expect(screen.queryByText(LOADING_LABEL)).not.toBeInTheDocument();
+      expect(queryStory()).toBeInTheDocument();
+      expect(animate).toHaveBeenCalledExactlyOnceWith(
+        expect.arrayContaining([
+          { clipPath: expect.stringMatching(/^path\("M[^N]+Z"\)$/) },
+        ]),
+        expect.objectContaining({
+          pseudoElement: "::view-transition-new(root)",
+        }),
+      );
+    } finally {
+      Reflect.deleteProperty(document.documentElement, "animate");
+      Reflect.deleteProperty(document, "startViewTransition");
+    }
+  });
+
   it("starts the story after 10 seconds even if covers are missing", async () => {
     await startReview();
     await advance(8500);

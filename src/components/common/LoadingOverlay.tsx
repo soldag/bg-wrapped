@@ -11,7 +11,7 @@ export default function LoadingOverlay({ label }: LoadingOverlayProps) {
   return (
     <div
       role="status"
-      className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-9 bg-ink p-6 text-paper"
+      className="absolute inset-0 z-10 flex animate-fade-in flex-col items-center justify-center gap-9 bg-ink p-6 text-paper"
     >
       <div className="flex h-25 items-end gap-2" aria-hidden="true">
         {CHAPTER_ORDER.map((chapter, index) => (
