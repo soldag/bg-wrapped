@@ -21,6 +21,7 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint --max-warnings=0 --fix .",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "i18n:extract": "formatjs extract 'src/**/*.{ts,tsx}' --ignore 'src/**/*.d.ts' --preserve-whitespace --out-file messages.json && formatjs compile messages.json --out-file src/translations/en.json && rm messages.json",
     "i18n:check": "tsx scripts/checkTranslations.ts"

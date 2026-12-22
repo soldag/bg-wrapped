@@ -1,6 +1,7 @@
 build/
 node_modules/
 package-lock.json
-src/translations/en.json
+src/translations/
 openspec/
 BGStatsExport.json
+.claude/
