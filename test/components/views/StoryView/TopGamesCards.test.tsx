@@ -59,7 +59,9 @@ describe("TopGamesByTimeCard", () => {
       />,
     );
     expect(
-      screen.getByText(/^Storm Island took 3\.5\shours per play on average\.$/),
+      screen.getByText(
+        /^«Storm Island» took 3\.5\shours per play on average\.$/,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -73,7 +75,9 @@ describe("TopGamesByTimeCard", () => {
       />,
     );
     expect(
-      screen.getByText(/^Storm Island took 40\sminutes per play on average\.$/),
+      screen.getByText(
+        /^«Storm Island» took 40\sminutes per play on average\.$/,
+      ),
     ).toBeInTheDocument();
   });
 });

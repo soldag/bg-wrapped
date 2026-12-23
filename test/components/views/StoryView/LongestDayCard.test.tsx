@@ -51,7 +51,7 @@ describe("LongestDayCard", () => {
       ],
     });
     expect(
-      screen.getByText("7 hours of it went to Galactic Throne alone."),
+      screen.getByText("7 hours of it went to «Galactic Throne» alone."),
     ).toBeInTheDocument();
   });
 

@@ -85,7 +85,7 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
   const competitiveNote = competitiveStandout && (
     <FormattedMessage
       id="StoryView.WinRatesCard.competitiveNote"
-      defaultMessage="Anyone who wants to challenge you shouldn't suggest {game}: {wins} of {plays} plays went to you."
+      defaultMessage="Anyone who wants to challenge you shouldn't suggest «{game}»: {wins} of {plays} plays went to you."
       values={{
         game: getGame(competitiveStandout.gameId).name,
         wins: competitiveStandout.wins,
@@ -97,7 +97,7 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
   const coopNote = coopStandout && (
     <FormattedMessage
       id="StoryView.WinRatesCard.coopNote"
-      defaultMessage="{game} remains your final boss: {wins} of {plays} plays won."
+      defaultMessage="«{game}» remains your final boss: {wins} of {plays} plays won."
       values={{
         game: getGame(coopStandout.gameId).name,
         wins: coopStandout.wins,

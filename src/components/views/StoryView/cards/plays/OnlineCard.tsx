@@ -80,7 +80,7 @@ export default function OnlineCard({
       note={
         <FormattedMessage
           id="StoryView.OnlineCard.note"
-          defaultMessage={"Most played online: {game} ({count}×)."}
+          defaultMessage={"Most played online: «{game}» ({count}×)."}
           values={{ game: getGame(topGame.gameId).name, count: topGame.plays }}
         />
       }

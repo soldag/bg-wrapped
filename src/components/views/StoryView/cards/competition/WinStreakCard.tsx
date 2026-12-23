@@ -34,7 +34,7 @@ function StreakEndNote({ endedBy }: StreakEndNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.WinStreakCard.endedByCoop"
-        defaultMessage="A co-op loss at {game} ended the streak."
+        defaultMessage="A co-op loss at «{game}» ended the streak."
         values={{ game }}
       />
     );
@@ -45,7 +45,7 @@ function StreakEndNote({ endedBy }: StreakEndNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.WinStreakCard.endedBy"
-        defaultMessage="{names} ended the streak at {game}."
+        defaultMessage="{names} ended the streak at «{game}»."
         values={{ names: intl.formatList(names), count: names.length, game }}
       />
     );
@@ -54,7 +54,7 @@ function StreakEndNote({ endedBy }: StreakEndNoteProps) {
   return (
     <FormattedMessage
       id="StoryView.WinStreakCard.endedByLoss"
-      defaultMessage="A loss at {game} ended the streak."
+      defaultMessage="A loss at «{game}» ended the streak."
       values={{ game }}
     />
   );

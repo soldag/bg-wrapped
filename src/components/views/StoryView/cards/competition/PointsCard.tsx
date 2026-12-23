@@ -54,13 +54,13 @@ export default function PointsCard({ points }: PointsCardProps) {
         share >= DOMINANT_SHARE && share <= 1 ? (
           <FormattedMessage
             id="StoryView.PointsCard.noteDominant"
-            defaultMessage="{percent} of your points came from a single game: {game}."
+            defaultMessage="{percent} of your points came from a single game: «{game}»."
             values={values}
           />
         ) : (
           <FormattedMessage
             id="StoryView.PointsCard.note"
-            defaultMessage="You scored the most points in {game}: {points}."
+            defaultMessage="You scored the most points in «{game}»: {points}."
             values={values}
           />
         )

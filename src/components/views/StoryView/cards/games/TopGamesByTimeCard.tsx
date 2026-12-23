@@ -32,7 +32,7 @@ function PerPlayNote({ entry }: PerPlayNoteProps) {
       <FormattedMessage
         id="StoryView.TopGamesByTimeCard.perPlayMinutes"
         defaultMessage={
-          "{game} took {count, plural, one {#\u00a0minute} other {#\u00a0minutes}} per play on average."
+          "«{game}» took {count, plural, one {#\u00a0minute} other {#\u00a0minutes}} per play on average."
         }
         values={{ game: name, count: Math.round(minutes) }}
       />
@@ -43,7 +43,7 @@ function PerPlayNote({ entry }: PerPlayNoteProps) {
     <FormattedMessage
       id="StoryView.TopGamesByTimeCard.perPlayHours"
       defaultMessage={
-        "{game} took {count, plural, one {#\u00a0hour} other {#\u00a0hours}} per play on average."
+        "«{game}» took {count, plural, one {#\u00a0hour} other {#\u00a0hours}} per play on average."
       }
       values={{ game: name, count: Math.round((minutes / 60) * 10) / 10 }}
     />
