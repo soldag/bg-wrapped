@@ -46,7 +46,8 @@ export function getAwardedBadges(stats: YearStats): Set<BadgeId> {
       BadgeId.PointMillionaire,
       stats.points?.pointTier === PointTier.Millionaire,
     ],
-    [BadgeId.PointHunter, stats.points?.pointTier === PointTier.Hunter],
+    // Every point tier includes the ones below it.
+    [BadgeId.PointHunter, stats.points?.pointTier !== undefined],
     [BadgeId.PhotoFinish, stats.photoFinish?.isAwarded === true],
     [BadgeId.PatienceAward, stats.patienceAward !== null],
     [BadgeId.Freeloader, stats.freeloader?.isAwarded === true],

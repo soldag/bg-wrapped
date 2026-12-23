@@ -10,6 +10,7 @@ import {
   MEDIUM_DURATION_MS,
   SHORT_DURATION_MS,
 } from "@/components/views/StoryView/utils/durations";
+import { PointTier } from "@/stats/competition/points";
 import {
   type YearStats,
   computeYearStatsAsync,
@@ -202,6 +203,35 @@ describe("badges card", () => {
     expect(screen.getByTestId("badge-status")).toHaveTextContent(/earned/i);
     expect(pause).toHaveBeenCalledOnce();
   });
+
+  it.each([
+    [undefined, "not earned", "not earned"],
+    [PointTier.Hunter, "earned", "not earned"],
+    [PointTier.Millionaire, "earned", "earned"],
+  ])(
+    "awards every reached point badge (%s)",
+    (pointTier, hunter, millionaire) => {
+      renderBadges({
+        ...ownerStats,
+        points: {
+          rawTotal: 0,
+          mainSource: { gameId: 10, points: 0 },
+          plays: 1,
+          pointTier,
+        },
+      });
+      expect(
+        screen.getByRole("button", {
+          name: new RegExp(`^Point hunter, ${hunter}$`, "i"),
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", {
+          name: new RegExp(`^Point millionaire, ${millionaire}$`, "i"),
+        }),
+      ).toBeInTheDocument();
+    },
+  );
 
   it("leaves out the collection badges in a co-player review", () => {
     renderBadges(coPlayerStats);

@@ -161,7 +161,7 @@ General skip rules, in addition to the "Skip when" column:
 | R1a | Badges | Badges | badges | every badge the review can award (no Collection badges for co-players), earned ones in their chapter color, the rest faded; tapping a badge pauses the story and shows its name and what it takes to earn it |  |  | 20 s |
 | R2 | Summary | | summary | see Summary card |  |  | – |
 
-Badges that are not defined elsewhere SHALL be awarded with these configurable rules: the point badges by the raw point total, only the highest tier reached: Point hunter from 100,000, Point millionaire from 1,000,000; Photo finisher when the user won at least 3 tiebreakers in the year; Freeloader when at least 30% of the year's in-person plays were of games not owned.
+Badges that are not defined elsewhere SHALL be awarded with these configurable rules: the point badges by the raw point total: Point hunter from 100,000, Point millionaire from 1,000,000, where a millionaire earns both and card C10 shows only the highest tier reached; Photo finisher when the user won at least 3 tiebreakers in the year; Freeloader when at least 30% of the year's in-person plays were of games not owned.
 
 #### Scenario: Co-player story
 - **WHEN** the subject player is Nora and the export owner is Hugo
