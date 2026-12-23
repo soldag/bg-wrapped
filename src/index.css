@@ -100,6 +100,8 @@
   --animate-grow-in: grow-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-rise: rise 500ms cubic-bezier(0.2, 0.8, 0.2, 1.2) backwards;
   --animate-tile: tile 260ms cubic-bezier(0.2, 0.8, 0.2, 1.4) backwards;
+  --animate-sweep-down: sweep-down 700ms 260ms cubic-bezier(0.25, 0.5, 0.25, 1)
+    backwards;
   --animate-fall: fall 640ms cubic-bezier(0.5, 0, 0.6, 1) backwards;
   --animate-knob: knob 800ms cubic-bezier(0.3, 1.4, 0.4, 1) backwards;
   --animate-fade-in: fade-in 300ms ease-out both;
@@ -188,6 +190,15 @@
     }
     to {
       transform: scale(1);
+    }
+  }
+
+  @keyframes sweep-down {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
     }
   }
 

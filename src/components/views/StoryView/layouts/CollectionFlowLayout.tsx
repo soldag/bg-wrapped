@@ -6,10 +6,7 @@ import CardFooter from "@/components/views/StoryView/components/card/CardFooter"
 import CardHeader from "@/components/views/StoryView/components/card/CardHeader";
 import CardShell from "@/components/views/StoryView/components/card/CardShell";
 import Kicker from "@/components/views/StoryView/components/card/Kicker";
-import {
-  getStaggerStyle,
-  getTileDelayStyle,
-} from "@/components/views/StoryView/utils/styles";
+import { getStaggerStyle } from "@/components/views/StoryView/utils/styles";
 import type { Game } from "@/data/model";
 import type { BadgeId } from "@/types/badges";
 import type { Chapter } from "@/types/chapters";
@@ -106,7 +103,7 @@ function Side({ games, columns, capacity, label, sign, isFilled }: SideProps) {
   const more = `+${count - shown.length}`;
 
   return (
-    // First, so it doesn't hide the tiles popping up in it.
+    // First, so it doesn't hide the tiles appearing in it.
     <div
       className="flex animate-lift-in flex-col gap-2"
       style={getStaggerStyle(0)}
@@ -118,61 +115,61 @@ function Side({ games, columns, capacity, label, sign, isFilled }: SideProps) {
       <span className="text-detail/none font-extrabold tracking-caps uppercase">
         {label}
       </span>
-      <div
-        className="grid grid-flow-dense gap-1 rounded-tile bg-paper p-2"
-        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-        aria-hidden="true"
-      >
-        {shown.map((game, index) => (
-          <span
-            key={game.id}
-            className={clsx(
-              "relative block aspect-square animate-tile overflow-hidden rounded-segment",
-              !isFilled && "opacity-60 grayscale",
-            )}
-            style={getTileDelayStyle(index)}
-          >
-            {/* Out of the flow, so a tall cover can't stretch its row. */}
-            <CoverImage
-              game={game}
-              variant={CoverVariant.Thumb}
-              maxWidth="100%"
-              maxHeight="100%"
-              fit={CoverFit.Cover}
-              className="absolute inset-0"
-              fallback={
-                <span
-                  className={clsx(
-                    "absolute inset-0 rounded-segment",
-                    isFilled
-                      ? "bg-ink"
-                      : "shadow-[inset_0_0_0_1.5px_var(--color-ink)]",
-                  )}
-                />
-              }
-            />
-          </span>
-        ))}
-        {shown.length < count && (
-          <span
-            className="@container flex aspect-square animate-tile items-center justify-center rounded-segment bg-ink/12"
-            style={{
-              gridColumn: `${columns - moreSpan + 1} / span ${moreSpan}`,
-              gridRow: `${rows - moreSpan + 1} / span ${moreSpan}`,
-              ...getTileDelayStyle(shown.length),
-            }}
-          >
-            {/* Sized to the tile: condensed digits are about 0.5em wide. */}
+      <div className="rounded-tile bg-paper p-2">
+        <div
+          className="grid animate-sweep-down grid-flow-dense gap-1"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          aria-hidden="true"
+        >
+          {shown.map((game) => (
             <span
-              className="font-display leading-none font-extrabold tracking-number"
+              key={game.id}
+              className={clsx(
+                "relative block aspect-square overflow-hidden rounded-segment",
+                !isFilled && "opacity-60 grayscale",
+              )}
+            >
+              {/* Out of the flow, so a tall cover can't stretch its row. */}
+              <CoverImage
+                game={game}
+                variant={CoverVariant.Thumb}
+                maxWidth="100%"
+                maxHeight="100%"
+                fit={CoverFit.Cover}
+                className="absolute inset-0"
+                fallback={
+                  <span
+                    className={clsx(
+                      "absolute inset-0 rounded-segment",
+                      isFilled
+                        ? "bg-ink"
+                        : "shadow-[inset_0_0_0_1.5px_var(--color-ink)]",
+                    )}
+                  />
+                }
+              />
+            </span>
+          ))}
+          {shown.length < count && (
+            <span
+              className="@container flex aspect-square items-center justify-center rounded-segment bg-ink/12"
               style={{
-                fontSize: `${Math.min(60, 92 / (more.length * 0.5))}cqw`,
+                gridColumn: `${columns - moreSpan + 1} / span ${moreSpan}`,
+                gridRow: `${rows - moreSpan + 1} / span ${moreSpan}`,
               }}
             >
-              {more}
+              {/* Sized to the tile: condensed digits are about 0.5em wide. */}
+              <span
+                className="font-display leading-none font-extrabold tracking-number"
+                style={{
+                  fontSize: `${Math.min(60, 92 / (more.length * 0.5))}cqw`,
+                }}
+              >
+                {more}
+              </span>
             </span>
-          </span>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
