@@ -38,7 +38,7 @@ export default function MoneySpentCard({ money }: MoneySpentCardProps) {
       note={
         <FormattedMessage
           id="StoryView.MoneySpentCard.note"
-          defaultMessage="You dug deepest into your pockets for {game}: {price}."
+          defaultMessage="You dug deepest into your pockets for «{game}»: {price}."
           values={{
             game: getGame(money.mostExpensive.gameId).name,
             price: formatMoney(

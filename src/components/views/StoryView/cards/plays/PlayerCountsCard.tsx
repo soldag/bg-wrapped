@@ -103,7 +103,7 @@ export default function PlayerCountsCard({
         counts.largest.playerCount > 2 && (
           <FormattedMessage
             id="StoryView.PlayerCountsCard.note"
-            defaultMessage="Largest table: {game} with {count} players."
+            defaultMessage="Largest table: «{game}» with {count} players."
             values={{
               count: counts.largest.playerCount,
               game: getGame(counts.largest.gameId).name,

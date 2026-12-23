@@ -67,7 +67,7 @@ export default function TopCoPlayersCard({ coPlayers }: TopCoPlayersCardProps) {
     ) : (
       <FormattedMessage
         id="StoryView.TopCoPlayersCard.noteTopGame"
-        defaultMessage="With {name}, you played {game} the most."
+        defaultMessage="With {name}, you played «{game}» the most."
         values={{ name: topName, game: getGame(coPlayers.topGameId).name }}
       />
     );

@@ -29,7 +29,7 @@ function DayNote({ day }: DayNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.LongestDayCard.onlyGame"
-        defaultMessage="{game} from start to finish."
+        defaultMessage="«{game}» from start to finish."
         values={{ game: getGame(top.gameId).name }}
       />
     );
@@ -39,7 +39,7 @@ function DayNote({ day }: DayNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.LongestDayCard.mainGame"
-        defaultMessage="{count, plural, one {{hours} hour} other {{hours} hours}} of it went to {game} alone."
+        defaultMessage="{count, plural, one {{hours} hour} other {{hours} hours}} of it went to «{game}» alone."
         values={{
           count: toHours(top.minutes),
           hours: formatHours(top.minutes),

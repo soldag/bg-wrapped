@@ -37,7 +37,7 @@ export default function ComebackCard({ comeback }: ComebackCardProps) {
       note={
         <FormattedMessage
           id="StoryView.ComebackCard.note"
-          defaultMessage="{game} brought you back to the same table."
+          defaultMessage="«{game}» brought you back to the same table."
           values={{ game: getGame(comeback.reunionGameId).name }}
         />
       }

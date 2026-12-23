@@ -138,7 +138,7 @@ describe("WinRatesCard", () => {
       />,
     );
     expect(
-      screen.getByText("Drift remains your final boss: 1 of 12 plays won."),
+      screen.getByText("«Drift» remains your final boss: 1 of 12 plays won."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Quizzle/)).not.toBeInTheDocument();
   });

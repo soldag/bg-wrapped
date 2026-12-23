@@ -70,7 +70,7 @@ export default function PersonalBestsCard({
       note={
         <FormattedMessage
           id="StoryView.PersonalBestsCard.note"
-          defaultMessage="{plays, plural, one {In {game}, you broke your record on the very next play.} other {In {game}, it took # plays to break your record.}}"
+          defaultMessage="{plays, plural, one {In «{game}», you broke your record on the very next play.} other {In «{game}», it took # plays to break your record.}}"
           values={{ game: getGame(top.gameId).name, plays: top.playsToBreak }}
         />
       }
