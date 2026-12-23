@@ -139,7 +139,11 @@ interface CardLayerProps {
 /** A card with its own controls, so the reveal swaps both together. */
 function CardLayer({ content, controls, isLeaving, layerRef }: CardLayerProps) {
   return (
-    <div ref={layerRef} inert={isLeaving} className="absolute inset-0 isolate">
+    <div
+      ref={layerRef}
+      inert={isLeaving}
+      className="absolute inset-0 isolate will-change-transform"
+    >
       {content}
       {controls}
     </div>
