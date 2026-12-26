@@ -29,6 +29,8 @@ export interface WinStreak extends Streak {
 
 export interface Streaks {
   win?: WinStreak;
+  /** Length of the longest losing streak that ended with a win in the year. */
+  endedLosses?: number;
 }
 
 interface RunStep {
@@ -118,5 +120,13 @@ export const computeStreaks: StatFn<Streaks> = (dataset, year, subjectId) => {
     }),
   };
 
-  return { win };
+  const lastWin = all.findLastIndex(({ outcome }) => outcome === Outcome.Win);
+  const { run: lossRun } = findLongestRun(
+    all.slice(0, lastWin + 1).map(({ play, outcome }) => ({
+      play,
+      extendsRun: outcome === Outcome.Loss,
+    })),
+  );
+
+  return { win, endedLosses: lossRun?.length };
 };

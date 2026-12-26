@@ -19,6 +19,8 @@ import { Locale } from "@/types/i18n";
 
 import {
   ME,
+  type PlaySpec,
+  asFirstPlay,
   createDataset,
   createDuel,
   createRawCopy,
@@ -82,7 +84,11 @@ describe("card catalog", () => {
     ({ timeRanking, isShown }) => {
       const sequence = ids({
         ...ownerStats,
-        topGames: [10, 11, 12, 13, 14].map((gameId) => ({ gameId, plays: 5 })),
+        topGames: [10, 11, 12, 13, 14].map((gameId) => ({
+          gameId,
+          plays: 5,
+          busiestDay: { date: "2026-02-01", plays: 1 },
+        })),
         topGamesByTime: timeRanking.map((gameId) => ({
           gameId,
           minutes: 60,
@@ -136,11 +142,32 @@ describe("card catalog", () => {
     ).not.toContain("S2");
   });
 
-  it("needs 5 games for the one-hit wonders", () => {
-    const withCount = (count: number) =>
-      ids({ ...ownerStats, oneHitWonder: { count, newToMe: 0 } });
-    expect(withCount(4)).not.toContain("G9");
-    expect(withCount(5)).toContain("G9");
+  it("skips the Keepers card without new player flags", async () => {
+    const discoveries = repeat(5, (index) => ({
+      game: 20 + index,
+      date: "2025-06-01",
+      players: [ME],
+    }));
+    const getStats = (plays: PlaySpec[]) =>
+      computeYearStatsAsync(
+        createDataset({
+          games: repeat(5, (index) =>
+            createRawGame(20 + index, `Game ${index}`),
+          ),
+          plays: [
+            ...plays,
+            ...repeat(3, (index) => ({
+              game: 20,
+              date: `2026-02-0${index + 1}`,
+              players: [ME],
+            })),
+          ],
+        }),
+        2026,
+        ME,
+      );
+    expect(ids(await getStats(discoveries))).not.toContain("G13");
+    expect(ids(await getStats(discoveries.map(asFirstPlay)))).toContain("G13");
   });
 
   it("needs 2 tiebreaker wins", () => {

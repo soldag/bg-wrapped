@@ -7,6 +7,8 @@ import { computeMostSocialGame } from "@/stats/social/mostSocialGame";
 import { computeNewAcquaintance } from "@/stats/social/newAcquaintance";
 import { computeNewPeople } from "@/stats/social/newPeople";
 import { PreviousYearKind, computeRivalry } from "@/stats/social/rivalry";
+import { computeStandingDate } from "@/stats/social/standingDate";
+import { addDays } from "@/utils/date";
 
 import {
   DEFAULT_PLAYERS,
@@ -787,5 +789,101 @@ describe("newAcquaintance", () => {
       ],
     });
     expect(computeNewAcquaintance(ds, 2026, ME)).toBeNull();
+  });
+});
+
+describe("standingDate", () => {
+  /** One play a week with the player, from the start date on. */
+  const weekly = (weeks: number, player: number, start: string) =>
+    repeat(weeks, (index) => ({
+      game: 10,
+      date: addDays(start, index * 7),
+      players: [ME, player],
+    }));
+
+  it("reports the longest weekly run with its plays and dates", () => {
+    const ds = createDataset({
+      games,
+      plays: [
+        ...weekly(18, 2, "2026-01-05"),
+        // More plays in the same weeks, the last one on a Sunday.
+        ...repeat(22, () => ({
+          game: 11,
+          date: "2026-02-04",
+          players: [ME, 2],
+        })),
+        { game: 11, date: "2026-05-10", players: [ME, 2] },
+        ...weekly(17, 4, "2026-01-05"),
+      ],
+    });
+    expect(computeStandingDate(ds, 2026, ME)).toEqual({
+      playerId: 2,
+      weeks: 18,
+      plays: 41,
+      start: "2026-01-05",
+      end: "2026-05-10",
+    });
+  });
+
+  it("counts calendar weeks, not days between plays", () => {
+    const ds = createDataset({
+      games,
+      plays: [
+        // Monday, then the Sunday of the next week.
+        { game: 10, date: "2026-03-02", players: [ME, 4] },
+        { game: 10, date: "2026-03-15", players: [ME, 4] },
+        ...weekly(2, 4, "2026-03-16"),
+      ],
+    });
+    expect(computeStandingDate(ds, 2026, ME)?.weeks).toBe(4);
+  });
+
+  it("ends a run with a missed week", () => {
+    const ds = createDataset({
+      games,
+      plays: [...weekly(5, 4, "2026-01-05"), ...weekly(6, 4, "2026-02-16")],
+    });
+    expect(computeStandingDate(ds, 2026, ME)).toMatchObject({
+      weeks: 6,
+      start: "2026-02-16",
+      end: "2026-03-23",
+    });
+  });
+
+  it("needs 4 weeks", () => {
+    const ds = createDataset({ games, plays: weekly(3, 2, "2026-01-05") });
+    expect(computeStandingDate(ds, 2026, ME)).toBeNull();
+  });
+
+  it("ignores anonymous players", () => {
+    const ds = createDataset({ games, plays: weekly(10, 1, "2026-01-05") });
+    expect(computeStandingDate(ds, 2026, ME)).toBeNull();
+  });
+
+  it("breaks ties by shared plays, then by name", () => {
+    const plays = [
+      ...weekly(4, 2, "2026-01-05"),
+      ...weekly(4, 4, "2026-03-02"),
+    ];
+    const extraPlay = { game: 11, date: "2026-01-06", players: [ME, 2] };
+    expect(
+      computeStandingDate(createDataset({ games, plays }), 2026, ME)?.playerId,
+    ).toBe(4);
+    expect(
+      computeStandingDate(
+        createDataset({ games, plays: [...plays, extraPlay] }),
+        2026,
+        ME,
+      )?.playerId,
+    ).toBe(2);
+  });
+
+  it("counts only the weeks with a play in the year", () => {
+    const ds = createDataset({ games, plays: weekly(8, 2, "2025-12-08") });
+    expect(computeStandingDate(ds, 2026, ME)).toMatchObject({
+      weeks: 4,
+      plays: 4,
+      start: "2026-01-05",
+    });
   });
 });

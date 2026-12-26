@@ -8,8 +8,12 @@ import {
   getYearPlays,
 } from "@/stats/context";
 import type { StatFn } from "@/stats/types";
+import { getMonth } from "@/utils/date";
 
 export const MIN_STANDOUT_PLAYS = 5;
+const MIN_MONTH_PLAYS = 10;
+/** Fewer months are no field to be the best of. */
+const MIN_MONTHS = 3;
 
 export interface GameTally {
   gameId: number;
@@ -25,10 +29,18 @@ export interface WinTally {
   standout?: GameTally;
 }
 
+export interface MonthTally {
+  /** 1 = January. */
+  month: number;
+  wins: number;
+  plays: number;
+}
+
 export interface WinRates {
   competitive?: WinTally;
   coop?: WinTally;
   overall: Omit<WinTally, "standout">;
+  bestMonth?: MonthTally;
 }
 
 function findStandout(
@@ -77,7 +89,31 @@ function toTally(
   };
 }
 
-/** Win rates in competitive and co-op plays, each with a standout game. */
+/** The month with the highest win rate, if enough months have enough plays. */
+function findBestMonth(decided: DecidedPlay[]): MonthTally | undefined {
+  const months = Map.groupBy(decided, ({ play }) => getMonth(play.date))
+    .entries()
+    .map(([month, monthPlays]): MonthTally => ({
+      month,
+      wins: monthPlays.filter(({ outcome }) => outcome === Outcome.Win).length,
+      plays: monthPlays.length,
+    }))
+    .filter((tally) => tally.plays >= MIN_MONTH_PLAYS)
+    .toArray();
+  if (months.length < MIN_MONTHS) {
+    return undefined;
+  }
+
+  const [best] = months.toSorted(
+    (a, b) =>
+      b.wins / b.plays - a.wins / a.plays ||
+      b.plays - a.plays ||
+      a.month - b.month,
+  );
+  return best;
+}
+
+/** Win rates in competitive and co-op plays, each with a standout game, and the best month. */
 export const computeWinRates: StatFn<WinRates> = (dataset, year, subjectId) => {
   const plays = getYearPlays(dataset, year, subjectId);
   const getDecidedPlays = (kind: PlayKind) =>
@@ -85,12 +121,10 @@ export const computeWinRates: StatFn<WinRates> = (dataset, year, subjectId) => {
       .filter((play) => play.kind === kind)
       .map((play) => ({ play, outcome: getOutcome(play, subjectId) }))
       .filter((entry): entry is DecidedPlay => entry.outcome !== null);
-  const competitive = toTally(
-    dataset,
-    getDecidedPlays(PlayKind.Competitive),
-    true,
-  );
-  const coop = toTally(dataset, getDecidedPlays(PlayKind.Coop), false);
+  const competitivePlays = getDecidedPlays(PlayKind.Competitive);
+  const coopPlays = getDecidedPlays(PlayKind.Coop);
+  const competitive = toTally(dataset, competitivePlays, true);
+  const coop = toTally(dataset, coopPlays, false);
   if (!competitive && !coop) {
     return null;
   }
@@ -101,5 +135,6 @@ export const computeWinRates: StatFn<WinRates> = (dataset, year, subjectId) => {
     competitive,
     coop,
     overall: { wins, losses, rate: wins / (wins + losses) },
+    bestMonth: findBestMonth([...competitivePlays, ...coopPlays]),
   };
 };

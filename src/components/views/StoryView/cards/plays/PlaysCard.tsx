@@ -22,6 +22,21 @@ function PlaysNote({ totals }: PlaysNoteProps) {
   const previous = totals.previousYearPlays;
   const year = stats.year - 1;
   const partial = totals.isPartial;
+  if (totals.beatenPlays) {
+    return (
+      <FormattedMessage
+        id="StoryView.PlaysCard.record"
+        defaultMessage={
+          "You beat your old record from {year} by {count, number}\u00a0{count, plural, one {play} other {plays}}."
+        }
+        values={{
+          count: totals.plays - totals.beatenPlays.count,
+          year: totals.beatenPlays.year,
+        }}
+      />
+    );
+  }
+
   if (previous === undefined) {
     return (
       <FormattedMessage

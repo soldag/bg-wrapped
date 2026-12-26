@@ -14,11 +14,14 @@ import { computePhotoFinish } from "@/stats/competition/photoFinish";
 import { computePoints } from "@/stats/competition/points";
 import { computeStreaks } from "@/stats/competition/streaks";
 import { computeWinRates } from "@/stats/competition/winRates";
+import { computeCooledOff } from "@/stats/play/cooledOff";
 import { computeMonths, computeWeekdays } from "@/stats/play/distribution";
 import { computeFavoriteGame } from "@/stats/play/favoriteGame";
+import { computeKeepers } from "@/stats/play/keepers";
 import { computeLocations } from "@/stats/play/locations";
 import { computeLongestDay } from "@/stats/play/longestDay";
 import { computeOnline } from "@/stats/play/online";
+import { computePlayMilestone } from "@/stats/play/playMilestone";
 import { computePlayStreak } from "@/stats/play/playStreak";
 import { computePlayerCounts } from "@/stats/play/playerCounts";
 import { computeTopGames } from "@/stats/play/topGames";
@@ -32,7 +35,6 @@ import { computeLateToTheParty } from "@/stats/profile/lateToTheParty";
 import { computeLoyal } from "@/stats/profile/loyal";
 import { computeMarathon } from "@/stats/profile/marathon";
 import { computeMarieKondo } from "@/stats/profile/marieKondo";
-import { computeOneHitWonder } from "@/stats/profile/oneHitWonder";
 import { computePennyPincher } from "@/stats/profile/pennyPincher";
 import { computePersonality } from "@/stats/profile/personality";
 import { computeRevival } from "@/stats/profile/revival";
@@ -47,6 +49,7 @@ import { computeMostSocialGame } from "@/stats/social/mostSocialGame";
 import { computeNewAcquaintance } from "@/stats/social/newAcquaintance";
 import { computeNewPeople } from "@/stats/social/newPeople";
 import { computeRivalry } from "@/stats/social/rivalry";
+import { computeStandingDate } from "@/stats/social/standingDate";
 import type { StatFn } from "@/stats/types";
 import { yieldToBrowser } from "@/utils/loadingOverlay";
 
@@ -54,6 +57,9 @@ const STATS = {
   totals: computeTotals,
   topGames: computeTopGames,
   topGamesByTime: computeTopGamesByTime,
+  playMilestone: computePlayMilestone,
+  cooledOff: computeCooledOff,
+  keepers: computeKeepers,
   favoriteGame: computeFavoriteGame,
   longestDay: computeLongestDay,
   weekdays: computeWeekdays,
@@ -63,6 +69,7 @@ const STATS = {
   online: computeOnline,
   playerCounts: computePlayerCounts,
   coPlayers: computeCoPlayers,
+  standingDate: computeStandingDate,
   newPeople: computeNewPeople,
   newAcquaintance: computeNewAcquaintance,
   comeback: computeComeback,
@@ -86,7 +93,6 @@ const STATS = {
   finallyPlayed: computeFinallyPlayed,
   gamingAge: computeGamingAge,
   timeTraveler: computeTimeTraveler,
-  oneHitWonder: computeOneHitWonder,
   revival: computeRevival,
   loyal: computeLoyal,
   lateToTheParty: computeLateToTheParty,

@@ -3,10 +3,11 @@ import { FormattedMessage, defineMessage, useIntl } from "react-intl";
 import { useStory } from "@/components/views/StoryView/contexts/StoryContext";
 import BigNumberLayout from "@/components/views/StoryView/layouts/BigNumberLayout";
 import { useFormat } from "@/hooks/useFormat";
-import type { Totals } from "@/stats/play/totals";
+import { MIN_REPEATED_PLAYS, type Totals } from "@/stats/play/totals";
 import { Chapter } from "@/types/chapters";
 
 const MIN_NOTE_NEW_GAMES = 5;
+const MIN_REPEATED_GAMES = 2;
 const MAX_WEEKLY_NEW_GAMES = 25;
 
 const roundToWhole = (value: number) => Math.max(1, Math.round(value));
@@ -67,6 +68,8 @@ export default function NewToYouCard({ totals }: NewToYouCardProps) {
   const { formatNumber } = useFormat();
   const { stats } = useStory();
 
+  const hasFacts = totals.newToMe >= MIN_NOTE_NEW_GAMES;
+
   return (
     <BigNumberLayout
       chapter={Chapter.Games}
@@ -81,9 +84,22 @@ export default function NewToYouCard({ totals }: NewToYouCardProps) {
         count: totals.newToMe,
         year: stats.year,
       })}
-      note={
-        totals.newToMe >= MIN_NOTE_NEW_GAMES && <PaceNote totals={totals} />
+      subtitle={
+        hasFacts &&
+        totals.repeatedNewGames >= MIN_REPEATED_GAMES && (
+          <FormattedMessage
+            id="StoryView.NewToYouCard.repeated"
+            defaultMessage={
+              "You played {count}\u00a0of them at least {times}\u00a0times."
+            }
+            values={{
+              count: totals.repeatedNewGames,
+              times: MIN_REPEATED_PLAYS,
+            }}
+          />
+        )
       }
+      note={hasFacts && <PaceNote totals={totals} />}
     />
   );
 }

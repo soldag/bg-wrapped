@@ -15,19 +15,28 @@ const ds = createDataset({
 
 const stats = await computeYearStatsAsync(ds, 2026, ME);
 
-function totals(newToMe: number, periodDays = 365): Totals {
+function totals(
+  newToMe: number,
+  periodDays = 365,
+  repeatedNewGames = 0,
+): Totals {
   return {
     plays: 500,
     minutes: 30_000,
     distinctGames: 150,
     newToMe,
+    repeatedNewGames,
     daysPlayed: 200,
     periodDays,
     isPartial: periodDays < 365,
   };
 }
 
-function renderCard(newToMe: number, periodDays?: number) {
+function renderCard(
+  newToMe: number,
+  periodDays?: number,
+  repeatedNewGames?: number,
+) {
   renderWithIntl(
     <StoryContext
       value={{
@@ -37,7 +46,7 @@ function renderCard(newToMe: number, periodDays?: number) {
         subjectPossessive: "Hugo's",
       }}
     >
-      <NewToYouCard totals={totals(newToMe, periodDays)} />
+      <NewToYouCard totals={totals(newToMe, periodDays, repeatedNewGames)} />
     </StoryContext>,
   );
 }
@@ -62,4 +71,24 @@ describe("NewToYouCard", () => {
     renderCard(4);
     expect(screen.queryByText(/On average/)).not.toBeInTheDocument();
   });
+
+  it("tells how many new games were played again, next to the pace", () => {
+    renderCard(25, 365, 6);
+    expect(
+      screen.getByText("You played 6 of them at least 3 times."),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/On average/)).toBeInTheDocument();
+  });
+
+  it.each([
+    { newToMe: 4, repeated: 2, isShown: false },
+    { newToMe: 5, repeated: 1, isShown: false },
+    { newToMe: 5, repeated: 2, isShown: true },
+  ])(
+    "$repeated of $newToMe new games played again: $isShown",
+    ({ newToMe, repeated, isShown }) => {
+      renderCard(newToMe, 365, repeated);
+      expect(screen.queryByText(/of them at least/) !== null).toBe(isShown);
+    },
+  );
 });

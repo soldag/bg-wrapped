@@ -3,7 +3,11 @@ import { FormattedMessage, defineMessage, useIntl } from "react-intl";
 import { useStory } from "@/components/views/StoryView/contexts/StoryContext";
 import BigNumberLayout from "@/components/views/StoryView/layouts/BigNumberLayout";
 import { useFormat } from "@/hooks/useFormat";
-import { HOUSEHOLD_GAMES, type Totals } from "@/stats/play/totals";
+import {
+  type EarlierBest,
+  HOUSEHOLD_GAMES,
+  type Totals,
+} from "@/stats/play/totals";
 import { Chapter } from "@/types/chapters";
 import type { IsoDate } from "@/utils/date";
 
@@ -17,6 +21,23 @@ const HEADLINE_MESSAGE = defineMessage<{ count: number; year: number }>({
   defaultMessage:
     "{count, plural, one {game} other {different games}} played in {year}",
 });
+
+interface RecordNoteProps {
+  distinctGames: number;
+  beaten: EarlierBest;
+}
+
+function RecordNote({ distinctGames, beaten }: RecordNoteProps) {
+  return (
+    <FormattedMessage
+      id="StoryView.DistinctGamesCard.record"
+      defaultMessage={
+        "You beat your old record from {year} by {count, number}\u00a0{count, plural, one {game} other {games}}."
+      }
+      values={{ count: distinctGames - beaten.count, year: beaten.year }}
+    />
+  );
+}
 
 interface HouseholdNoteProps {
   reached: IsoDate;
@@ -72,6 +93,23 @@ export default function DistinctGamesCard({ totals }: DistinctGamesCardProps) {
   const average = totals.plays / totals.distinctGames;
   const hasAverage = totals.distinctGames > 1 && average >= MIN_AVERAGE;
 
+  function getNote() {
+    if (totals.beatenGames) {
+      return (
+        <RecordNote
+          distinctGames={totals.distinctGames}
+          beaten={totals.beatenGames}
+        />
+      );
+    }
+
+    if (reached !== undefined && reached.slice(5) <= EARLY_UNTIL) {
+      return <HouseholdNote reached={reached} />;
+    }
+
+    return hasAverage && <AverageNote average={average} />;
+  }
+
   return (
     <BigNumberLayout
       chapter={Chapter.Games}
@@ -86,13 +124,7 @@ export default function DistinctGamesCard({ totals }: DistinctGamesCardProps) {
         count: totals.distinctGames,
         year: stats.year,
       })}
-      note={
-        reached !== undefined && reached.slice(5) <= EARLY_UNTIL ? (
-          <HouseholdNote reached={reached} />
-        ) : (
-          hasAverage && <AverageNote average={average} />
-        )
-      }
+      note={getNote()}
     />
   );
 }

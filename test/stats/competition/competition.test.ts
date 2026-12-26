@@ -126,6 +126,52 @@ describe("winRates", () => {
       computeWinRates(ds, 2026, ME)!.competitive?.standout,
     ).toBeUndefined();
   });
+
+  describe("best month", () => {
+    /** Competitive and co-op plays in the middle of the month. */
+    const inMonth = (month: number, wins: number, count: number) =>
+      repeat(count, (index) => {
+        const date = `2026-${String(month).padStart(2, "0")}-15`;
+        const isWin = index < wins;
+        return index % 2
+          ? { game: 12, date, players: [{ id: ME, winner: isWin }, 2] }
+          : createDuel(10, date, isWin ? ME : 2, isWin ? 2 : ME);
+      });
+
+    const getBestMonth = (plays: PlaySpec[]) =>
+      computeWinRates(createDataset({ games, plays }), 2026, ME)!.bestMonth;
+
+    it("has the highest win rate over both kinds of play", () => {
+      expect(
+        getBestMonth([
+          ...inMonth(1, 5, 10),
+          ...inMonth(3, 6, 12),
+          ...inMonth(5, 24, 30),
+          // Too few plays.
+          ...inMonth(8, 4, 4),
+        ]),
+      ).toEqual({ month: 5, wins: 24, plays: 30 });
+    });
+
+    it("needs 3 months with 10 plays", () => {
+      expect(
+        getBestMonth([
+          ...inMonth(1, 5, 10),
+          ...inMonth(2, 6, 10),
+          ...inMonth(3, 9, 9),
+        ]),
+      ).toBeUndefined();
+    });
+
+    it("breaks ties by plays, then by the earlier month", () => {
+      const plays = [
+        ...inMonth(1, 5, 10),
+        ...inMonth(2, 10, 20),
+        ...inMonth(3, 10, 20),
+      ];
+      expect(getBestMonth(plays)?.month).toBe(2);
+    });
+  });
 });
 
 describe("streaks", () => {
@@ -268,6 +314,30 @@ describe("streaks", () => {
     const result = computeStreaks(ds, 2026, ME)!;
     // The wins of 2025 don't count; the co-op wins on 2026-01-01 start it.
     expect(result.win?.length).toBe(11);
+  });
+
+  it("reports the longest losing streak that ended with a win", () => {
+    const losses = (count: number, date: string) =>
+      repeat(count, () => createDuel(10, date, 2, ME));
+    const getEndedLosses = (plays: PlaySpec[]) =>
+      computeStreaks(createDataset({ games, plays }), 2026, ME)!.endedLosses;
+
+    const firstLosses = [
+      ...losses(5, "2026-01-01"),
+      createDuel(10, "2026-01-02", ME, 2),
+    ];
+    expect(
+      getEndedLosses([
+        ...firstLosses,
+        ...losses(13, "2026-02-01"),
+        createDuel(10, "2026-02-02", ME, 2),
+      ]),
+    ).toBe(13);
+    // Still running at the end of the year.
+    expect(getEndedLosses([...firstLosses, ...losses(8, "2026-12-01")])).toBe(
+      5,
+    );
+    expect(getEndedLosses(losses(8, "2026-12-01"))).toBeUndefined();
   });
 });
 

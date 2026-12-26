@@ -26,10 +26,10 @@ interface WinRatesCardProps {
 
 export default function WinRatesCard({ winRates }: WinRatesCardProps) {
   const intl = useIntl();
-  const { formatPercent } = useFormat();
+  const { formatPercent, formatMonthName } = useFormat();
   const { getGame } = useStory();
 
-  const { competitive, coop } = winRates;
+  const { competitive, coop, bestMonth } = winRates;
   const rows: RecordRow[] =
     competitive && coop
       ? [
@@ -74,6 +74,20 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
         "Together you won {wins, number}\u00a0co-op {wins, plural, one {play} other {plays}} and lost {losses, number}."
       }
       values={{ wins: coop.wins, losses: coop.losses }}
+    />
+  );
+
+  const bestMonthSubtitle = bestMonth && (
+    <FormattedMessage
+      id="StoryView.WinRatesCard.bestMonth"
+      defaultMessage={
+        "{month} was your month, with {wins}\u00a0wins in {plays}\u00a0plays."
+      }
+      values={{
+        month: formatMonthName(bestMonth.month - 1, "long"),
+        wins: bestMonth.wins,
+        plays: bestMonth.plays,
+      }}
     />
   );
 
@@ -138,7 +152,9 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
       }
       figure={formatPercent(winRates.overall.rate)}
       headline={intl.formatMessage(HEADLINE_MESSAGE)}
-      subtitle={onlyCompetitiveSubtitle || onlyCoopSubtitle}
+      subtitle={
+        onlyCompetitiveSubtitle || onlyCoopSubtitle || bestMonthSubtitle
+      }
       rows={rows}
       note={isCompetitiveNoteShown ? competitiveNote : coopNote}
     />
