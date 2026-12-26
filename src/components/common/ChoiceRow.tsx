@@ -28,7 +28,7 @@ export default function ChoiceRow({
       )}
     >
       <span className="flex min-w-0 items-center gap-2">
-        <span className="truncate font-display text-display-2xs/none font-extrabold uppercase">
+        <span className="accent-room -mb-1 truncate pb-1 font-display text-display-2xs/none font-extrabold uppercase">
           {title}
         </span>
         {tag && (
