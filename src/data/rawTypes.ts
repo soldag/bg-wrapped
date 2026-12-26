@@ -1,6 +1,7 @@
 /** Raw export records, only the fields the app uses; `metaData` already decoded. */
 export interface RawPlayer {
   id: number;
+  uuid: string;
   name: string;
   isAnonymous: boolean;
 }
@@ -58,6 +59,10 @@ export interface RawPlayerScore {
 
 export interface RawPlayMetaData {
   isOnlinePlay?: number | boolean;
+  /** 1: the export owner's copy, 2: someone else's; 0 or missing: not entered. */
+  playUsedGameCopy?: number;
+  /** The player whose copy was played, set by hand in BG Stats. */
+  playGameOwnerUuid?: string;
 }
 
 export interface RawPlay {

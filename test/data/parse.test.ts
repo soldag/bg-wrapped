@@ -29,7 +29,8 @@ const VALID = {
       entryDate: "2026-01-02 10:00:00",
       gameRefId: 10,
       durationMin: 30,
-      metaData: '{"isOnlinePlay":1}',
+      metaData:
+        '{"isOnlinePlay":1,"playUsedGameCopy":1,"playGameOwnerUuid":"u3"}',
       playerScores: [{ playerRefId: 3, score: "12", winner: true }],
       expansionPlays: [],
     },
@@ -58,6 +59,8 @@ describe("parseExport", () => {
     expect(raw.games[0].copies[0].metaData.PricePaid).toBe("30");
     expect(raw.plays[0].uuid).toBe("p1");
     expect(raw.plays[0].metaData.isOnlinePlay).toBe(true);
+    expect(raw.plays[0].metaData.playUsedGameCopy).toBe(1);
+    expect(raw.plays[0].metaData.playGameOwnerUuid).toBe(raw.players[0].uuid);
     expect(raw.userInfo).toEqual({
       meRefId: 3,
       exportDate: "2026-09-14 20:15:00",

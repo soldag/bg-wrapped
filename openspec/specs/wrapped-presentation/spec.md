@@ -151,7 +151,7 @@ A card with a list of games, people, locations or plays SHALL show up to 5 of th
 | K4  | Money spent | Money spent | L1 | money spent; under the headline, how many new games have no price, if any, and amounts in other currencies; note: average price per game and the most expensive one, both in the primary currency | | fewer than 3 games priced in the primary currency | 8 s |
 | K10 | Sore loser | Sold after losing | L3 | departed game with the worst user record | Sore loser | not awarded | 8 s |
 | K5  | Stocktaking | Shelf utilization | L1 | share of owned base and standalone games played; note: how many weeks the unplayed ones would last at one game a week, or that every game was played | | fewer than 10 games owned, or none of them played | 8 s |
-| K5a | Freeloader | Games not owned | L2 thumb | most played games not owned (in person), their share of in-person plays as note | Freeloader | fewer than 2 such games | 15 s |
+| K5a | Freeloader | Other people's games | L2 thumb | other people's games (in person) by plays, each with its entered owners, and "+ N more games"; note: their share of in-person plays ("less than 1%" when it rounds to 0) and, if there is a top owner, the plays of that person's games | Freeloader | fewer than 3 such games | 15 s |
 | K6  | Shelf of shame | Shelf of shame | L2 thumb | acquisitions without a play, longest on the shelf first, with that time in months, and "+ N more games"; note: how many of the year's acquisitions were played, for a past year by its end | | fewer than 3 such games | 15 s |
 | K7  | Finally played | Long unplayed | L3 | longest wait from acquisition to first play, from a year | Finally played | not awarded | 8 s |
 

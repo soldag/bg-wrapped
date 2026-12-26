@@ -38,6 +38,18 @@ function pickImageUrl(
   );
 }
 
+/** BG Stats' codes for whose copy was played. */
+enum UsedCopy {
+  Own = 1,
+  SomeoneElses = 2,
+}
+
+function parseIsOwnCopy(usedCopy: number | undefined): boolean | undefined {
+  return usedCopy === UsedCopy.Own || usedCopy === UsedCopy.SomeoneElses
+    ? usedCopy === UsedCopy.Own
+    : undefined;
+}
+
 function parsePrice(copy: RawCopy): Price | undefined {
   const raw = copy.metaData.PricePaid?.trim().replace(",", ".") ?? "";
   const currency = copy.metaData.PricePaidCurrency?.trim().toUpperCase() ?? "";
@@ -182,6 +194,12 @@ export function buildDataset(raw: RawExport, locale: string): Dataset {
     ]),
   );
 
+  const namedPlayerIds = new Map(
+    raw.players
+      .filter((rawPlayer) => rawPlayer.uuid && !rawPlayer.isAnonymous)
+      .map((rawPlayer) => [rawPlayer.uuid, rawPlayer.id]),
+  );
+
   const meRefId = raw.userInfo?.meRefId;
   const owner =
     meRefId === null || meRefId === undefined
@@ -230,6 +248,8 @@ export function buildDataset(raw: RawExport, locale: string): Dataset {
       date: toIsoDate(rawPlay.playDate),
       durationMin: rawPlay.durationMin,
       gameId: rawPlay.gameRefId,
+      isOwnCopy: parseIsOwnCopy(rawPlay.metaData.playUsedGameCopy),
+      gameOwnerId: namedPlayerIds.get(rawPlay.metaData.playGameOwnerUuid ?? ""),
       locationId:
         rawPlay.locationRefId !== null && locations.has(rawPlay.locationRefId)
           ? rawPlay.locationRefId

@@ -94,11 +94,34 @@ It SHALL report the player and the previous year's record, or nothing if none ap
 - **THEN** that player is not shown on the report card
 
 ### Requirement: Freeloader
-For the export owner only, the system SHALL count the year's in-person plays (not flagged online) of games that were not in the owner's collection on the play date, report their share of all in-person plays, and rank those games by plays. Online plays SHALL be left out, as their games are rarely owned. Co-player reviews SHALL get no result, since only the owner's collection is known. A game counts as owned on the day it left the collection, as it is often played one last time before it goes.
+For the export owner only, the system SHALL count the year's in-person plays (not flagged online) of other people's games, report their share of all in-person plays and the number of those games, and rank them by plays. Online plays SHALL be left out, as their games are rarely owned. Co-player reviews SHALL get no result, since only the owner's collection is known. A game counts as owned on the day it left the collection, as it is often played one last time before it goes.
+
+BG Stats lets the user enter whose copy was played: `metaData.playUsedGameCopy` of a play is 1 for the user's own copy and 2 for someone else's, and `metaData.playGameOwnerUuid` names its owner. A play SHALL count as one of someone else's game if the game was not in the owner's collection on the play date, the owner's own copy is not entered, and either
+
+- someone else's copy or another person as its owner is entered, or
+- nothing is entered, the owner had games in the collection in the year, and the game cannot have been owned before tracking started. It may have been if the play predates the first collection-history entry of all games and the game's first entry is the owned flag without an `AcquisitionDate`.
+
+For the counted plays, the system SHALL report the entered owners of each listed game, by plays of their copies. It SHALL report the person with the most plays as the top owner only if more than half of the counted plays have an owner entered and that person has at least 3 of them; ties go to the most recent play. The export owner and anonymous players SHALL NOT count as entered owners.
+
+#### Scenario: Owners entered for most plays
+- **WHEN** 5 in-person plays of games not owned have Nora entered as the owner for 3 of them and nobody for the other 2
+- **THEN** Nora is the top owner with 3 plays
+
+#### Scenario: Owners rarely entered
+- **WHEN** 6 in-person plays of games not owned have Nora entered as the owner for 3 of them and nobody for the other 3
+- **THEN** there is no top owner, but Nora is still listed as the owner of the games
 
 #### Scenario: Game bought later
-- **WHEN** the owner played Amberfield on 2026-02-01 and added it to the collection on 2026-03-01
+- **WHEN** the collection is tracked since 2025, and the owner played Amberfield on 2026-02-01 and added it to the collection on 2026-03-01
 - **THEN** the February play counts as a play of a game not owned
+
+#### Scenario: No collection
+- **WHEN** the owner has never entered a collection and no play has someone else's copy entered
+- **THEN** there is no result
+
+#### Scenario: Own copy entered
+- **WHEN** a game is not in the collection, but a play of it has the owner's own copy entered
+- **THEN** the play does not count as a play of someone else's game
 
 #### Scenario: Played on the day it left
 - **WHEN** the owner played an escape-room game on 2026-07-11 and removed it from the collection the same day

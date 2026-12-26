@@ -128,9 +128,10 @@ const stats = {
   },
   freeloader: {
     share: 0.5,
+    gameCount: 3,
     games: [
-      { gameId: 15, plays: 3 },
-      { gameId: 16, plays: 2 },
+      { gameId: 15, plays: 3, ownerIds: [] },
+      { gameId: 16, plays: 2, ownerIds: [] },
     ],
     isAwarded: false,
   },
