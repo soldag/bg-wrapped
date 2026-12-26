@@ -14,7 +14,7 @@ import { CoverFit, CoverVariant } from "@/types/cover";
 
 // Mirror the classes below: gap-1 between tiles, p-2 around a grid, gap-2
 // between the sides, and about 80px for the count and label above each grid.
-const MIN_COLUMNS = 3;
+const MIN_COLUMNS = 1;
 const MAX_COLUMNS = 8;
 const TILE_GAP = 3;
 const PANEL_PADDING = 20;
@@ -28,12 +28,20 @@ interface TileFit {
 }
 
 /** The fewest columns that fit the height, so covers come out as large as possible. */
-function fitTiles(tiles: number, width: number, height: number): TileFit {
-  const gridWidth = (width - SIDE_GAP) / 2 - PANEL_PADDING;
+function fitTiles(
+  tiles: number,
+  sides: number,
+  width: number,
+  height: number,
+): TileFit {
+  // A single side is twice as wide, so it gets twice the columns.
+  const minColumns = sides === 1 ? 2 * MIN_COLUMNS : MIN_COLUMNS;
+  const maxColumns = sides === 1 ? 2 * MAX_COLUMNS : MAX_COLUMNS;
+  const gridWidth = (width - (sides - 1) * SIDE_GAP) / sides - PANEL_PADDING;
   const gridHeight = height - SIDE_HEADER - PANEL_PADDING;
   const getTileSize = (columns: number) =>
     (gridWidth - (columns - 1) * TILE_GAP) / columns;
-  for (let columns = MIN_COLUMNS; columns <= MAX_COLUMNS; columns += 1) {
+  for (let columns = minColumns; columns <= maxColumns; columns += 1) {
     const rows = Math.ceil(tiles / columns);
     if (rows * getTileSize(columns) + (rows - 1) * TILE_GAP <= gridHeight) {
       return { columns, capacity: tiles };
@@ -42,14 +50,14 @@ function fitTiles(tiles: number, width: number, height: number): TileFit {
 
   const rows = Math.max(
     1,
-    Math.floor((gridHeight + TILE_GAP) / (getTileSize(MAX_COLUMNS) + TILE_GAP)),
+    Math.floor((gridHeight + TILE_GAP) / (getTileSize(maxColumns) + TILE_GAP)),
   );
-  return { columns: MAX_COLUMNS, capacity: rows * MAX_COLUMNS };
+  return { columns: maxColumns, capacity: rows * maxColumns };
 }
 
 const DEFAULT_TILES = { columns: 8, capacity: 48 };
 
-function useFitTiles(tiles: number) {
+function useFitTiles(tiles: number, sides: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(DEFAULT_TILES);
 
@@ -60,12 +68,12 @@ function useFitTiles(tiles: number) {
     }
 
     const update = () =>
-      setFit(fitTiles(tiles, element.clientWidth, element.clientHeight));
+      setFit(fitTiles(tiles, sides, element.clientWidth, element.clientHeight));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [tiles]);
+  }, [tiles, sides]);
 
   return { ref, ...fit };
 }
@@ -73,17 +81,20 @@ function useFitTiles(tiles: number) {
 interface CollectionFlowLayoutProps {
   chapter: Chapter;
   kicker: ReactNode;
+  title: string;
+  coverVariant: CoverVariant;
+  /** A side without games is left out. */
   inGames: Game[];
   outGames: Game[];
   inLabel: ReactNode;
   outLabel: ReactNode;
-  quote?: string;
   note?: ReactNode;
   badge?: BadgeId;
 }
 
 interface SideProps {
   games: Game[];
+  coverVariant: CoverVariant;
   columns: number;
   capacity: number;
   label: ReactNode;
@@ -91,8 +102,17 @@ interface SideProps {
   isFilled: boolean;
 }
 
-function Side({ games, columns, capacity, label, sign, isFilled }: SideProps) {
+function Side({
+  games,
+  coverVariant,
+  columns,
+  capacity,
+  label,
+  sign,
+  isFilled,
+}: SideProps) {
   const count = games.length;
+  const usedColumns = Math.min(columns, count);
   // The "+N" tile spans 2 × 2 cells when it can, so its number stays readable.
   const rows = Math.ceil(capacity / columns);
   const moreSpan = rows >= 2 && columns >= 2 ? 2 : 1;
@@ -115,10 +135,16 @@ function Side({ games, columns, capacity, label, sign, isFilled }: SideProps) {
       <span className="text-detail/none font-extrabold tracking-caps uppercase">
         {label}
       </span>
-      <div className="rounded-tile bg-paper p-2">
+      <div
+        className="rounded-tile bg-paper p-2"
+        // Only as wide as its tiles when they do not fill a row.
+        style={{ width: `${(100 * usedColumns) / columns}%` }}
+      >
         <div
           className="grid animate-sweep-down grid-flow-dense gap-1"
-          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateColumns: `repeat(${usedColumns}, minmax(0, 1fr))`,
+          }}
           aria-hidden="true"
         >
           {shown.map((game) => (
@@ -132,7 +158,7 @@ function Side({ games, columns, capacity, label, sign, isFilled }: SideProps) {
               {/* Out of the flow, so a tall cover can't stretch its row. */}
               <CoverImage
                 game={game}
-                variant={CoverVariant.Thumb}
+                variant={coverVariant}
                 maxWidth="100%"
                 maxHeight="100%"
                 fit={CoverFit.Cover}
@@ -178,40 +204,51 @@ function Side({ games, columns, capacity, label, sign, isFilled }: SideProps) {
 export default function CollectionFlowLayout({
   chapter,
   kicker,
+  title,
+  coverVariant,
   inGames,
   outGames,
   inLabel,
   outLabel,
-  quote,
   note,
   badge,
 }: CollectionFlowLayoutProps) {
+  const sides = inGames.length > 0 && outGames.length > 0 ? 2 : 1;
   const { ref, columns, capacity } = useFitTiles(
     Math.max(inGames.length, outGames.length),
+    sides,
   );
 
   return (
     <CardShell chapter={chapter}>
       <Kicker>{kicker}</Kicker>
-      <CardHeader chapter={chapter} badge={badge} title={quote} />
+      <CardHeader chapter={chapter} badge={badge} title={title} />
       <div ref={ref} className="flex min-h-0 flex-1 flex-col justify-end">
-        <div className="grid grid-cols-2 items-end gap-2">
-          <Side
-            games={inGames}
-            columns={columns}
-            capacity={capacity}
-            label={inLabel}
-            sign="+"
-            isFilled
-          />
-          <Side
-            games={outGames}
-            columns={columns}
-            capacity={capacity}
-            label={outLabel}
-            sign="−"
-            isFilled={false}
-          />
+        <div
+          className={clsx("grid items-end gap-2", sides === 2 && "grid-cols-2")}
+        >
+          {inGames.length > 0 && (
+            <Side
+              games={inGames}
+              coverVariant={coverVariant}
+              columns={columns}
+              capacity={capacity}
+              label={inLabel}
+              sign="+"
+              isFilled
+            />
+          )}
+          {outGames.length > 0 && (
+            <Side
+              games={outGames}
+              coverVariant={coverVariant}
+              columns={columns}
+              capacity={capacity}
+              label={outLabel}
+              sign="−"
+              isFilled={false}
+            />
+          )}
         </div>
       </div>
       <CardFooter note={note} noteAnimationOrder={2} />

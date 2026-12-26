@@ -27,6 +27,11 @@ export const BadgeNames = defineMessages({
     id: "Badges.shoppingSpree.name",
     defaultMessage: "Shopping spree",
   },
+  [BadgeId.Clingy]: { id: "Badges.clingy.name", defaultMessage: "Clingy" },
+  [BadgeId.PennyPincher]: {
+    id: "Badges.pennyPincher.name",
+    defaultMessage: "Penny pincher",
+  },
   [BadgeId.MarieKondo]: {
     id: "Badges.marieKondo.name",
     defaultMessage: "Marie Kondo",
@@ -86,7 +91,17 @@ export const BadgeConditions = defineMessages({
   },
   [BadgeId.ShoppingSpree]: {
     id: "Badges.shoppingSpree.condition",
-    defaultMessage: "Grow your collection by at least 15 %.",
+    defaultMessage: "Grow your collection by at least 15\u00a0%.",
+  },
+  [BadgeId.Clingy]: {
+    id: "Badges.clingy.condition",
+    defaultMessage:
+      "Part with none of at least 50\u00a0games on your shelf.",
+  },
+  [BadgeId.PennyPincher]: {
+    id: "Badges.pennyPincher.condition",
+    defaultMessage:
+      "Add at most 3\u00a0games to a collection of at least 50\u00a0games.",
   },
   [BadgeId.MarieKondo]: {
     id: "Badges.marieKondo.condition",

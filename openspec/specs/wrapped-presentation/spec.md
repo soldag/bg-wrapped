@@ -142,7 +142,7 @@ General skip rules, in addition to the "Skip when" column:
 | #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | K0  | Chapter intro | | intro | "05 Collection" + tagline | | | 4 s |
-| K1  | In and out | In and out | L9 | acquisitions vs. departures as cover tiles, collection size before and after as note | Marie Kondo or Shopping spree | no acquisitions and no departures | 15 s |
+| K1  | In and out | In and out | L9 | headline "How your shelf changed", acquisitions vs. departures as cover tiles, as large as the space allows; a side without games is left out, the other one takes the full width, and the note says that no game left or joined; collection size before and after as note | the first awarded of Marie Kondo, Shopping spree, Penny pincher and Clingy | no acquisitions and no departures | 15 s |
 | K2  | Patience award | Longest wait | L3 | longest wishlist-to-acquisition wait | Test of patience | no wishlisted acquisition after a wait of at least 180 days | 8 s |
 | K3  | Try before you buy | Played before buying | L1 | acquisitions played before; the first 3 by time from first play to acquisition, shortest first, and "+ N more"; note: wins in competitive test plays if at least one, otherwise the total number of test plays | | | 15 s |
 | K4  | Money spent | Money spent | L1 | money spent, price coverage under the headline when incomplete, most expensive purchase as note | | no prices | 8 s |
@@ -158,7 +158,7 @@ General skip rules, in addition to the "Skip when" column:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R0 | Chapter intro | | intro | "06 Wrap-up" + tagline | | | 4 s |
 | R1 | Personality | Your gamer personality | personality | up to 4 axes + title |  | fewer than 10 plays | 20 s |
-| R1a | Badges | Badges | badges | every badge the review can award (no Collection badges for co-players), earned ones in their chapter color, the rest faded; tapping a badge pauses the story and shows its name and what it takes to earn it |  | no personality, which skips the whole chapter; the summary is still shown | 20 s |
+| R1a | Badges | Your badges | badges | headline: how many badges the user earned, or a sentence that it wasn't enough for one; every badge the review can award (no Collection badges for co-players), earned ones in their chapter color, the rest faded; tapping a badge pauses the story and shows its name and what it takes to earn it |  | no personality, which skips the whole chapter; the summary is still shown | 20 s |
 | R2 | Summary | | summary | see Summary card |  |  | – |
 
 Badges that are not defined elsewhere SHALL be awarded with these configurable rules: the point badges by the raw point total: Point hunter from 100,000, Point millionaire from 1,000,000, where a millionaire earns both and card C10 shows only the highest tier reached; Photo finisher when the user won at least 3 tiebreakers in the year; Freeloader when at least 30% of the year's in-person plays were of games not owned.

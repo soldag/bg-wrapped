@@ -1,4 +1,5 @@
 import { computeInAndOut } from "@/stats/collection/inAndOut";
+import { computeClingy } from "@/stats/profile/clingy";
 import { computeDigitalNomad } from "@/stats/profile/digitalNomad";
 import { computeDuelist } from "@/stats/profile/duelist";
 import { computeGamingAge } from "@/stats/profile/gamingAge";
@@ -7,6 +8,7 @@ import { computeLoyal } from "@/stats/profile/loyal";
 import { computeMarathon } from "@/stats/profile/marathon";
 import { computeMarieKondo } from "@/stats/profile/marieKondo";
 import { computeOneHitWonder } from "@/stats/profile/oneHitWonder";
+import { computePennyPincher } from "@/stats/profile/pennyPincher";
 import {
   PersonalityAxis,
   computePersonality,
@@ -542,5 +544,83 @@ describe("outlier badges", () => {
     });
     expect(computeInAndOut(ds, 2026, ME)).not.toBeNull();
     expect(computeShoppingSpree(ds, 2026, ME)).toBeNull();
+  });
+
+  describe("few changes", () => {
+    const createShelf = (
+      ownedCount: number,
+      newCount: number,
+      {
+        hasDeparture = false,
+        exportDate = "2026-12-20 20:00:00",
+        ownedSince = "20200101",
+      } = {},
+    ) => {
+      const createOwned = (id: number, history: Record<string, number>) =>
+        createRawGame(id, `Game ${id}`, {
+          metaData: { CollectionHistory: history },
+          copies: [createRawCopy({ statusOwned: true })],
+        });
+      return createDataset({
+        exportDate,
+        games: [
+          ...Array(ownedCount)
+            .keys()
+            .map((index) => createOwned(100 + index, { [ownedSince]: 1 })),
+          ...Array(newCount)
+            .keys()
+            .map((index) => createOwned(300 + index, { "20260301": 1 })),
+          ...(hasDeparture
+            ? [
+                createRawGame(500, "Gone", {
+                  metaData: {
+                    CollectionHistory: { "20200101": 1, "20260301": 128 },
+                  },
+                  copies: [createRawCopy({ statusOwned: false })],
+                }),
+              ]
+            : []),
+        ],
+      });
+    };
+
+    it.each([
+      [50, 3, true],
+      [50, 4, null],
+      [49, 3, null],
+      // No change at all: the collection may just not be maintained.
+      [50, 0, null],
+    ])(
+      "awards Penny pincher for few new games on a large shelf (%d + %d)",
+      (ownedCount, newCount, expected) => {
+        const shelf = createShelf(ownedCount, newCount);
+        expect(computePennyPincher(shelf, 2026, ME)).toBe(expected);
+      },
+    );
+
+    it("awards Clingy for a large shelf when none left", () => {
+      const award = (...args: Parameters<typeof createShelf>) =>
+        computeClingy(createShelf(...args), 2026, ME);
+      expect(award(50, 1)).toBe(true);
+      expect(award(49, 1)).toBeNull();
+      // No change at all: the collection may just not be maintained.
+      expect(award(50, 0)).toBeNull();
+      expect(award(50, 1, { hasDeparture: true })).toBeNull();
+    });
+
+    it("waits until December", () => {
+      const options = { exportDate: "2026-11-30 20:00:00" };
+      expect(
+        computePennyPincher(createShelf(50, 1, options), 2026, ME),
+      ).toBeNull();
+      expect(computeClingy(createShelf(50, 1, options), 2026, ME)).toBeNull();
+    });
+
+    it("needs a collection tracked since before the year", () => {
+      const shelf = createShelf(50, 1, { ownedSince: "20260101" });
+      expect(computeInAndOut(shelf, 2026, ME)?.collection.start).toBe(50);
+      expect(computeClingy(shelf, 2026, ME)).toBeNull();
+      expect(computePennyPincher(shelf, 2026, ME)).toBeNull();
+    });
   });
 });

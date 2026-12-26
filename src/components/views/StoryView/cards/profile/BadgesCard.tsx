@@ -22,6 +22,7 @@ const MESSAGES = defineMessages<{
   earned: Record<string, never>;
   notEarned: Record<string, never>;
   headline: { earned: number; total: number };
+  noBadges: Record<string, never>;
 }>({
   earned: {
     id: "StoryView.BadgesCard.earned",
@@ -33,7 +34,11 @@ const MESSAGES = defineMessages<{
   },
   headline: {
     id: "StoryView.BadgesCard.headline",
-    defaultMessage: "You earned {earned} of {total} badges",
+    defaultMessage: "You earned {earned}\u00a0of {total}\u00a0badges",
+  },
+  noBadges: {
+    id: "StoryView.BadgesCard.noBadges",
+    defaultMessage: "Not quite enough for a badge",
   },
 });
 
@@ -61,27 +66,31 @@ export default function BadgesCard() {
     pause();
   };
 
-  const headline = intl.formatMessage(MESSAGES.headline, {
-    earned,
-    total: badges.length,
-  });
+  const headline =
+    earned === 0
+      ? intl.formatMessage(MESSAGES.noBadges)
+      : intl.formatMessage(MESSAGES.headline, {
+          earned,
+          total: badges.length,
+        });
 
   return (
     <CardShell chapter={Chapter.Profile}>
       <Kicker>
         <FormattedMessage
           id="StoryView.BadgesCard.kicker"
-          defaultMessage="Badges"
+          defaultMessage="Your badges"
         />
       </Kicker>
-      <CardTitle text={headline} />
+      <CardTitle text={headline} minFontSize={30} />
       {/* Ink panel: the chapter colors need a dark background for contrast. */}
       <div
-        className="flex min-h-0 flex-1 animate-grow-in flex-col gap-3 rounded-panel bg-ink p-3 text-paper"
+        className="flex min-h-0 flex-1 animate-grow-in flex-col gap-2 rounded-panel bg-ink p-3 text-paper"
         style={getStaggerStyle(1)}
       >
         <div className="flex min-h-0 flex-1 flex-col">
-          <ul className="grid auto-rows-fr grid-cols-4 gap-x-1 gap-y-3">
+          {/* Rows shrink on small screens: the story does not scroll. */}
+          <ul className="grid min-h-0 flex-1 auto-rows-[minmax(min-content,6.5rem)] grid-cols-4 gap-x-1">
             {badges.map((badge) => (
               <li key={badge}>
                 <button
@@ -89,7 +98,7 @@ export default function BadgesCard() {
                   onClick={() => handleBadgeClick(badge)}
                   aria-pressed={badge === selected}
                   className={clsx(
-                    "flex size-full items-start justify-center rounded-tile px-1 py-2",
+                    "flex size-full items-start justify-center rounded-tile px-1 pt-1",
                     badge === selected && "bg-paper/12",
                   )}
                 >
@@ -110,11 +119,11 @@ export default function BadgesCard() {
         <p className="flex-none text-center text-detail/none font-bold text-paper/50">
           <FormattedMessage
             id="StoryView.BadgesCard.hint"
-            defaultMessage="Tap a badge for details"
+            defaultMessage="Tap a badge to learn more"
           />
         </p>
         <div
-          className="flex-none rounded-row bg-paper/10 px-4 py-3"
+          className="flex-none rounded-row bg-paper/10 px-4 py-2"
           aria-live="polite"
           data-testid="badge-detail"
         >
