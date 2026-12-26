@@ -59,6 +59,28 @@ describe("collection history", () => {
     });
   });
 
+  it("counts a game owned now from its last entry, if that lacks the flag", () => {
+    const timeline = buildTimeline(
+      { "20250101": 2, "20260412": 0 },
+      undefined,
+      true,
+    );
+    expect(timeline.intervals).toEqual([
+      { start: "2026-04-12", source: AcquisitionSource.History },
+    ]);
+  });
+
+  it("ignores a departure of a game that is owned now", () => {
+    const timeline = buildTimeline(
+      { "20240310": 1, "20260412": 0 },
+      undefined,
+      true,
+    );
+    expect(timeline.intervals).toEqual([
+      { start: "2024-03-10", source: AcquisitionSource.FirstHistoryEntry },
+    ]);
+  });
+
   it("replaces only the most recent ownership interval", () => {
     const timeline = buildTimeline(
       { "20200101": 1, "20210101": 128, "20250601": 129 },

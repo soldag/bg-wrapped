@@ -105,6 +105,8 @@ An expansion listed in a play's `expansionPlays` SHALL count as played in that p
 ### Requirement: Collection history decoding
 The system SHALL decode each game's `metaData.CollectionHistory`, a map from `YYYYMMDD` dates to status codes, into a dated sequence of collection statuses. For each code, the flags are `code % 1000` and the wishlist priority is `floor(code / 1000)`. The flags are: 1 owned, 2 wishlist, 4 want to play, 8 want to buy, 16 preordered, 32 want in trade, 64 for trade, 128 previously owned. A transition SHALL be detected when a flag differs from the status at the previous history date. A game with no earlier entry starts with no flags.
 
+BG Stats sometimes adds an owned game to the history without the owned flag, for example as code `0`. If a copy has `statusOwned` set, the owned flag SHALL therefore count as set in the game's last history entry.
+
 #### Scenario: Priority not mistaken for flags
 - **WHEN** a history entry has code `3002`
 - **THEN** it is decoded as wishlist with priority 3, and not as preordered
@@ -112,6 +114,10 @@ The system SHALL decode each game's `metaData.CollectionHistory`, a map from `YY
 #### Scenario: Departure detected
 - **WHEN** a game's history goes from code `1` on 2022-08-01 to code `128` on 2026-05-23
 - **THEN** the system records that the game left the collection on 2026-05-23
+
+#### Scenario: Owned flag missing from the history
+- **WHEN** a game's only history entry is code `0` on 2026-04-12 and its copy has `statusOwned` set
+- **THEN** the game counts as owned since 2026-04-12
 
 ### Requirement: Anonymous players
 Players flagged `isAnonymous` SHALL be excluded from person-based stats: top co-players, new people, rivalries, discovery partner, new acquaintance, busiest day and most social game. They SHALL still count toward player-count and play stats.
