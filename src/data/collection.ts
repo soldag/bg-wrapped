@@ -81,6 +81,12 @@ export function buildTimeline(
   isOwnedNow: boolean,
 ): CollectionTimeline {
   const entries = decodeHistory(history);
+  const lastEntry = entries.at(-1);
+  if (lastEntry && isOwnedNow) {
+    // BG Stats sometimes adds an owned game without the flag, e.g. as code 0.
+    lastEntry.flags |= CollectionFlag.Owned;
+  }
+
   const transitions: CollectionTransition[] = [];
   const intervals: OwnershipInterval[] = [];
 
