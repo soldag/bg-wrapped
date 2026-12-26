@@ -34,6 +34,8 @@ function getOutline(shape: string) {
 function renderReveal(reveal: Partial<Reveal>) {
   const layer = createLayer();
   const tint = createLayer();
+  const tintFade = createLayer();
+  tint.element.append(tintFade.element);
   const surface = document.createElement("div");
   surface.getBoundingClientRect = () => new DOMRect(0, 0, WIDTH, HEIGHT);
 
@@ -50,7 +52,7 @@ function renderReveal(reveal: Partial<Reveal>) {
     useCardReveal(refs[0], refs[1], surfaceRef, pendingReveal, onEnd),
   );
 
-  return { layer, tint, onEnd, unmount };
+  return { layer, tint, tintFade, onEnd, unmount };
 }
 
 describe("useCardReveal", () => {
@@ -71,21 +73,22 @@ describe("useCardReveal", () => {
   });
 
   it("shows the tint at once and fades it out", () => {
-    const { tint } = renderReveal({});
+    const { tint, tintFade } = renderReveal({});
     for (const { x, y } of getOutline(tint.getShapes()[0])) {
       expect(Math.hypot(x - ORIGIN.x, y - ORIGIN.y)).toBeGreaterThan(10);
     }
 
-    const opacities = tint.getKeyframes().map(({ opacity }) => opacity);
+    const opacities = tintFade.getKeyframes().map(({ opacity }) => opacity);
     expect(opacities[0]).toBe(1);
     expect(opacities.at(-1)).toBe(0);
+
+    // Animating both on one element repaints it on every frame.
+    expect(tint.getKeyframes().some((frame) => "opacity" in frame)).toBe(false);
   });
 
   it("keeps the tint opaque on a chapter change", () => {
-    const { tint } = renderReveal({ isChapterChange: true });
-    expect(tint.getKeyframes().every(({ opacity }) => opacity === 1)).toBe(
-      true,
-    );
+    const { tintFade } = renderReveal({ isChapterChange: true });
+    expect(tintFade.element.animate).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -121,12 +124,13 @@ describe("useCardReveal", () => {
     },
   );
 
-  it("ends with the card's animation and cancels both on cleanup", () => {
-    const { layer, tint, onEnd, unmount } = renderReveal({});
+  it("ends with the card's animation and cancels all on cleanup", () => {
+    const { layer, tint, tintFade, onEnd, unmount } = renderReveal({});
     layer.animation.onfinish?.();
     expect(onEnd).toHaveBeenCalledOnce();
     unmount();
     expect(layer.animation.cancel).toHaveBeenCalled();
     expect(tint.animation.cancel).toHaveBeenCalled();
+    expect(tintFade.animation.cancel).toHaveBeenCalled();
   });
 });

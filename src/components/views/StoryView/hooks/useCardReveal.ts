@@ -30,17 +30,24 @@ export interface Reveal {
   isChapterChange: boolean;
 }
 
-/** The tint's opacity, so its edge dissolves on the way instead of sweeping across the whole surface. */
-function getTintOpacity(time: number): number {
-  return (
-    1 - easeInOut(clampProgress((time - TINT_FADE_START) / TINT_FADE_SHARE))
-  );
+/** Fades the tint, so its edge dissolves on the way instead of sweeping across the whole surface. */
+function getTintFadeKeyframes(): Keyframe[] {
+  return Array(KEYFRAME_COUNT + 1)
+    .keys()
+    .map((index) => {
+      const progress = index / KEYFRAME_COUNT - TINT_FADE_START;
+      return {
+        opacity: 1 - easeInOut(clampProgress(progress / TINT_FADE_SHARE)),
+      };
+    })
+    .toArray();
 }
 
 /**
  * Reveals the top card layer in a growing blob, or a wave when the chapter
  * changes; with reduced motion it fades in. The tint layer below runs ahead of
- * the card, as neighboring cards often share their background color.
+ * the card, as neighboring cards often share their background color; its
+ * child holds the color and fades.
  * `onEnd` must be stable.
  */
 export function useCardReveal(
@@ -82,27 +89,34 @@ export function useCardReveal(
     };
     const getShape = reveal.isChapterChange ? getWave : getBlob;
 
-    const tintKeyframes = getKeyframes(getShape, scene, {
-      headStart: width * TINT_HEAD_START,
-    }).map((keyframe, index) => ({
-      ...keyframe,
-      // Between two chapter colors, a see-through tint would look muddy.
-      opacity: reveal.isChapterChange
-        ? 1
-        : getTintOpacity(index / KEYFRAME_COUNT),
-    }));
-    const tintAnimation = tintRef.current?.animate(
-      tintKeyframes,
-      // Keeps its last frame until the card's animation ends.
-      { duration: REVEAL_DURATION_MS, fill: "forwards" },
-    );
+    const tint = tintRef.current;
+    // Keeps the last frame until the card's animation ends.
+    const tintTiming: KeyframeAnimationOptions = {
+      duration: REVEAL_DURATION_MS,
+      fill: "forwards",
+    };
+    const tintAnimations = [
+      tint?.animate(
+        getKeyframes(getShape, scene, { headStart: width * TINT_HEAD_START }),
+        tintTiming,
+      ),
+    ];
+    // Between two chapter colors, a see-through tint would look muddy.
+    if (!reveal.isChapterChange) {
+      // On the child, as Chrome repaints every frame if one element animates both clip path
+      // and opacity, and fading a clipped element's parent is slow on phones.
+      tintAnimations.push(
+        tint?.firstElementChild?.animate(getTintFadeKeyframes(), tintTiming),
+      );
+    }
+
     const cardAnimation = layer.animate(
       getKeyframes(getShape, scene, { delay: TRAIL_DELAY }),
       REVEAL_DURATION_MS,
     );
     cardAnimation.onfinish = onEnd;
     return () => {
-      tintAnimation?.cancel();
+      tintAnimations.forEach((animation) => animation?.cancel());
       cardAnimation.cancel();
     };
   }, [layerRef, tintRef, surfaceRef, reveal, onEnd, prefersReducedMotion]);
