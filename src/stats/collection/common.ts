@@ -27,16 +27,44 @@ export function mayStartEarlier(interval: OwnershipInterval): boolean {
   return interval.source === AcquisitionSource.FirstHistoryEntry;
 }
 
+/** The date of the first collection-history entry, if there is a collection. */
+export function getTrackingStart(dataset: Dataset): IsoDate | undefined {
+  return dataset.games
+    .values()
+    .flatMap((game) => game.collection.transitions.slice(0, 1))
+    .map((transition) => transition.date)
+    .toArray()
+    .toSorted()[0];
+}
+
+/**
+ * Whether the game was already owned when tracking started, at an unknown date.
+ * shortcut: only covers shelves added in one day, extend to a time span if
+ * people turn out to add theirs bit by bit.
+ */
+export function wasOwnedBeforeTracking(
+  interval: OwnershipInterval,
+  trackingStart: IsoDate | undefined,
+): boolean {
+  return mayStartEarlier(interval) && interval.start === trackingStart;
+}
+
 /** Games whose ownership started in the year, one entry per ownership interval. */
 export function getAcquisitionsIn(
   dataset: Dataset,
   year: number,
 ): Acquisition[] {
+  const trackingStart = getTrackingStart(dataset);
+
   return dataset.games
     .values()
     .flatMap((game) =>
       game.collection.intervals
-        .filter((interval) => getYear(interval.start) === year)
+        .filter(
+          (interval) =>
+            getYear(interval.start) === year &&
+            !wasOwnedBeforeTracking(interval, trackingStart),
+        )
         .map((interval) => ({ game, date: interval.start, interval })),
     )
     .toArray();

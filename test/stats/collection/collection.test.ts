@@ -51,10 +51,16 @@ function owned(
   });
 }
 
+/** An old wishlist entry: collection tracking started long before the other games. */
+const TRACKED_BEFORE = owned(99, "Wish", [["2019-01-01", 2]]);
+
 describe("owner-only", () => {
   it("omits collection stats for a co-player", () => {
     const ds = createDataset({
-      games: [owned(10, "Amberfield", [["2026-01-01", 1]], { price: "30" })],
+      games: [
+        TRACKED_BEFORE,
+        owned(10, "Amberfield", [["2026-01-01", 1]], { price: "30" }),
+      ],
       plays: [{ game: 10, date: "2026-02-01", players: [ME, 2] }],
     });
     for (const stat of [
@@ -127,6 +133,7 @@ describe("inAndOut", () => {
   it("lists a game bought back in the year once on each side", () => {
     const ds = createDataset({
       games: [
+        TRACKED_BEFORE,
         owned(10, "A", [
           ["2026-02-01", 1],
           ["2026-05-01", 128],
@@ -139,6 +146,23 @@ describe("inAndOut", () => {
       departed: { total: 1, gameIds: [10] },
       net: 1,
       collection: { start: 0, end: 1 },
+    });
+  });
+
+  it("counts games added when tracking started as owned before", () => {
+    const ds = createDataset({
+      games: [
+        owned(10, "A", [["2026-02-01", 1]]),
+        owned(11, "B", [["2026-02-01", 1]]),
+        owned(12, "Dated", [["2026-02-01", 1]], { acquired: "2026-01-20" }),
+        owned(13, "Later", [["2026-03-01", 1]]),
+      ],
+    });
+    expect(computeInAndOut(ds, 2026, ME)).toEqual({
+      acquired: { total: 2, gameIds: [12, 13] },
+      departed: { total: 0, gameIds: [] },
+      net: 2,
+      collection: { start: 2, end: 4 },
     });
   });
 

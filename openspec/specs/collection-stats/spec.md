@@ -35,6 +35,12 @@ The primary currency SHALL be the currency used by the most priced copies in the
 ### Requirement: Acquisition date
 If a copy has an `AcquisitionDate`, it SHALL always be the acquisition date, taking precedence over the date the owned flag was set in collection history. If there is no `AcquisitionDate`, the date the owned flag was set SHALL be used. If a game was owned several times, `AcquisitionDate` SHALL replace the start of the most recent ownership interval, and earlier intervals keep their history dates. A game that is back in the collection within 7 days (a tunable constant) of leaving it SHALL count as owned throughout, as the departure was undone, e.g. a sale that fell through.
 
+A game whose first history entry is the owned flag on the date of the first collection-history entry of all games, without an `AcquisitionDate`, was already owned when tracking started. As nobody knows since when, it SHALL NOT count as an acquisition of that year in any stat, but as owned at the start of that year.
+
+#### Scenario: Shelf added when tracking started
+- **WHEN** 54 games without `AcquisitionDate` were added on 2026-02-01, the day of the first history entry, and 3 more in March
+- **THEN** 2026 has 3 acquisitions, and the collection grew from 54 to 57 games
+
 #### Scenario: AcquisitionDate before tracking start
 - **WHEN** a game's first history entry is the owned flag on 2021-02-14 and its copy has `AcquisitionDate` 2018-09-08
 - **THEN** the acquisition date is 2018-09-08
