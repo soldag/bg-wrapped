@@ -280,6 +280,11 @@
   @apply font-sans text-micro/none font-extrabold uppercase tracking-kicker;
 }
 
+/* Text that hides its overflow would cut off accents above capitals, as the display line heights are below 1. */
+@utility accent-room {
+  @apply -mt-[0.2em] pt-[0.2em];
+}
+
 @utility btn {
   @apply border-3 border-ink shadow-[0_6px_0_var(--color-ink)] active:translate-y-1 active:shadow-[0_2px_0_var(--color-ink)] rounded-card disabled:opacity-40;
 }

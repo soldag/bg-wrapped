@@ -17,6 +17,8 @@ import { CHAPTER_TEXT, type Chapter } from "@/types/chapters";
 import { CoverVariant } from "@/types/cover";
 import { getInitials } from "@/utils/initials";
 
+const MIN_NAME_SIZE = 32;
+
 interface FeaturedGameLayoutProps {
   chapter: Chapter;
   kicker: ReactNode;
@@ -39,7 +41,7 @@ function CoverFallback({ game, chapter }: CoverFallbackProps) {
     <span
       role="img"
       aria-label={game.name}
-      className="flex size-52 flex-col items-center justify-center gap-2 rounded-panel border-3 border-ink bg-ink shadow-[8px_8px_0_rgb(21_18_15/0.35)]"
+      className="flex aspect-square h-full max-h-52 flex-col items-center justify-center gap-2 rounded-panel border-3 border-ink bg-ink shadow-[8px_8px_0_rgb(21_18_15/0.35)]"
       style={{
         backgroundImage:
           "repeating-linear-gradient(135deg, rgb(255 244 230 / 0.06) 0 6px, transparent 6px 14px)",
@@ -77,7 +79,7 @@ export default function FeaturedGameLayout({
 }: FeaturedGameLayoutProps) {
   const gameNameRef = useRef<HTMLHeadingElement>(null);
   const gameNameSize = useFitText(gameNameRef, game.name, {
-    min: 32,
+    min: MIN_NAME_SIZE,
     max: 52,
     maxLines: 2,
   });
@@ -104,7 +106,9 @@ export default function FeaturedGameLayout({
       <h2
         ref={gameNameRef}
         className={clsx(
-          "line-clamp-3 animate-lift-in font-display leading-heading font-extrabold text-balance uppercase hyphens-auto",
+          "animate-lift-in font-display leading-heading font-extrabold text-balance uppercase hyphens-auto",
+          // Any larger size fits, and clamping would cut off accents and tails.
+          gameNameSize === MIN_NAME_SIZE && "accent-room line-clamp-3",
         )}
         style={{ fontSize: gameNameSize, ...getStaggerStyle(2) }}
       >

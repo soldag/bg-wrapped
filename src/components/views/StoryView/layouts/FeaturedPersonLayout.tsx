@@ -1,3 +1,4 @@
+import { clsx } from "clsx";
 import { type ReactNode, useRef } from "react";
 import { FormattedMessage } from "react-intl";
 
@@ -11,6 +12,8 @@ import { getStaggerStyle } from "@/components/views/StoryView/utils/styles";
 import { useFitText } from "@/hooks/useFitText";
 import type { BadgeId } from "@/types/badges";
 import type { Chapter } from "@/types/chapters";
+
+const MIN_NAME_SIZE = 28;
 
 interface FeaturedPersonLayoutProps {
   chapter: Chapter;
@@ -36,7 +39,11 @@ export default function FeaturedPersonLayout({
   badge,
 }: FeaturedPersonLayoutProps) {
   const nameRef = useRef<HTMLSpanElement>(null);
-  const nameSize = useFitText(nameRef, name, { min: 28, max: 56, maxLines: 2 });
+  const nameSize = useFitText(nameRef, name, {
+    min: MIN_NAME_SIZE,
+    max: 56,
+    maxLines: 2,
+  });
 
   return (
     <CardShell chapter={chapter}>
@@ -57,7 +64,11 @@ export default function FeaturedPersonLayout({
           <div className="flex min-h-24 items-center px-4 pt-4 pb-4">
             <span
               ref={nameRef}
-              className="line-clamp-2 w-full font-display leading-display font-extrabold tracking-display wrap-anywhere uppercase"
+              className={clsx(
+                "w-full font-display leading-display font-extrabold tracking-display wrap-anywhere uppercase",
+                // Any larger size fits, and clamping would cut off accents and tails.
+                nameSize === MIN_NAME_SIZE && "accent-room line-clamp-2",
+              )}
               style={{ fontSize: nameSize }}
             >
               {name}
