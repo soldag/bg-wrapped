@@ -4,6 +4,7 @@ import {
   buildTimeline,
   isOwnedOn,
 } from "@/data/collection";
+import type { IsoDate } from "@/utils/date";
 
 describe("collection history", () => {
   it("does not mistake the priority for flags (3002)", () => {
@@ -132,6 +133,41 @@ describe("re-acquisition", () => {
       ["2020-08-12", "2025-03-05"],
       ["2026-03-06", "2026-08-21"],
     ]);
+  });
+});
+
+describe("mistaken ownership", () => {
+  const countIntervals = (
+    history: Record<string, number>,
+    acquisitionDate?: IsoDate,
+  ) => buildTimeline(history, acquisitionDate, false).intervals.length;
+
+  it("ignores an ownership of up to 7 days that ended without a status", () => {
+    expect(countIntervals({ "20260310": 1, "20260317": 0 })).toBe(0);
+  });
+
+  it("keeps a longer ownership", () => {
+    expect(countIntervals({ "20260310": 1, "20260318": 0 })).toBe(1);
+  });
+
+  it("keeps an ownership that ended with a status", () => {
+    expect(countIntervals({ "20260310": 1, "20260311": 128 })).toBe(1);
+  });
+
+  it("measures from the AcquisitionDate", () => {
+    const history = { "20260310": 1, "20260311": 0 };
+    expect(countIntervals(history, "2025-06-01")).toBe(1);
+  });
+
+  it("keeps the earlier ownership of the same game", () => {
+    const timeline = buildTimeline(
+      { "20200901": 1, "20220610": 128, "20260310": 1, "20260311": 0 },
+      "2026-03-10",
+      false,
+    );
+    expect(
+      timeline.intervals.map((interval) => [interval.start, interval.end]),
+    ).toEqual([["2020-09-01", "2022-06-10"]]);
   });
 });
 

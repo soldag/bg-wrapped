@@ -35,6 +35,8 @@ The primary currency SHALL be the currency used by the most priced copies in the
 ### Requirement: Acquisition date
 If a copy has an `AcquisitionDate`, it SHALL always be the acquisition date, taking precedence over the date the owned flag was set in collection history. If there is no `AcquisitionDate`, the date the owned flag was set SHALL be used. If a game was owned several times, `AcquisitionDate` SHALL replace the start of the most recent ownership interval, and earlier intervals keep their history dates. A game that is back in the collection within 7 days (a tunable constant) of leaving it SHALL count as owned throughout, as the departure was undone, e.g. a sale that fell through.
 
+An ownership that ended at most 7 days (a tunable constant) after the acquisition date, with no status left in the collection history (neither previously owned nor any other), was entered by mistake. It SHALL NOT count as owned, as an acquisition or as a departure in any stat.
+
 A game whose first history entry is the owned flag on the date of the first collection-history entry of all games, without an `AcquisitionDate`, was already owned when tracking started. As nobody knows since when, it SHALL NOT count as an acquisition of that year in any stat, but as owned at the start of that year.
 
 #### Scenario: Shelf added when tracking started
@@ -52,6 +54,14 @@ A game whose first history entry is the owned flag on the date of the first coll
 #### Scenario: Undone departure
 - **WHEN** Tundra Flights was marked as gone on 2026-03-05, owned again on 2026-03-06 and gone again on 2026-08-21
 - **THEN** it counts as owned until 2026-08-21 and as one departure in 2026, not as an acquisition
+
+#### Scenario: Owned by mistake
+- **WHEN** Moor Mill was marked as owned on 2026-03-10 and has no status since 2026-03-12
+- **THEN** it counts neither as an acquisition nor as a departure in 2026
+
+#### Scenario: Short ownership
+- **WHEN** Moor Mill was marked as owned on 2026-03-10 and as previously owned on 2026-03-12
+- **THEN** it counts as an acquisition and as a departure in 2026
 
 #### Scenario: No AcquisitionDate
 - **WHEN** the owned flag was set on 2026-05-23 and the copy has no `AcquisitionDate`

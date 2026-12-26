@@ -18,6 +18,8 @@ export enum CollectionFlag {
 const FLAG_MODULO = 1000;
 /** A departure undone within this many days (e.g. a failed sale) doesn't count. */
 const MAX_UNDONE_DEPARTURE_DAYS = 7;
+/** An ownership this short that ended without any status was entered by mistake. */
+const MAX_MISTAKEN_OWNERSHIP_DAYS = 7;
 const TRACKED_FLAGS = [
   CollectionFlag.Owned,
   CollectionFlag.Wishlist,
@@ -152,7 +154,16 @@ export function buildTimeline(
     }
   }
 
-  return { transitions, intervals };
+  // Real departures usually get a status, such as previously owned.
+  const isMistake = ({ start, end }: OwnershipInterval) =>
+    end !== undefined &&
+    diffDays(start, end) <= MAX_MISTAKEN_OWNERSHIP_DAYS &&
+    entries.some((entry) => entry.date === end && entry.flags === 0);
+
+  return {
+    transitions,
+    intervals: intervals.filter((interval) => !isMistake(interval)),
+  };
 }
 
 /** Whether the game was owned on the date; the departure day no longer counts. */
