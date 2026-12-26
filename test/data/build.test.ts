@@ -1,8 +1,10 @@
 import { buildDataset, parseScore } from "@/data/build";
 import { wasPreviouslyPlayed } from "@/data/model";
+import { PlayKind } from "@/data/playKind";
 import { getSubjectPlays, hasPlayedBy } from "@/stats/context";
 
 import {
+  ME,
   createDataset,
   createExpansionGame,
   createRawExport,
@@ -226,6 +228,35 @@ describe("buildDataset", () => {
       ],
     });
     expect(ds.games.get(10)!.imageUrl).toBe(expected);
+  });
+});
+
+describe("co-op games without winners", () => {
+  const getKinds = (noPoints: boolean, hasWin: boolean) =>
+    createDataset({
+      games: [
+        createRawGame(10, "Sticker Bay", { cooperative: true, noPoints }),
+      ],
+      plays: [
+        { game: 10, date: "2026-01-01", players: [ME, 2] },
+        {
+          game: 10,
+          date: "2026-01-02",
+          players: [{ id: ME, winner: hasWin }, 2],
+        },
+      ],
+    }).plays.map((play) => play.kind);
+
+  it("leaves plays undecided when the game has no points and was never won", () => {
+    expect(getKinds(true, false)).toEqual([
+      PlayKind.Undecided,
+      PlayKind.Undecided,
+    ]);
+  });
+
+  it("keeps losses when the game was won once or has points", () => {
+    expect(getKinds(true, true)).toEqual([PlayKind.Coop, PlayKind.Coop]);
+    expect(getKinds(false, false)).toEqual([PlayKind.Coop, PlayKind.Coop]);
   });
 });
 
