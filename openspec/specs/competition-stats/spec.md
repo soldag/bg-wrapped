@@ -8,9 +8,9 @@ Computes how the user performed: win rates, streaks, close wins and victory-poin
 
 ### Requirement: Play classification
 Each of the year's plays SHALL be classified for competition stats:
-- **co-op**: the game is flagged `cooperative` and the play has at least 1 player. The co-op flag is checked first. A co-op play is a win when the user is flagged as winner, and a loss otherwise, including when no player is flagged as winner. Winner flags SHALL NOT be used to infer co-op, because a play where every player is a winner can be a tie.
+- **co-op**: the game is flagged `cooperative` and the play has at least 1 player, unless the game can't be won: it is flagged `noPoints` and no play of it in the export has a winner. The co-op flag is checked first. A co-op play is a win when the user is flagged as winner, and a loss otherwise, including when no player is flagged as winner. Winner flags SHALL NOT be used to infer co-op, because a play where every player is a winner can be a tie.
 - **competitive**: the play has at least 2 players, the game is not flagged `cooperative`, and at least one player is a winner but not all players are
-- **undecided**: everything else, including solo plays of non-cooperative games, plays with no winner, and plays of non-cooperative games where all players are winners (a full-table tie). Undecided plays SHALL be excluded from win, loss and streak stats, except as noted for the overall win streak.
+- **undecided**: everything else, including plays of cooperative games that can't be won, solo plays of non-cooperative games, plays with no winner, and plays of non-cooperative games where all players are winners (a full-table tie). Undecided plays SHALL be excluded from win, loss and streak stats, except as noted for the overall win streak.
 
 A shared win SHALL count as a win for the user in competitive plays.
 
@@ -21,6 +21,14 @@ A shared win SHALL count as a win for the user in competitive plays.
 #### Scenario: Co-op loss without winner
 - **WHEN** a play of a game flagged cooperative has no player flagged as winner
 - **THEN** it counts as a co-op loss, not as undecided
+
+#### Scenario: Co-op game that can't be won
+- **WHEN** a game is flagged cooperative and `noPoints`, and none of its 10 plays has a winner
+- **THEN** its plays are undecided and not counted as losses
+
+#### Scenario: Co-op game without points
+- **WHEN** a game is flagged cooperative and `noPoints`, and one of its 10 plays has a winner
+- **THEN** the other 9 plays count as co-op losses
 
 #### Scenario: Full-table tie
 - **WHEN** a play of a game not flagged cooperative has all players marked as winners

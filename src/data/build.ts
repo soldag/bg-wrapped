@@ -194,8 +194,17 @@ export function buildDataset(raw: RawExport, locale: string): Dataset {
     .filter((play) => isIsoDate(toIsoDate(play.playDate)))
     .toSorted(compareRawPlays);
 
+  const wonGameIds = new Set(
+    included
+      .filter((play) => play.playerScores.some((score) => score.winner))
+      .map((play) => play.gameRefId),
+  );
+
   const plays: Play[] = included.map((rawPlay, index) => {
     const game = games.get(rawPlay.gameRefId)!;
+    // BG Stats has no flag for games without winners. `noPoints` alone isn't
+    // enough, as some of these games can be won.
+    const canBeWon = !game.hasNoPoints || wonGameIds.has(game.id);
     const playerScores = rawPlay.playerScores
       .filter((score, index, scores) => {
         const player = players.get(score.playerRefId);
@@ -234,7 +243,10 @@ export function buildDataset(raw: RawExport, locale: string): Dataset {
             .filter((id) => id !== rawPlay.gameRefId && games.has(id)),
         ),
       ],
-      kind: getPlayKind({ players: playerScores }, game.isCooperative),
+      kind: getPlayKind(
+        { players: playerScores },
+        game.isCooperative && canBeWon,
+      ),
       hasOnlyNumericScores:
         playerScores.length > 0 &&
         playerScores.every((score) => score.score !== null),
