@@ -105,8 +105,6 @@ const stats = {
   },
   patienceAward: {
     longest: { gameId: 17, ...wait },
-    playsSince: 0,
-    wasPlayedBefore: false,
   },
   tryBeforeYouBuy: {
     count: 6,

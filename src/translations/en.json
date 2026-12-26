@@ -234,8 +234,6 @@
   "StoryView.PatienceCard.headline": "The long wait is over",
   "StoryView.PatienceCard.kicker": "Longest wait",
   "StoryView.PatienceCard.label": "on your wishlist",
-  "StoryView.PatienceCard.playsSince": "You've played it {count, plural, one {once} other {# times}} since.",
-  "StoryView.PatienceCard.unplayed": "You just haven't played it yet.",
   "StoryView.PersonalBestsCard.headline": "times you broke your own record",
   "StoryView.PersonalBestsCard.kicker": "Personal bests",
   "StoryView.PersonalBestsCard.note": "{plays, plural, one {In «{game}», you broke your record on the very next play.} other {In «{game}», it took # plays to break your record.}}",
