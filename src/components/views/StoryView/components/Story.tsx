@@ -136,14 +136,13 @@ interface CardLayerProps {
   layerRef?: React.Ref<HTMLDivElement>;
 }
 
-/** A card with its own controls, so the reveal swaps both together. */
+/**
+ * A card with its own controls, so the reveal swaps both together. Without
+ * `will-change`, which makes elements flash when their entrance animation ends.
+ */
 function CardLayer({ content, controls, isLeaving, layerRef }: CardLayerProps) {
   return (
-    <div
-      ref={layerRef}
-      inert={isLeaving}
-      className="absolute inset-0 isolate will-change-transform"
-    >
+    <div ref={layerRef} inert={isLeaving} className="absolute inset-0 isolate">
       {content}
       {controls}
     </div>
@@ -391,10 +390,14 @@ export default function Story({
             ref={tintRef}
             aria-hidden="true"
             className="absolute inset-0"
-            style={{
-              backgroundColor: `color-mix(in oklab, var(--color-${card.chapter}) 70%, var(--color-paper))`,
-            }}
-          />
+          >
+            <div
+              className="absolute inset-0"
+              style={{
+                backgroundColor: `color-mix(in oklab, var(--color-${card.chapter}) 70%, var(--color-paper))`,
+              }}
+            />
+          </div>
         )}
         <CardLayer
           key={`card-${index}`}
