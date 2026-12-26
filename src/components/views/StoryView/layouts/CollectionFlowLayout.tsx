@@ -5,6 +5,7 @@ import CoverImage from "@/components/common/CoverImage";
 import CardFooter from "@/components/views/StoryView/components/card/CardFooter";
 import CardHeader from "@/components/views/StoryView/components/card/CardHeader";
 import CardShell from "@/components/views/StoryView/components/card/CardShell";
+import CoverFallback from "@/components/views/StoryView/components/card/CoverFallback";
 import Kicker from "@/components/views/StoryView/components/card/Kicker";
 import { getStaggerStyle } from "@/components/views/StoryView/utils/styles";
 import type { Game } from "@/data/model";
@@ -93,6 +94,7 @@ interface CollectionFlowLayoutProps {
 }
 
 interface SideProps {
+  chapter: Chapter;
   games: Game[];
   coverVariant: CoverVariant;
   columns: number;
@@ -103,6 +105,7 @@ interface SideProps {
 }
 
 function Side({
+  chapter,
   games,
   coverVariant,
   columns,
@@ -156,24 +159,16 @@ function Side({
               )}
             >
               {/* Out of the flow, so a tall cover can't stretch its row. */}
-              <CoverImage
-                game={game}
-                variant={coverVariant}
-                maxWidth="100%"
-                maxHeight="100%"
-                fit={CoverFit.Cover}
-                className="absolute inset-0"
-                fallback={
-                  <span
-                    className={clsx(
-                      "absolute inset-0 rounded-segment",
-                      isFilled
-                        ? "bg-ink"
-                        : "shadow-[inset_0_0_0_1.5px_var(--color-ink)]",
-                    )}
-                  />
-                }
-              />
+              <span className="absolute inset-0">
+                <CoverImage
+                  game={game}
+                  variant={coverVariant}
+                  maxWidth="100%"
+                  maxHeight="100%"
+                  fit={CoverFit.Cover}
+                  fallback={<CoverFallback game={game} chapter={chapter} />}
+                />
+              </span>
             </span>
           ))}
           {shown.length < count && (
@@ -229,6 +224,7 @@ export default function CollectionFlowLayout({
         >
           {inGames.length > 0 && (
             <Side
+              chapter={chapter}
               games={inGames}
               coverVariant={coverVariant}
               columns={columns}
@@ -240,6 +236,7 @@ export default function CollectionFlowLayout({
           )}
           {outGames.length > 0 && (
             <Side
+              chapter={chapter}
               games={outGames}
               coverVariant={coverVariant}
               columns={columns}

@@ -62,7 +62,7 @@ export default function RankingLayout({
             <GameThumbnail
               game={top.game}
               chapter={chapter}
-              className="size-16 text-display-xs"
+              className="size-16"
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-2">

@@ -92,6 +92,12 @@ describe("CollectionFlowLayout", () => {
     expect(renderInGrid(41, 0).columns).toBe(7);
   });
 
+  it("shows the initials of games without a cover on both sides", () => {
+    renderInGrid(1);
+    expect(screen.getAllByRole("img", { hidden: true })).toHaveLength(2);
+    expect(screen.getAllByText("G1")).toHaveLength(2);
+  });
+
   it("caps the tiles at what fits in 8 columns and adds a +N tile", () => {
     // 15 rows of 8 fit; the 2 × 2 "+N" tile takes 4 of those 120 cells.
     expect(renderInGrid(141)).toEqual({ columns: 8, tiles: 117 });

@@ -150,7 +150,6 @@
   "StoryView.FavoriteGameCard.headline": "Your personal game of the year",
   "StoryView.FavoriteGameCard.kicker": "Favorite game",
   "StoryView.FavoriteGameCard.note": "Of all the games you played in {year}, you rated it highest, with {rating} out of {max} stars.",
-  "StoryView.FeaturedGameLayout.noCover": "No cover yet",
   "StoryView.FeaturedPersonLayout.hello": "Hello, I'm",
   "StoryView.FinallyPlayedCard.headline": "Better late than never",
   "StoryView.FinallyPlayedCard.kicker": "Long unplayed",
