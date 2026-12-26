@@ -35,11 +35,7 @@ export default function ListRow({
         </span>
       )}
       {game && (
-        <GameThumbnail
-          game={game}
-          chapter={chapter}
-          className="size-12 text-lead"
-        />
+        <GameThumbnail game={game} chapter={chapter} className="size-12" />
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="line-clamp-2 text-body/snug font-bold hyphens-auto">

@@ -6,6 +6,7 @@ import CoverImage from "@/components/common/CoverImage";
 import CardFooter from "@/components/views/StoryView/components/card/CardFooter";
 import CardShell from "@/components/views/StoryView/components/card/CardShell";
 import CenteredFigure from "@/components/views/StoryView/components/card/CenteredFigure";
+import CoverFallback from "@/components/views/StoryView/components/card/CoverFallback";
 import DisplayNumber from "@/components/views/StoryView/components/card/DisplayNumber";
 import Headline from "@/components/views/StoryView/components/card/Headline";
 import Kicker from "@/components/views/StoryView/components/card/Kicker";
@@ -22,7 +23,6 @@ import {
   toUtcDate,
   withUtcTimeZone,
 } from "@/utils/date";
-import { getInitials } from "@/utils/initials";
 
 const LARGE_CELL_MAX_UNITS = 14;
 const LARGE_COLUMNS = 7;
@@ -45,10 +45,11 @@ export type StreakCell = GameCell | CountCell;
 
 interface CellContentProps {
   cell: StreakCell;
+  chapter: Chapter;
   size: number;
 }
 
-function CellContent({ cell, size }: CellContentProps) {
+function CellContent({ cell, chapter, size }: CellContentProps) {
   if (cell.kind === StreakCellKind.Count) {
     return cell.value;
   }
@@ -60,11 +61,7 @@ function CellContent({ cell, size }: CellContentProps) {
       maxWidth={size}
       maxHeight={size}
       fit={CoverFit.Cover}
-      fallback={
-        <span className={size > 30 ? "text-body" : "text-caption"}>
-          {getInitials(cell.game.name) || "?"}
-        </span>
-      }
+      fallback={<CoverFallback game={cell.game} chapter={chapter} />}
     />
   );
 }
@@ -207,7 +204,11 @@ export default function StreakLayout({
                     className={cellClass}
                     style={getTileDelayStyle(index)}
                   >
-                    <CellContent cell={cells[index]} size={cellSize} />
+                    <CellContent
+                      cell={cells[index]}
+                      chapter={chapter}
+                      size={cellSize}
+                    />
                   </span>
                 )}
               />
@@ -228,7 +229,11 @@ export default function StreakLayout({
                     className={cellClass}
                     style={getTileDelayStyle(index)}
                   >
-                    <CellContent cell={shown[index]} size={cellSize} />
+                    <CellContent
+                      cell={shown[index]}
+                      chapter={chapter}
+                      size={cellSize}
+                    />
                   </span>
                 ))
                 .toArray()}

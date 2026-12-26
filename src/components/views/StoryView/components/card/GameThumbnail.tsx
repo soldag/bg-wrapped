@@ -1,10 +1,10 @@
 import { clsx } from "clsx";
 
 import CoverImage from "@/components/common/CoverImage";
+import CoverFallback from "@/components/views/StoryView/components/card/CoverFallback";
 import type { Game } from "@/data/model";
-import { CHAPTER_BG, type Chapter } from "@/types/chapters";
+import type { Chapter } from "@/types/chapters";
 import { CoverVariant } from "@/types/cover";
-import { getInitials } from "@/utils/initials";
 
 interface GameThumbnailProps {
   game: Game;
@@ -30,18 +30,7 @@ export default function GameThumbnail({
         maxWidth="100%"
         maxHeight="100%"
         className="rounded-segment"
-        fallback={
-          <span
-            className={clsx(
-              "flex size-full items-center justify-center text-ink",
-              CHAPTER_BG[chapter],
-            )}
-          >
-            <span className="font-display leading-none font-extrabold">
-              {getInitials(game.name) || "?"}
-            </span>
-          </span>
-        }
+        fallback={<CoverFallback game={game} chapter={chapter} />}
       />
     </span>
   );
