@@ -12,27 +12,6 @@ const HEADLINE_MESSAGE = defineMessage({
   defaultMessage: "The long wait is over",
 });
 
-interface PlaysNoteProps {
-  count: number;
-}
-
-function PlaysNote({ count }: PlaysNoteProps) {
-  return count > 0 ? (
-    <FormattedMessage
-      id="StoryView.PatienceCard.playsSince"
-      defaultMessage={
-        "You've played it {count, plural, one {once} other {#\u00a0times}} since."
-      }
-      values={{ count }}
-    />
-  ) : (
-    <FormattedMessage
-      id="StoryView.PatienceCard.unplayed"
-      defaultMessage="You just haven't played it yet."
-    />
-  );
-}
-
 interface PatienceCardProps {
   patience: PatienceAward;
 }
@@ -42,9 +21,7 @@ export default function PatienceCard({ patience }: PatienceCardProps) {
   const { formatDayCount } = useFormat();
   const { getGame } = useStory();
 
-  const { longest, playsSince, wasPlayedBefore } = patience;
-  // Only played before buying it: neither note would be true.
-  const hasNote = playsSince > 0 || !wasPlayedBefore;
+  const { longest } = patience;
 
   return (
     <FeaturedGameLayout
@@ -65,7 +42,6 @@ export default function PatienceCard({ patience }: PatienceCardProps) {
           defaultMessage="on your wishlist"
         />
       }
-      note={hasNote && <PlaysNote count={playsSince} />}
     />
   );
 }

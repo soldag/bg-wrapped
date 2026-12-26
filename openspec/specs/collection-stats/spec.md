@@ -58,7 +58,7 @@ A game whose first history entry is the owned flag on the date of the first coll
 - **THEN** the acquisition date is 2026-05-23
 
 ### Requirement: Patience award
-For the year's acquisitions of base and standalone games that were previously wishlisted, the system SHALL report the game with the longest time from first wishlist date to acquisition. Time before the game's release SHALL NOT count: as only the release year is known, the wait SHALL start no earlier than December 31 of the release year. Waits shorter than 180 days SHALL NOT count; without a wait of at least 180 days, there is no Patience award. It SHALL also report how often the user has played the game since the acquisition date, up to the export and not only in the year, and whether they played it before.
+For the year's acquisitions of base and standalone games that were previously wishlisted, the system SHALL report the game with the longest time from first wishlist date to acquisition. Time before the game's release SHALL NOT count: as only the release year is known, the wait SHALL start no earlier than December 31 of the release year. Waits shorter than 180 days SHALL NOT count; without a wait of at least 180 days, there is no Patience award.
 
 #### Scenario: Longest wait
 - **WHEN** Starhollow was wishlisted 500 days before it was acquired, longer than any other game

@@ -250,31 +250,6 @@ describe("buying habits", () => {
     expect(computePatienceAward(ds, 2026, ME)).toBeNull();
   });
 
-  it("counts the plays since the purchase, in later years too", () => {
-    const wished = owned(20, "Long wish", [
-      ["2025-01-01", 2002],
-      ["2026-06-30", 1],
-    ]);
-    const getAward = (...dates: string[]) =>
-      computePatienceAward(
-        createDataset({
-          games: [wished],
-          plays: dates.map((date) => createDuel(20, date, ME, 2)),
-        }),
-        2026,
-        ME,
-      );
-    expect(getAward()).toMatchObject({ playsSince: 0, wasPlayedBefore: false });
-    expect(getAward("2026-02-01")).toMatchObject({
-      playsSince: 0,
-      wasPlayedBefore: true,
-    });
-    expect(getAward("2026-02-01", "2026-06-30", "2027-01-01")).toMatchObject({
-      playsSince: 2,
-      wasPlayedBefore: true,
-    });
-  });
-
   it("counts a wait of exactly 180 days", () => {
     const ds = createDataset({
       games: [

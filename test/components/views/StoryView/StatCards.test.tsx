@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 
 import { buildCardSequence } from "@/components/views/StoryView/cards/catalog";
 import MoneySpentCard from "@/components/views/StoryView/cards/collection/MoneySpentCard";
-import PatienceCard from "@/components/views/StoryView/cards/collection/PatienceCard";
 import ShelfOfShameCard from "@/components/views/StoryView/cards/collection/ShelfOfShameCard";
 import ShelfUtilizationCard from "@/components/views/StoryView/cards/collection/ShelfUtilizationCard";
 import PhotoFinishCard from "@/components/views/StoryView/cards/competition/PhotoFinishCard";
@@ -475,37 +474,6 @@ describe("MoneySpentCard", () => {
       ),
     ).toBeInTheDocument();
   });
-});
-
-describe("PatienceCard", () => {
-  it.each([
-    { playsSince: 4, wasPlayedBefore: true, isSinceShown: true },
-    { playsSince: 0, wasPlayedBefore: false, isUnplayedShown: true },
-    { playsSince: 0, wasPlayedBefore: true },
-  ])(
-    "notes the plays since the purchase ($playsSince, $wasPlayedBefore)",
-    ({ isSinceShown = false, isUnplayedShown = false, ...plays }) => {
-      renderInStory(
-        <PatienceCard
-          patience={{
-            longest: {
-              gameId: 10,
-              days: 500,
-              from: "2024-12-14",
-              to: "2026-04-28",
-            },
-            ...plays,
-          }}
-        />,
-      );
-      expect(
-        screen.queryAllByText("You've played it 4 times since."),
-      ).toHaveLength(isSinceShown ? 1 : 0);
-      expect(
-        screen.queryAllByText("You just haven't played it yet."),
-      ).toHaveLength(isUnplayedShown ? 1 : 0);
-    },
-  );
 });
 
 describe("ShelfOfShameCard", () => {
