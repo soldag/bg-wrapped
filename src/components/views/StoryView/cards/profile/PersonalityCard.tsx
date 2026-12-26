@@ -41,12 +41,12 @@ const FLOORED_PERCENT: FormatNumberOptions = {
 const MESSAGES = defineMessages<{
   firstPlays: { percent: string; plus: string };
   competitive: { percent: string };
-  players: { count: string; plus: string };
+  players: { count: number; plus: string };
   minutes: { count: string; plus: string };
 }>({
   firstPlays: {
     id: "StoryView.PersonalityCard.firstPlays",
-    defaultMessage: "{percent}{plus} first plays",
+    defaultMessage: "{percent}{plus}\u00a0first plays",
   },
   competitive: {
     id: "StoryView.PersonalityCard.competitive",
@@ -54,11 +54,12 @@ const MESSAGES = defineMessages<{
   },
   players: {
     id: "StoryView.PersonalityCard.players",
-    defaultMessage: "{count}{plus} players",
+    defaultMessage:
+      "{count, plural, one {#{plus}\u00a0player} other {#{plus}\u00a0players}}",
   },
   minutes: {
     id: "StoryView.PersonalityCard.minutes",
-    defaultMessage: "{count}{plus} min",
+    defaultMessage: "{count}{plus}\u00a0min",
   },
 });
 
@@ -95,7 +96,7 @@ function AxisSlider({ axis, isDominant, animationOrder }: AxisSliderProps) {
   return (
     <li
       className={clsx(
-        "flex animate-lift-in flex-col gap-2 rounded-row px-3 pt-2 pb-3",
+        "flex animate-lift-in flex-col gap-1 rounded-row px-3 pt-2 pb-1",
         // Inverts the axis the title comes from.
         isDominant ? "bg-ink text-paper" : "bg-paper",
       )}
@@ -105,7 +106,8 @@ function AxisSlider({ axis, isDominant, animationOrder }: AxisSliderProps) {
         {renderPill(lowLabel, !isHighActive)}
         {renderPill(highLabel, isHighActive)}
       </span>
-      <span className="relative mx-2 block h-4">
+      {/* The knob is taller than its track, so it needs room on both sides. */}
+      <span className="relative mx-2 mt-1 block h-4">
         <span
           className={clsx(
             "absolute -inset-x-2 top-1 h-2 rounded-segment",
@@ -129,7 +131,7 @@ function AxisSlider({ axis, isDominant, animationOrder }: AxisSliderProps) {
           }}
         />
       </span>
-      <span className="relative mx-2 block h-3">
+      <span className="relative mx-2 mt-1 block h-3">
         {/*
           A box centered on the knob, reaching to the nearer track end. The label is
           centered in it by auto margins, which drop to 0 when it is too wide, pinning it to
@@ -171,7 +173,7 @@ function formatAxisValue(intl: IntlShape, axis: AxisResult): string {
       });
     case PersonalityAxis.DuelistParty:
       return intl.formatMessage(MESSAGES.players, {
-        count: intl.formatNumber(value),
+        count: value,
         plus,
       });
     case PersonalityAxis.SnackerFeaster:
@@ -207,7 +209,7 @@ export default function PersonalityCard({ personality }: PersonalityCardProps) {
       <Kicker>
         <FormattedMessage
           id="StoryView.PersonalityCard.kicker"
-          defaultMessage="Gamer personality"
+          defaultMessage="Your gamer personality"
         />
       </Kicker>
       <h2
@@ -223,7 +225,7 @@ export default function PersonalityCard({ personality }: PersonalityCardProps) {
       >
         <FormattedMessage {...description} />
       </p>
-      <ul className="mt-1 flex flex-col gap-4">
+      <ul className="mt-1 flex flex-col gap-2">
         {personality.axes.map((axis, index) => (
           <AxisSlider
             key={axis.axis}

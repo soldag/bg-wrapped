@@ -34,7 +34,7 @@ function repeat(count: number, spec: (index: number) => PlaySpec): PlaySpec[] {
 
 describe("personality", () => {
   it("titles the most extreme axis (The Rival)", () => {
-    // 100 plays: 20 first plays, median 2 players, 80% competitive, median 36 min.
+    // 100 plays: 20 first plays, median 2 players, 85% competitive, median 36 min.
     const games = Array(19)
       .keys()
       .map((index) => createRawGame(100 + index, `G${index}`))
@@ -44,10 +44,10 @@ describe("personality", () => {
       ...games.map((game) =>
         asFirstPlay(createDuel(game.id, "2026-01-01", ME, 2, { duration: 35 })),
       ),
-      ...repeat(61, () =>
+      ...repeat(66, () =>
         createDuel(100, "2026-02-01", ME, 2, { duration: 36 }),
       ),
-      ...repeat(20, (index) => {
+      ...repeat(15, (index) => {
         const play = {
           game: 200,
           date: "2026-03-01",
@@ -62,10 +62,10 @@ describe("personality", () => {
       2026,
       ME,
     )!;
-    // Extremities: Loyalist 20%, Duelist 33%, Rival 60%, Snacker 20%.
+    // Extremities: Loyalist 20%, Duelist 60%, Rival 70%, Snacker 20%.
     expect(result.dominantAxis).toBe(PersonalityAxis.RivalTeam);
-    // Each side of the threshold fills half the slider: 2 players on 1–2.5 sits at 1/3.
-    expect(result.axes[1].position).toBeCloseTo(1 / 3);
+    // Each side of the threshold fills half the slider: 2 players on 1–3.5 sits at 1/5.
+    expect(result.axes[1].position).toBeCloseTo(1 / 5);
     expect(result.axes.map((axis) => axis.isFirstPole)).toEqual([
       false,
       true,
@@ -75,7 +75,7 @@ describe("personality", () => {
     expect(result.axes.map((axis) => axis.value)).toEqual([
       0.2,
       2,
-      80 / 100,
+      85 / 100,
       36,
     ]);
   });
@@ -86,7 +86,7 @@ describe("personality", () => {
         games: [
           createRawGame(10, "Long", { minPlayTime: 60, maxPlayTime: 120 }),
         ],
-        plays: repeat(2, () => ({
+        plays: repeat(10, () => ({
           game: 10,
           date: "2026-01-01",
           players: [ME],
@@ -105,7 +105,12 @@ describe("personality", () => {
     const result = computePersonality(
       createDataset({
         games: [createRawGame(10, "Long")],
-        plays: [{ game: 10, date: "2026-01-01", players: [ME], duration: 120 }],
+        plays: repeat(10, () => ({
+          game: 10,
+          date: "2026-01-01",
+          players: [ME],
+          duration: 120,
+        })),
       }),
       2026,
       ME,
@@ -117,6 +122,103 @@ describe("personality", () => {
       position: 1,
       isBeyondScale: true,
       isFirstPole: false,
+    });
+  });
+
+  it.each([
+    [3, true],
+    [4, false],
+  ])("counts %d players as a small table: %s", (playerCount, isSmall) => {
+    const result = computePersonality(
+      createDataset({
+        games: [createRawGame(10, "Quizzle")],
+        plays: repeat(10, () => ({
+          game: 10,
+          date: "2026-01-01",
+          players: [ME, 1, 2, 4].slice(0, playerCount),
+        })),
+      }),
+      2026,
+      ME,
+    )!;
+    expect(
+      result.axes.find((axis) => axis.axis === PersonalityAxis.DuelistParty),
+    ).toMatchObject({ value: playerCount, isFirstPole: isSmall });
+  });
+
+  it("needs ten plays", () => {
+    const withPlays = (count: number) =>
+      createDataset({
+        games: [createRawGame(10, "Quizzle")],
+        plays: repeat(count, () => createDuel(10, "2026-01-01", ME, 2)),
+      });
+    expect(computePersonality(withPlays(9), 2026, ME)).toBeNull();
+    expect(computePersonality(withPlays(10), 2026, ME)).not.toBeNull();
+  });
+
+  it("leaves out axes without data", () => {
+    // Solo plays of a competitive game: no winner, no first play marked, no time known.
+    const result = computePersonality(
+      createDataset({
+        games: [createRawGame(10, "Quizzle")],
+        plays: repeat(10, () => ({
+          game: 10,
+          date: "2026-01-01",
+          players: [ME],
+          duration: 0,
+        })),
+      }),
+      2026,
+      ME,
+    )!;
+    expect(result.axes.map((axis) => axis.axis)).toEqual([
+      PersonalityAxis.DuelistParty,
+    ]);
+    expect(result.dominantAxis).toBe(PersonalityAxis.DuelistParty);
+  });
+
+  it.each([
+    [4, false],
+    [5, true],
+  ])(
+    "needs a result for half of the plays (%d of 10)",
+    (decidedCount, isShown) => {
+      const result = computePersonality(
+        createDataset({
+          games: [createRawGame(10, "Quizzle")],
+          plays: [
+            ...repeat(decidedCount, () => createDuel(10, "2026-01-01", ME, 2)),
+            ...repeat(10 - decidedCount, () => ({
+              game: 10,
+              date: "2026-01-02",
+              players: [ME, 2],
+            })),
+          ],
+        }),
+        2026,
+        ME,
+      )!;
+      expect(
+        result.axes.some((axis) => axis.axis === PersonalityAxis.RivalTeam),
+      ).toBe(isShown);
+    },
+  );
+
+  it("keeps the first-play axis when new games were only marked in earlier years", () => {
+    const result = computePersonality(
+      createDataset({
+        games: [createRawGame(10, "Quizzle")],
+        plays: [
+          asFirstPlay(createDuel(10, "2025-01-01", ME, 2)),
+          ...repeat(10, () => createDuel(10, "2026-01-01", ME, 2)),
+        ],
+      }),
+      2026,
+      ME,
+    )!;
+    expect(result.axes[0]).toMatchObject({
+      axis: PersonalityAxis.ExplorerLoyalist,
+      value: 0,
     });
   });
 });
@@ -149,13 +251,13 @@ describe("gamingAge", () => {
     const plays: PlaySpec[] = [
       asFirstPlay(createDuel(100, "2026-01-01", ME, 2, { duration: 30 })),
       asFirstPlay(createDuel(101, "2026-01-02", ME, 2, { duration: 30 })),
-      ...repeat(2, () =>
+      ...repeat(8, () =>
         createDuel(101, "2026-01-03", ME, 2, { duration: 30 }),
       ),
     ];
     const ds = createDataset({ games, plays });
-    expect(computePersonality(ds, 2026, ME)!.axes[0].value).toBe(0.25);
-    expect(computePersonality(ds, 2026, 2)!.axes[0].value).toBe(0.5);
+    expect(computePersonality(ds, 2026, ME)!.axes[0].value).toBe(0.1);
+    expect(computePersonality(ds, 2026, 2)!.axes[0].value).toBe(0.2);
   });
 });
 

@@ -181,7 +181,7 @@ describe("PersonalityCard", () => {
           dominantAxis: PersonalityAxis.DuelistParty,
           axes: [
             axis(PersonalityAxis.ExplorerLoyalist, 0.249, 0.25, false),
-            axis(PersonalityAxis.DuelistParty, 3, 2.5, false),
+            axis(PersonalityAxis.DuelistParty, 4, 3.5, false),
             axis(PersonalityAxis.RivalTeam, 0.495, 0.5, false),
             axis(PersonalityAxis.SnackerFeaster, 45.4, 45, false),
           ],
@@ -191,6 +191,31 @@ describe("PersonalityCard", () => {
     expect(screen.getByText("24% first plays")).toBeInTheDocument();
     expect(screen.getByText("49% competitive")).toBeInTheDocument();
     expect(screen.getByText("46 min")).toBeInTheDocument();
+  });
+
+  it.each([
+    [1, "The Soloist", "1 player"],
+    [2, "The Duelist", "2 players"],
+  ])("titles a median of %d players", (value, title, label) => {
+    renderInStory(
+      <PersonalityCard
+        personality={{
+          dominantAxis: PersonalityAxis.DuelistParty,
+          axes: [
+            {
+              axis: PersonalityAxis.DuelistParty,
+              value,
+              threshold: 3.5,
+              isFirstPole: true,
+              position: 0,
+              isBeyondScale: false,
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText(title)).toBeInTheDocument();
+    expect(screen.getByText(label)).toBeInTheDocument();
   });
 });
 

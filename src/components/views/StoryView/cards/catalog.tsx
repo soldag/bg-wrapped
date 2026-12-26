@@ -580,7 +580,8 @@ const STORY_CARDS: CardDescriptor[] = [
     id: "R1a",
     chapter: Chapter.Profile,
     durationMs: LONG_DURATION_MS,
-    render: () => <Badges.default />,
+    // Without a personality, the badges alone would not make a chapter.
+    render: (stats) => stats.personality && <Badges.default />,
   },
 ];
 

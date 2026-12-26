@@ -1,12 +1,19 @@
-import { getBoxTime } from "@/data/model";
+import { getBoxTime, getScore } from "@/data/model";
 import { PlayKind } from "@/data/playKind";
 import { getMedian } from "@/data/ranking";
-import { getNewGames, getYearPlays, tracksDuration } from "@/stats/context";
+import {
+  getNewGames,
+  getSubjectPlays,
+  getYearPlays,
+  tracksDuration,
+} from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 
+const MIN_PLAYS = 10;
+const MIN_DECIDED_SHARE = 0.5;
 const EXPLORER_MIN_FIRST_PLAY_SHARE = 0.25;
-// Between 2 and 3, so a whole-number median never sits on the threshold.
-const DUELIST_MAX_MEDIAN_PLAYERS = 2.5;
+// Between 3 and 4, so a whole-number median never sits on the threshold.
+const DUELIST_MAX_MEDIAN_PLAYERS = 3.5;
 const RIVAL_MIN_COMPETITIVE_SHARE = 0.5;
 const SNACKER_MAX_MEDIAN_MINUTES = 45;
 
@@ -95,17 +102,23 @@ function toAxis(
   };
 }
 
-/** The gamer personality: four axes, and the most extreme one, which gives the title. */
+/**
+ * The gamer personality: up to four axes, and the most extreme one, which gives the title.
+ * An axis without data is left out, as it would otherwise count as an extreme value.
+ */
 export const computePersonality: StatFn<Personality> = (
   dataset,
   year,
   subjectId,
 ) => {
   const plays = getYearPlays(dataset, year, subjectId);
-  if (plays.length === 0) {
+  if (plays.length < MIN_PLAYS) {
     return null;
   }
 
+  const marksNewGames = getSubjectPlays(dataset, subjectId).some(
+    (play) => getScore(play, subjectId)!.isNewPlayer,
+  );
   // Each new game has exactly one first play in the year.
   const firstPlayShare =
     getNewGames(dataset, year, subjectId).size / plays.length;
@@ -116,8 +129,8 @@ export const computePersonality: StatFn<Personality> = (
     (play) => play.kind === PlayKind.Competitive,
   ).length;
   const coop = plays.filter((play) => play.kind === PlayKind.Coop).length;
-  const competitiveShare =
-    competitive + coop > 0 ? competitive / (competitive + coop) : 0;
+  const decided = competitive + coop;
+  const competitiveShare = competitive / decided;
 
   // Without tracked durations, the box's advertised play time stands in.
   const durations = tracksDuration(dataset, year, subjectId)
@@ -128,32 +141,32 @@ export const computePersonality: StatFn<Personality> = (
         )
         .filter((minutes): minutes is number => minutes !== undefined);
   const medianMinutes = getMedian(durations);
-  if (medianMinutes === undefined) {
-    return null;
-  }
 
   const axes = [
-    toAxis(
-      PersonalityAxis.ExplorerLoyalist,
-      firstPlayShare,
-      firstPlayShare >= EXPLORER_MIN_FIRST_PLAY_SHARE,
-    ),
+    marksNewGames &&
+      toAxis(
+        PersonalityAxis.ExplorerLoyalist,
+        firstPlayShare,
+        firstPlayShare >= EXPLORER_MIN_FIRST_PLAY_SHARE,
+      ),
     toAxis(
       PersonalityAxis.DuelistParty,
       medianPlayers,
       medianPlayers <= DUELIST_MAX_MEDIAN_PLAYERS,
     ),
-    toAxis(
-      PersonalityAxis.RivalTeam,
-      competitiveShare,
-      competitiveShare >= RIVAL_MIN_COMPETITIVE_SHARE,
-    ),
-    toAxis(
-      PersonalityAxis.SnackerFeaster,
-      medianMinutes,
-      medianMinutes <= SNACKER_MAX_MEDIAN_MINUTES,
-    ),
-  ];
+    decided / plays.length >= MIN_DECIDED_SHARE &&
+      toAxis(
+        PersonalityAxis.RivalTeam,
+        competitiveShare,
+        competitiveShare >= RIVAL_MIN_COMPETITIVE_SHARE,
+      ),
+    medianMinutes !== undefined &&
+      toAxis(
+        PersonalityAxis.SnackerFeaster,
+        medianMinutes,
+        medianMinutes <= SNACKER_MAX_MEDIAN_MINUTES,
+      ),
+  ].filter((axis) => axis !== false);
   // reduce keeps the earlier axis on ties.
   const dominant = axes.reduce((best, axis) =>
     getExtremity(axis) > getExtremity(best) ? axis : best,
