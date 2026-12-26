@@ -1,6 +1,10 @@
 import { clsx } from "clsx";
 import { type DragEvent, useState } from "react";
-import { FormattedMessage } from "react-intl";
+import {
+  FormattedMessage,
+  type MessageDescriptor,
+  defineMessages,
+} from "react-intl";
 
 import poweredByBggLogo from "@/assets/powered-by-bgg.png";
 import LoadingOverlay from "@/components/common/LoadingOverlay";
@@ -8,7 +12,28 @@ import PhoneFrame from "@/components/common/PhoneFrame";
 import ErrorMessage from "@/components/views/ImportView/components/ErrorMessage";
 import FilePicker from "@/components/views/ImportView/components/FilePicker";
 import type { ImportErrorKind } from "@/data/parse";
+import { useHasMouse } from "@/hooks/useHasMouse";
 import { CHAPTER_BG, CHAPTER_ORDER } from "@/types/chapters";
+
+const EXPORT_FILE_NAME = "BGStatsExport.json";
+
+const EXPORT_STEPS: MessageDescriptor[] = Object.values(
+  defineMessages({
+    open: {
+      id: "ImportView.steps.open",
+      defaultMessage:
+        "In BG Stats, open <b>Settings → Export, import and backup</b>",
+    },
+    save: {
+      id: "ImportView.steps.save",
+      defaultMessage: "Tap <b>Export backup file</b> and save the file",
+    },
+    choose: {
+      id: "ImportView.steps.choose",
+      defaultMessage: "Choose <b>BGStatsExport.json</b> here",
+    },
+  }),
+);
 
 interface ImportIntroProps {
   isDragOver: boolean;
@@ -16,6 +41,8 @@ interface ImportIntroProps {
 }
 
 function ImportIntro({ isDragOver, onFile }: ImportIntroProps) {
+  const hasMouse = useHasMouse();
+
   return (
     <>
       <div className="mt-1 flex gap-1" aria-hidden="true">
@@ -32,22 +59,30 @@ function ImportIntro({ isDragOver, onFile }: ImportIntroProps) {
       <h1 className="mt-2 font-display text-fluid-xl font-extrabold tracking-display whitespace-pre-line uppercase">
         <FormattedMessage
           id="ImportView.title"
-          defaultMessage={"Your year\non the\ntable."}
+          defaultMessage={"Your year\non the table"}
         />
       </h1>
       <p className="text-body/normal font-semibold text-pretty">
         <FormattedMessage
           id="ImportView.intro"
-          defaultMessage="Load your BG Stats export and tap through your year in board games."
+          defaultMessage="Your year in review, made from your BG Stats plays. See which games hit the table most, who you played with and how often you won."
         />
       </p>
-      <p className="text-note/relaxed font-medium text-pretty">
-        <FormattedMessage
-          id="ImportView.howToExport"
-          defaultMessage="To export, open BG Stats and go to Settings → Export, import and backup → Mail or share Export. You'll get a file called <b>BGStatsExport.json</b>."
-          values={{ b: (chunks) => <b>{chunks}</b> }}
-        />
-      </p>
+      <ol className="mt-2 flex flex-col gap-3">
+        {EXPORT_STEPS.map((step, index) => (
+          <li key={step.id} className="flex items-start gap-3">
+            <span className="flex size-5 flex-none items-center justify-center rounded-full bg-ink text-chip font-extrabold text-paper">
+              {index + 1}
+            </span>
+            <span className="text-note/5 font-medium text-pretty">
+              <FormattedMessage
+                {...step}
+                values={{ b: (chunks) => <b>{chunks}</b> }}
+              />
+            </span>
+          </li>
+        ))}
+      </ol>
       <div className="flex-1" />
       <FilePicker
         onFile={onFile}
@@ -74,18 +109,20 @@ function ImportIntro({ isDragOver, onFile }: ImportIntroProps) {
               id="ImportView.dropHint"
               defaultMessage="Let go to load BGStatsExport.json"
             />
-          ) : (
+          ) : hasMouse ? (
             <FormattedMessage
               id="ImportView.chooseHint"
               defaultMessage="or drag BGStatsExport.json onto this screen"
             />
+          ) : (
+            EXPORT_FILE_NAME
           )}
         </span>
       </FilePicker>
       <p className="text-center text-chip font-bold">
         <FormattedMessage
           id="ImportView.privacy"
-          defaultMessage="Your file never leaves this device."
+          defaultMessage="Your file stays on your device."
         />
       </p>
       <img
