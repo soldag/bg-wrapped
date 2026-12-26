@@ -120,7 +120,7 @@ BG Stats sometimes adds an owned game to the history without the owned flag, for
 - **THEN** the game counts as owned since 2026-04-12
 
 ### Requirement: Anonymous players
-Players flagged `isAnonymous` SHALL be excluded from person-based stats: top co-players, new people, rivalries, discovery partner, new acquaintance, busiest day and most social game. They SHALL still count toward player-count and play stats.
+Players flagged `isAnonymous` SHALL be excluded from person-based stats: top co-players, standing date, new people, rivalries, discovery partner, new acquaintance, busiest day and most social game. They SHALL still count toward player-count and play stats.
 
 #### Scenario: Anonymous excluded from top co-players
 - **WHEN** the anonymous player appears in 40 plays of the year

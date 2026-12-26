@@ -63,9 +63,14 @@ function StreakEndNote({ endedBy }: StreakEndNoteProps) {
 
 interface WinStreakCardProps {
   streak: WinStreak;
+  /** Length of the longest losing streak that ended with a win. */
+  endedLosses?: number;
 }
 
-export default function WinStreakCard({ streak }: WinStreakCardProps) {
+export default function WinStreakCard({
+  streak,
+  endedLosses = 0,
+}: WinStreakCardProps) {
   const intl = useIntl();
   const { formatNumber } = useFormat();
   const { getGame } = useStory();
@@ -88,7 +93,19 @@ export default function WinStreakCard({ streak }: WinStreakCardProps) {
         kind: StreakCellKind.Game,
         game: getGame(gameId),
       }))}
-      note={<StreakEndNote endedBy={streak.endedBy} />}
+      note={
+        endedLosses >= streak.length ? (
+          <FormattedMessage
+            id="StoryView.WinStreakCard.losses"
+            defaultMessage={
+              "There was also a streak of {count}\u00a0losses. It ended with a win."
+            }
+            values={{ count: endedLosses }}
+          />
+        ) : (
+          <StreakEndNote endedBy={streak.endedBy} />
+        )
+      }
     />
   );
 }

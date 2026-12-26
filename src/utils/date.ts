@@ -63,6 +63,11 @@ export function getWeekday(date: IsoDate): number {
   return day === 0 ? 7 : day;
 }
 
+/** The Monday of the date's week, in every locale. */
+export function getWeekStart(date: IsoDate): IsoDate {
+  return addDays(date, 1 - getWeekday(date));
+}
+
 /** The month of the date, 1 = January. */
 export function getMonth(date: IsoDate): number {
   return Number(date.slice(5, 7));

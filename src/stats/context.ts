@@ -169,6 +169,17 @@ export function getPeriodEnd(dataset: Dataset, year: number): IsoDate {
     : getYearEnd(year);
 }
 
+/** Whether the export was made before the year was over. */
+export function isPartialYear(dataset: Dataset, year: number): boolean {
+  return getPeriodEnd(dataset, year) !== getYearEnd(year);
+}
+
+/** The same day one year before the period's end, to compare equal periods; Feb 29 maps to Feb 28. */
+export function getPreviousPeriodEnd(dataset: Dataset, year: number): IsoDate {
+  const monthAndDay = getPeriodEnd(dataset, year).slice(4);
+  return `${year - 1}${monthAndDay === "-02-29" ? "-02-28" : monthAndDay}`;
+}
+
 /** The other named players in the play; anonymous players are left out. */
 export function getCoPlayerIds(
   dataset: Dataset,

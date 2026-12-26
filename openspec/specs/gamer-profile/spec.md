@@ -122,7 +122,6 @@ The badge SHALL feature the oldest such release. Ties SHALL go to the game with 
 
 ### Requirement: Outlier stats and badges
 The system SHALL compute these outlier stats when their data exists. Each has its own card but no badge:
-- **One-Hit Wonder**: number of games played exactly once in the year, and how many of them were new to the subject
 - **Revival**: the game with the longest gap between a play before the year and its first play in the year, only if at least 2 years (730 days, a tunable constant)
 - **Time Traveler**: the oldest release among games played, as whole years from its release year to the selected year, only if at least 10 (a tunable constant)
 - **Marathon**: the longest single play by duration; omitted when durations aren't tracked

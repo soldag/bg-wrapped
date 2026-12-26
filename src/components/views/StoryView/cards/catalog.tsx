@@ -17,13 +17,14 @@ import * as Points from "@/components/views/StoryView/cards/competition/PointsCa
 import * as Rivalry from "@/components/views/StoryView/cards/competition/RivalryCard";
 import * as WinRates from "@/components/views/StoryView/cards/competition/WinRatesCard";
 import * as WinStreak from "@/components/views/StoryView/cards/competition/WinStreakCard";
+import * as CooledOff from "@/components/views/StoryView/cards/games/CooledOffCard";
 import * as DistinctGames from "@/components/views/StoryView/cards/games/DistinctGamesCard";
 import * as FavoriteGame from "@/components/views/StoryView/cards/games/FavoriteGameCard";
 import * as GamingAge from "@/components/views/StoryView/cards/games/GamingAgeCard";
+import * as Keepers from "@/components/views/StoryView/cards/games/KeepersCard";
 import * as LateToTheParty from "@/components/views/StoryView/cards/games/LateToThePartyCard";
 import * as Loyal from "@/components/views/StoryView/cards/games/LoyalCard";
 import * as NewToYou from "@/components/views/StoryView/cards/games/NewToYouCard";
-import * as OneHitWonder from "@/components/views/StoryView/cards/games/OneHitWonderCard";
 import * as Revival from "@/components/views/StoryView/cards/games/RevivalCard";
 import * as TimeTraveler from "@/components/views/StoryView/cards/games/TimeTravelerCard";
 import * as TopGamesByTime from "@/components/views/StoryView/cards/games/TopGamesByTimeCard";
@@ -33,6 +34,7 @@ import * as Hours from "@/components/views/StoryView/cards/plays/HoursCard";
 import * as Locations from "@/components/views/StoryView/cards/plays/LocationsCard";
 import * as LongestDay from "@/components/views/StoryView/cards/plays/LongestDayCard";
 import * as Marathon from "@/components/views/StoryView/cards/plays/MarathonCard";
+import * as Milestone from "@/components/views/StoryView/cards/plays/MilestoneCard";
 import * as Online from "@/components/views/StoryView/cards/plays/OnlineCard";
 import * as PlayStreak from "@/components/views/StoryView/cards/plays/PlayStreakCard";
 import * as PlayerCounts from "@/components/views/StoryView/cards/plays/PlayerCountsCard";
@@ -46,6 +48,7 @@ import * as DiscoveryPartner from "@/components/views/StoryView/cards/social/Dis
 import * as MostSocialGame from "@/components/views/StoryView/cards/social/MostSocialGameCard";
 import * as NewAcquaintance from "@/components/views/StoryView/cards/social/NewAcquaintanceCard";
 import * as NewPeople from "@/components/views/StoryView/cards/social/NewPeopleCard";
+import * as StandingDate from "@/components/views/StoryView/cards/social/StandingDateCard";
 import * as TopCoPlayers from "@/components/views/StoryView/cards/social/TopCoPlayersCard";
 import {
   INTRO_DURATION_MS,
@@ -75,7 +78,6 @@ const MIN_SHELF_GAMES = 10;
 const MIN_BORROWED_GAMES = 3;
 const MIN_UNPLAYED_GAMES = 3;
 const MIN_NEW_TIME_RANKING_GAMES = 2;
-const MIN_ONE_HIT_WONDERS = 5;
 
 interface GameRef {
   gameId: number;
@@ -138,6 +140,16 @@ const STORY_CARDS: CardDescriptor[] = [
       isNonZero(toHours(stats.totals.minutes)) && (
         <Hours.default minutes={stats.totals.minutes} />
       ),
+  },
+  {
+    id: "P12",
+    chapter: Chapter.Plays,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.playMilestone && (
+        <Milestone.default milestone={stats.playMilestone} />
+      ),
+    getCovers: (stats) => toCovers(CoverVariant.Image, [stats.playMilestone]),
   },
   {
     id: "P3",
@@ -243,6 +255,13 @@ const STORY_CARDS: CardDescriptor[] = [
       ),
   },
   {
+    id: "G13",
+    chapter: Chapter.Games,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.keepers && <Keepers.default keepers={stats.keepers} />,
+  },
+  {
     id: "G3",
     chapter: Chapter.Games,
     durationMs: SHORT_DURATION_MS,
@@ -307,14 +326,12 @@ const STORY_CARDS: CardDescriptor[] = [
     getCovers: (stats) => toCovers(CoverVariant.Image, [stats.revival]),
   },
   {
-    id: "G9",
+    id: "G12",
     chapter: Chapter.Games,
     durationMs: SHORT_DURATION_MS,
     render: (stats) =>
-      stats.oneHitWonder &&
-      stats.oneHitWonder.count >= MIN_ONE_HIT_WONDERS && (
-        <OneHitWonder.default oneHit={stats.oneHitWonder} />
-      ),
+      stats.cooledOff && <CooledOff.default cooledOff={stats.cooledOff} />,
+    getCovers: (stats) => toCovers(CoverVariant.Image, [stats.cooledOff]),
   },
   {
     id: "G10",
@@ -352,6 +369,15 @@ const STORY_CARDS: CardDescriptor[] = [
       stats.coPlayers &&
       stats.coPlayers.ranking.length >= MIN_RANKING_ROWS && (
         <TopCoPlayers.default coPlayers={stats.coPlayers} />
+      ),
+  },
+  {
+    id: "S7",
+    chapter: Chapter.Social,
+    durationMs: MEDIUM_DURATION_MS,
+    render: (stats) =>
+      stats.standingDate && (
+        <StandingDate.default standingDate={stats.standingDate} />
       ),
   },
   {
@@ -431,7 +457,10 @@ const STORY_CARDS: CardDescriptor[] = [
     render: (stats) =>
       stats.streaks?.win &&
       stats.streaks.win.length >= MIN_WIN_STREAK && (
-        <WinStreak.default streak={stats.streaks.win} />
+        <WinStreak.default
+          streak={stats.streaks.win}
+          endedLosses={stats.streaks.endedLosses}
+        />
       ),
     getCovers: (stats) => ({
       variant: CoverVariant.Thumb,

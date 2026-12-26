@@ -2,6 +2,7 @@ import {
   addDays,
   diffDays,
   getMonth,
+  getWeekStart,
   getWeekday,
   getYear,
   isIsoDate,
@@ -38,6 +39,12 @@ describe("date helpers", () => {
     expect(getWeekday("2026-02-08")).toBe(7); // Sunday
     expect(getWeekday("2026-02-09")).toBe(1); // Monday
     expect(getWeekday("2024-02-29")).toBe(4); // Thursday
+  });
+
+  it("returns the Monday of the week", () => {
+    expect(getWeekStart("2026-02-09")).toBe("2026-02-09"); // Monday
+    expect(getWeekStart("2026-02-15")).toBe("2026-02-09"); // Sunday
+    expect(getWeekStart("2026-01-01")).toBe("2025-12-29"); // Thursday
   });
 
   it("returns month and year", () => {

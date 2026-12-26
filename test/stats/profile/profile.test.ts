@@ -7,7 +7,6 @@ import { computeLateToTheParty } from "@/stats/profile/lateToTheParty";
 import { computeLoyal } from "@/stats/profile/loyal";
 import { computeMarathon } from "@/stats/profile/marathon";
 import { computeMarieKondo } from "@/stats/profile/marieKondo";
-import { computeOneHitWonder } from "@/stats/profile/oneHitWonder";
 import { computePennyPincher } from "@/stats/profile/pennyPincher";
 import {
   PersonalityAxis,
@@ -395,25 +394,6 @@ describe("outlier badges", () => {
         online: true,
       }),
     ],
-  });
-
-  it("counts one-hit wonders", () => {
-    // Chess was played before 2026, New was not.
-    expect(computeOneHitWonder(ds, 2026, ME)).toEqual({
-      count: 2,
-      newToMe: 1,
-    });
-  });
-
-  it("does not count one-hit wonders played before logging as new", () => {
-    const known = createDataset({
-      games: [createRawGame(12, "New", { previouslyPlayedAmount: 1 })],
-      plays: [{ game: 12, date: "2026-03-10", players: [ME] }],
-    });
-    expect(computeOneHitWonder(known, 2026, ME)).toEqual({
-      count: 1,
-      newToMe: 0,
-    });
   });
 
   it("finds the revival with the gap in days", () => {

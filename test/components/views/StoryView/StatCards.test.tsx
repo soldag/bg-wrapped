@@ -9,17 +9,22 @@ import PhotoFinishCard from "@/components/views/StoryView/cards/competition/Phot
 import PointsCard from "@/components/views/StoryView/cards/competition/PointsCard";
 import RivalryCard from "@/components/views/StoryView/cards/competition/RivalryCard";
 import WinRatesCard from "@/components/views/StoryView/cards/competition/WinRatesCard";
+import WinStreakCard from "@/components/views/StoryView/cards/competition/WinStreakCard";
+import CooledOffCard from "@/components/views/StoryView/cards/games/CooledOffCard";
 import DistinctGamesCard from "@/components/views/StoryView/cards/games/DistinctGamesCard";
 import GamingAgeCard from "@/components/views/StoryView/cards/games/GamingAgeCard";
-import OneHitWonderCard from "@/components/views/StoryView/cards/games/OneHitWonderCard";
+import KeepersCard from "@/components/views/StoryView/cards/games/KeepersCard";
 import LocationsCard from "@/components/views/StoryView/cards/plays/LocationsCard";
+import MilestoneCard from "@/components/views/StoryView/cards/plays/MilestoneCard";
 import PlayerCountsCard from "@/components/views/StoryView/cards/plays/PlayerCountsCard";
 import PlaysCard from "@/components/views/StoryView/cards/plays/PlaysCard";
 import PersonalityCard from "@/components/views/StoryView/cards/profile/PersonalityCard";
 import BusiestDayCard from "@/components/views/StoryView/cards/social/BusiestDayCard";
 import CoPlayerCountCard from "@/components/views/StoryView/cards/social/CoPlayerCountCard";
 import NewPeopleCard from "@/components/views/StoryView/cards/social/NewPeopleCard";
+import StandingDateCard from "@/components/views/StoryView/cards/social/StandingDateCard";
 import { StoryContext } from "@/components/views/StoryView/contexts/StoryContext";
+import type { WinStreak } from "@/stats/competition/streaks";
 import { computeYearStatsAsync } from "@/stats/computeYearStats";
 import { PersonalityAxis } from "@/stats/profile/personality";
 import { PreviousYearKind } from "@/stats/social/rivalry";
@@ -36,7 +41,7 @@ const ds = createDataset({
 const stats = await computeYearStatsAsync(ds, 2026, ME);
 
 function renderInStory(children: ReactNode) {
-  renderWithIntl(
+  return renderWithIntl(
     <StoryContext
       value={{
         dataset: ds,
@@ -196,20 +201,127 @@ describe("GamingAgeCard", () => {
   });
 });
 
-describe("OneHitWonderCard", () => {
-  it.each([
-    { newToMe: 1, note: "1 of them was new to you." },
-    { newToMe: 4, note: "4 of them were new to you." },
-    { newToMe: 5, note: "You didn't know any of them before." },
-  ])("notes that $newToMe of 5 games were new", ({ newToMe, note }) => {
-    renderInStory(<OneHitWonderCard oneHit={{ count: 5, newToMe }} />);
-    expect(screen.getByText(note)).toBeInTheDocument();
-  });
+describe("MilestoneCard", () => {
+  const milestone = {
+    plays: 1500,
+    gameId: 10,
+    date: "2026-03-14" as const,
+  };
 
-  it("shows no note without new games", () => {
-    renderInStory(<OneHitWonderCard oneHit={{ count: 5, newToMe: 0 }} />);
-    expect(screen.queryByText(/of them/)).not.toBeInTheDocument();
+  it("names the game and date of the milestone play", () => {
+    renderInStory(<MilestoneCard milestone={milestone} />);
+    expect(screen.getByText("Quizzle")).toBeInTheDocument();
+    expect(screen.getByText("1,500")).toBeInTheDocument();
+    expect(
+      screen.getByText("plays logged in total by March 14"),
+    ).toBeInTheDocument();
   });
+});
+
+describe("CooledOffCard", () => {
+  it.each([
+    {
+      plays: 1,
+      isPartial: false,
+      label: "plays the year before, only 1 in 2026",
+    },
+    {
+      plays: 0,
+      isPartial: false,
+      label: "plays the year before, none in 2026",
+    },
+    {
+      plays: 2,
+      isPartial: true,
+      label: "plays by this time the year before, only 2 in 2026",
+    },
+  ])("compares the years: $label", ({ label, ...details }) => {
+    renderInStory(
+      <CooledOffCard
+        cooledOff={{ gameId: 10, previousPlays: 25, ...details }}
+      />,
+    );
+    expect(screen.getByText("Quizzle")).toBeInTheDocument();
+    expect(screen.getByText("25")).toBeInTheDocument();
+    expect(screen.getByText(label)).toBeInTheDocument();
+  });
+});
+
+describe("KeepersCard", () => {
+  it("counts the games that stayed and names the most played one", () => {
+    renderInStory(
+      <KeepersCard
+        keepers={{
+          count: 9,
+          newGames: 40,
+          topGame: { gameId: 11, plays: 18 },
+        }}
+      />,
+    );
+    expect(screen.getByText("Class of 2025")).toBeInTheDocument();
+    expect(screen.getByText("9")).toBeInTheDocument();
+    expect(
+      screen.getByText("of your 40 new games from 2025 stayed in rotation"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("«Drift» led the way with 18 plays in 2026."),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("StandingDateCard", () => {
+  it("shows the co-player, the weeks and the shared plays", () => {
+    renderInStory(
+      <StandingDateCard
+        standingDate={{
+          playerId: 2,
+          weeks: 18,
+          plays: 41,
+          start: "2026-01-05",
+          end: "2026-05-10",
+        }}
+      />,
+    );
+    expect(screen.getByText("Nora")).toBeInTheDocument();
+    expect(
+      screen.getByText("18 weeks in a row with at least one play"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("In that time, you played together 41 times."),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("WinStreakCard", () => {
+  const streak: WinStreak = {
+    length: 6,
+    start: "2026-02-01",
+    end: "2026-02-03",
+    gameIds: [10, 11, 10, 11, 10, 11],
+    endedBy: { gameId: 10, isCoop: false, playerIds: [2] },
+  };
+
+  it.each([
+    { endedLosses: undefined, isShown: false },
+    { endedLosses: 5, isShown: false },
+    { endedLosses: 6, isShown: true },
+    { endedLosses: 9, isShown: true },
+  ])(
+    "notes $endedLosses losses instead of what ended 6 wins: $isShown",
+    ({ endedLosses, isShown }) => {
+      renderInStory(
+        <WinStreakCard streak={streak} endedLosses={endedLosses} />,
+      );
+      expect(
+        screen.getByText(
+          isShown
+            ? `There was also a streak of ${endedLosses} losses. It ended with a win.`
+            : "Then Nora came along and beat you at «Quizzle».",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/came along/) === null).toBe(isShown);
+    },
+  );
 });
 
 describe("WinRatesCard", () => {
@@ -296,6 +408,35 @@ describe("WinRatesCard", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("Co-op")).not.toBeInTheDocument();
   });
+
+  it("names the best month below the figure of both kinds of play", () => {
+    const tally = { wins: 60, losses: 40, rate: 0.6 };
+    const bestMonth = { month: 5, wins: 24, plays: 30 };
+    const { unmount } = renderInStory(
+      <WinRatesCard
+        winRates={{
+          competitive: tally,
+          coop: tally,
+          overall: tally,
+          bestMonth,
+        }}
+      />,
+    );
+    expect(
+      screen.getByText("May was your month, with 24 wins in 30 plays."),
+    ).toBeInTheDocument();
+    unmount();
+
+    renderInStory(
+      <WinRatesCard
+        winRates={{ competitive: tally, overall: tally, bestMonth }}
+      />,
+    );
+    expect(
+      screen.getByText("You won 60 competitive plays and lost 40."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/your month/)).not.toBeInTheDocument();
+  });
 });
 
 describe("PersonalityCard", () => {
@@ -379,6 +520,7 @@ describe("DistinctGamesCard", () => {
     plays,
     distinctGames,
     newToMe: 0,
+    repeatedNewGames: 0,
     daysPlayed: 1,
     periodDays: 365,
     isPartial: false,
@@ -393,6 +535,22 @@ describe("DistinctGamesCard", () => {
     expect(
       screen.getByText(/You'd already played that many by June 30\.$/),
     ).toBeInTheDocument();
+  });
+
+  it("notes a record before anything else", () => {
+    renderInStory(
+      <DistinctGamesCard
+        totals={{
+          ...totals(40, 12),
+          householdReached: "2026-06-30",
+          beatenGames: { year: 2024, count: 11 },
+        }}
+      />,
+    );
+    expect(
+      screen.getByText("You beat your old record from 2024 by 1 game."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/households/)).not.toBeInTheDocument();
   });
 
   it("gives the average plays per game when ten games were reached later", () => {
@@ -428,10 +586,26 @@ describe("PlaysCard", () => {
     plays,
     distinctGames: 1,
     newToMe: 0,
+    repeatedNewGames: 0,
     daysPlayed: 1,
     periodDays: 365,
     previousYearPlays,
     isPartial: false,
+  });
+
+  it("notes a record instead of the comparison", () => {
+    renderInStory(
+      <PlaysCard
+        totals={{
+          ...totals(400, 350),
+          beatenPlays: { year: 2025, count: 350 },
+        }}
+      />,
+    );
+    expect(
+      screen.getByText("You beat your old record from 2025 by 50 plays."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/You logged/)).not.toBeInTheDocument();
   });
 
   it("says about as many when the change is below 0.5%", () => {

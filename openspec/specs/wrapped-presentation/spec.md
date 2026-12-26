@@ -86,8 +86,9 @@ A card with a list of games, people, locations or plays SHALL show up to 5 of th
 | #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P0 | Chapter intro | | intro | "01 Plays" + tagline | | | 4 s |
-| P1 | Plays | Games played | L1 | play count; note: number of plays more or fewer than in the previous year, "about as many" when the change is below 0.5%, or days played if the previous year had no plays |  |  | 8 s |
+| P1 | Plays | Games played | L1 | play count; note: the lead over the best earlier year when it is a record, else the number of plays more or fewer than in the previous year, "about as many" when the change is below 0.5%, or days played if the previous year had no plays |  |  | 8 s |
 | P2 | Hours | Total play time | L1 | total hours; note: whole days, with a playful comparison that fits at least once |  | durations not tracked | 8 s |
+| P12 | Milestone | Play milestone | L3 | game of the milestone play, with the milestone as fact and its date in the label |  | no milestone reached in the year | 8 s |
 | P3 | Months | Busiest month | L7 | hours per month (plays if durations aren't tracked), busiest highlighted; bar values in whole hours, any play time at least 1 |  |  | 8 s |
 | P4 | Weekdays | Busiest weekday | L7 | hours per weekday (plays if durations aren't tracked), busiest highlighted; bar values as on P3 |  |  | 8 s |
 | P5 | Play streak | Longest play streak | L6 | longest streak of play days, longest gap as note |  |  | 8 s |
@@ -102,15 +103,16 @@ A card with a list of games, people, locations or plays SHALL show up to 5 of th
 | #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | G0 | Chapter intro | | intro | "02 Games" + tagline | | | 4 s |
-| G1 | Different games | Different games | L1 | number of distinct games played; note: date of the 10th different game vs. games most households own when it was reached by June 30, else the average plays per game (none for a single game or when the average rounds to 1) |  |  | 8 s |
-| G2 | New to you | New to you | L1 | new-to-me games; note from 5 new games: the pace in weeks up to 25, in days above, and a joke above one per day |  |  | 8 s |
+| G1 | Different games | Different games | L1 | number of distinct games played; note: the lead over the best earlier year when it is a record, else the date of the 10th different game vs. games most households own when it was reached by June 30, else the average plays per game (none for a single game or when the average rounds to 1) |  |  | 8 s |
+| G2 | New to you | New to you | L1 | new-to-me games; sentence from 5 new games: how many of them were played at least 3 times, when at least 2 were; note from 5 new games: the pace in weeks up to 25, in days above, and a joke above one per day |  |  | 8 s |
+| G13 | Keepers | Class of 2025 | L1 | number of last year's new games still being played, out of all of them; the most played one as note |  | no keeper, or fewer than 5 new games the year before | 8 s |
 | G3 | Late to the party | Late discovery | L3 | featured late discovery, years since its release as fact | Late to the party | not awarded | 8 s |
-| G4 | Top games | Top games by plays | L2 thumb | top 5 games by plays; their share of all plays as note, unless it rounds to 100% |  | fewer than 2 games | 15 s |
+| G4 | Top games | Top games by plays | L2 thumb | top 5 games by plays; note: the most plays of one of them on a single day, from 8 plays (the higher ranked game on a tie), else their share of all plays, unless it rounds to 100% |  | fewer than 2 games | 15 s |
 | G5 | Top games by time | Top games by time | L2 thumb | top 5 games by play time, in hours, with their timed plays; the listed game with the longest average play as note (minutes below 1 hour, otherwise hours with one decimal) |  | durations not tracked, or fewer than 2 games that aren't on G4 | 15 s |
 | G6 | Favorite game (owner) | Favorite game | L3 | highest-rated game, its rating in stars out of 10 as note |  | less than 75% of plays are of rated games | 8 s |
 | G7 | Loyal | Evergreen | L3 | game played in the most months |  | no game played in at least 6 months | 8 s |
 | G8 | Revival | Rediscovered | L3 | game with the longest break ("Played again after a long time"), timeline of both dates; number of other games played in between as note |  | no break of at least 2 years | 15 s |
-| G9 | One-Hit Wonder | One-hit wonders | L1 | games played only once in the year; how many of them were new as note, with its own text when all were (none when no game was new) |  | fewer than 5 games | 8 s |
+| G12 | Cooled off | Cooled off | L3 | game with the largest drop in plays; last year's plays as fact, this year's in the label, with its own text for none; for a partial year, the label says that last year only counts up to the same date |  | no game qualifies | 8 s |
 | G10 | Gaming age | Typical game age | L1 | gaming age in years (described as brand new at 0), share of plays of releases from the year and the year before as note ("less than 1%" when it rounds to 0, a no-hype note without any) |  | fewer than 10 plays of games with a release year | 8 s |
 | G11 | Time Traveler | Oldest game | L3 | oldest game played, years since its release |  | no release years, or oldest game under 10 years | 8 s |
 
@@ -121,6 +123,7 @@ A card with a list of games, people, locations or plays SHALL show up to 5 of th
 | S0  | Chapter intro | | intro | "03 Social" + tagline | | | 4 s |
 | S6  | Co-players | Co-players | L1 | number of distinct co-players; how many of them played with the user on at least 10 days as note, unless none or all did | | fewer than 2 co-players | 8 s |
 | S1  | Top co-players | Top co-players | L2 | top 5 co-players by hours (by plays when durations aren't tracked), without a "+ N more" row; note: the places the top co-player outweighs together by time, else the game played most often with them, if any | | fewer than 2 co-players | 15 s |
+| S7  | Standing date | Week after week | L4 | co-player with the longest run of weeks in a row, timeline from the first to the last shared play of the run labeled with the number of weeks; the plays in the run as note | | no run of at least 4 weeks | 15 s |
 | S2  | New people | Table debuts | L1 | people first played with in the year; how many of them played with the user again later as note, with its own text when all did (none when nobody did) | | no plays before the year | 8 s |
 | S2a | New acquaintance | New acquaintance | L4 | person met this year with the most shared plays ("Here to stay"), date of the first one | | no one with more than 10 shared plays who played with the user again later, or no plays before the year | 8 s |
 | S5a | Busiest day | Busiest day | L1 | most people on one day, the date and plays as sentence; note: first meetings that day (from 3), else the shared location, else the only game or the number of different games | | fewer than 3 people | 8 s |
@@ -133,9 +136,9 @@ A card with a list of games, people, locations or plays SHALL show up to 5 of th
 | #   | Card | Kicker | Layout | Content | Badge | Skip when | Duration |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | C0  | Chapter intro | | intro | "04 Competition" + tagline | | | 4 s |
-| C1  | Win rates | Win rate | L5 | the overall win rate across competitive and co-op plays as figure; with both kinds of play, one paper box with a row each for competitive and co-op plays: the win rate ("60% wins") and a bar; with only one kind, no box but a sentence naming the kind with its record ("You won 180 competitive plays and lost 120."); as note one standout game: the one whose win rate is further from 50% (the competitive one on a tie), called hard to beat from a 70% win rate | | fewer than 10 competitive and co-op plays | 15 s |
+| C1  | Win rates | Win rate | L5 | the overall win rate across competitive and co-op plays as figure; with both kinds of play, one paper box with a row each for competitive and co-op plays: the win rate ("60% wins") and a bar; with only one kind, no box but a sentence naming the kind with its record ("You won 180 competitive plays and lost 120."); with both kinds, a sentence with the best month, if any; as note one standout game: the one whose win rate is further from 50% (the competitive one on a tie), called hard to beat from a 70% win rate | | fewer than 10 competitive and co-op plays | 15 s |
 | C3  | Rivalry report card | Rivalries | L5 | for each listed player, the user's win rate ("25% wins") and a bar; nemesis, favorite victim | | fewer than 2 listed players | 15 s |
-| C4  | Win streak | Longest win streak | L6 | longest win streak (competitive and co-op), who or what ended it as note | | | 8 s |
+| C4  | Win streak | Longest win streak | L6 | longest win streak (competitive and co-op); as note the longest losing streak when it was at least as long, else who or what ended the win streak | | | 8 s |
 | C8  | Photo finish | Closest wins | L1 | tiebreaker wins, the latest listed without a "+ N more" row; as note the tiebreaker losses with the player who won most of them, without such a player the wins out of all tiebreakers, or that none was lost | Photo finisher | fewer than 2 tiebreaker wins | 15 s |
 | C10 | Points | Total points | L1 | raw point total; as note the main source with its points, or the total without it when it makes up at least 50% | Point hunter or millionaire | no numeric scores | 8 s |
 | C12 | Personal bests | Personal bests | L1 | number of broken records; the games with the most earlier plays listed without positions, and "+ N more games", with the new best, its date and the previous best with its year; as note, for the game with the most earlier plays, how many plays it took to break the record since it was last reached | | fewer than 3 broken records | 15 s |
@@ -181,6 +184,26 @@ Badges that are not defined elsewhere SHALL be awarded with these configurable r
 #### Scenario: Badge on card
 - **WHEN** more than 50% of the year's plays had exactly 2 players
 - **THEN** card P8 shows the Duelist badge
+
+#### Scenario: Record year
+- **WHEN** the year's 400 plays beat the best earlier year, 2025 with 350 plays
+- **THEN** card P1 notes a new record with 50 plays more than in 2025, instead of the comparison with the previous year
+
+#### Scenario: Many plays on a single day
+- **WHEN** Quizzle, one of the top 5 games, was played 9 times on February 7
+- **THEN** card G4 notes these 9 plays instead of the top 5's share of all plays
+
+#### Scenario: Losing streak longer than the win streak
+- **WHEN** the longest win streak is 6 plays and the longest losing streak 9
+- **THEN** card C4 notes the 9 losses in a row instead of what ended the win streak
+
+#### Scenario: Best month with one kind of play
+- **WHEN** the user has a best month but no co-op play in the year
+- **THEN** card C1 shows the sentence with the competitive record, and no best month
+
+#### Scenario: Busy day of a hidden row
+- **WHEN** only 4 of the top 5 games fit the screen, and the fifth one was played 10 times on one day
+- **THEN** card G4 doesn't mention these 10 plays
 
 ### Requirement: Auto-advance and pause
 Each card SHALL advance automatically after its display duration, and the story SHALL stop on the summary card. The display duration SHALL be picked per card from a fixed set, so that cards of the same density stay on screen equally long: 4 seconds for chapter intros, 8 seconds for short cards, 15 seconds for medium ones and 20 seconds for long ones (see Card catalog). Pressing and holding anywhere on the card for more than about 0.2 s SHALL pause the timer until released. The play/pause button at the top right or pressing the space bar SHALL toggle play/pause; the button SHALL show the play icon while paused, and navigating to another card SHALL resume playing. A short tap SHALL always navigate. When the user prefers reduced motion, auto-advance SHALL be off and cards change only on user input.
@@ -363,7 +386,6 @@ The sequence SHALL end with a summary card showing the year's key numbers:
 A row without data, e.g. no personality, SHALL be left out. The summary is not one of the story's cards: it has no progress bar, and shows its content in an ink box on the paper background of the start screen, with its two buttons below the box.
 
 The summary card SHALL have two buttons below the summary content: "Share" on the left and "Replay" on the right. "Replay" restarts the story at its first card for the same year and player. "Share" renders the content of the page shown as a PNG in the browser, in the Instagram story format (9:16, 1080 × 1920 px) regardless of the screen size, and opens the system share sheet with it; where files can't be shared, it downloads the image instead. On devices with a mouse or trackpad, whose share sheets rarely offer social apps, the button reads "Save" and downloads the image directly. The summary content itself SHALL contain no buttons, story controls or cover images, so the image can be rendered without loading anything from other sites. Like every card, the summary SHALL have the close button, which returns to the start screen.
-
 
 #### Scenario: Summary shown
 - **WHEN** the user reaches the end of the story

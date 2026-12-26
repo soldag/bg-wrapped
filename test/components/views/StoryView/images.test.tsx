@@ -28,7 +28,7 @@ const getImageUrl = (id: number) =>
 
 const ds = createDataset({
   games: [
-    ...Array(8)
+    ...Array(9)
       .keys()
       .map((index) => 10 + index)
       .map((id) =>
@@ -59,11 +59,13 @@ const best = {
 /** Made-up stats that give every card with covers something to show. */
 const stats = {
   ...(await computeYearStatsAsync(ds, 2026, ME)),
+  playMilestone: { plays: 500, gameId: 17, date },
+  cooledOff: { gameId: 16, previousPlays: 20, plays: 1, isPartial: false },
   marathon: { gameId: 10, date, minutes: 300 },
   lateToTheParty: { featured: { gameId: 11, plays: 2, releaseYear: 2010 } },
   topGames: [
-    { gameId: 12, plays: 5 },
-    { gameId: 13, plays: 4 },
+    { gameId: 12, plays: 5, busiestDay: { date, plays: 2 } },
+    { gameId: 13, plays: 4, busiestDay: { date, plays: 2 } },
   ],
   topGamesByTime: [
     { gameId: 11, minutes: 500 },
@@ -104,7 +106,7 @@ const stats = {
     collection: { start: 5, end: 6 },
   },
   patienceAward: {
-    longest: { gameId: 17, ...wait },
+    longest: { gameId: 18, ...wait },
   },
   tryBeforeYouBuy: {
     count: 6,
@@ -141,7 +143,7 @@ const stats = {
   },
   finallyPlayed: {
     featured: {
-      gameId: 17,
+      gameId: 18,
       acquired: "2025-01-01",
       firstPlay: date,
       days: 396,
@@ -190,7 +192,7 @@ describe("card covers", () => {
     expect(cardsWithImages.map((card) => card.id)).toEqual(
       // prettier-ignore
       [
-        "P7", "G3", "G4", "G5", "G6", "G7", "G8", "G11", "S5b", "C4", "C8",
+        "P12", "P7", "G3", "G4", "G5", "G6", "G7", "G8", "G12", "G11", "S5b", "C4", "C8",
         "C12", "K1", "K2", "K3", "K10", "K5a", "K6", "K7",
       ],
     );
@@ -225,10 +227,10 @@ describe("getImageUrls", () => {
       ds,
       buildCardSequence({ ...stats, isOwner: false }),
     );
-    // Only the Patience and Finally played cards feature game 17.
+    // Only the Patience and Finally played cards feature game 18.
     expect(getImageUrls(ds, buildCardSequence(stats))).toContain(
-      getImageUrl(17),
+      getImageUrl(18),
     );
-    expect(urls).not.toContain(getImageUrl(17));
+    expect(urls).not.toContain(getImageUrl(18));
   });
 });
