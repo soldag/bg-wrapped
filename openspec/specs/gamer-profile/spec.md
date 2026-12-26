@@ -7,23 +7,28 @@ Derives profile-style metrics and fun badges that combine several data points: a
 ## Requirements
 
 ### Requirement: Gamer personality
-The system SHALL compute four axes. Each axis compares one measure of the user's plays in the year with a threshold, and picks one of two poles. The thresholds are constants that can be tuned; initial values:
+The system SHALL compute up to four axes. The personality SHALL be omitted when the user has fewer than 10 plays (a tunable constant) in the year. Each axis compares one measure of the user's plays in the year with a threshold, and picks one of two poles. The thresholds are constants that can be tuned; initial values:
 
 | Axis  | Measure                                                               | First pole if …           | Otherwise            |
 | ----- | --------------------------------------------------------------------- | ------------------------- | -------------------- |
 | E / L | share of the year's plays that are the user's first play of a new-to-me game (see play-stats) | **Explorer** (E): ≥ 25%   | **Loyalist** (L)     |
-| D / P | median player count of the year's plays                               | **Duelist** (D): ≤ 2.5     | **Party animal** (P) |
+| D / P | median player count of the year's plays                               | **Duelist** (D): ≤ 3.5     | **Party animal** (P) |
 | R / T | share of competitive plays among decided plays (competitive + co-op)  | **Rival** (R): ≥ 50%      | **Team player** (T)  |
 | S / F | median play duration                                                  | **Snacker** (S): ≤ 45 min | **Feaster** (F)      |
 
-When durations aren't tracked (see play-stats, Duration tracking), the S / F axis SHALL use the median advertised box time of the year's plays instead; the personality SHALL be omitted when no played game has a box time either.
+When durations aren't tracked (see play-stats, Duration tracking), the S / F axis SHALL use the median advertised box time of the year's plays instead.
+
+An axis without data SHALL be left out, both as a slider and as a candidate for the title, since it would otherwise count as an extreme value:
+- E / L when none of the user's plays in any year marks them as a new player
+- R / T when fewer than half of the year's plays (a tunable constant) are decided, i.e. competitive or co-op
+- S / F when durations aren't tracked and no played game has a box time
 
 The card SHALL show one slider per axis with the user's value and the threshold marked. The threshold sits in the middle of each slider, and each side is scaled linearly between the threshold and that end of the scale; values beyond the end are shown at the end, labeled with "+":
 
 | Axis  | Slider scale         | Threshold |
 | ----- | -------------------- | --------- |
 | E / L | 0 – 50+% first plays | 25%       |
-| D / P | 1 – 6+ players       | 2.5       |
+| D / P | 1 – 6+ players       | 3.5       |
 | R / T | 0 – 100% competitive | 50%       |
 | S / F | 0 – 90+ min          | 45 min    |
 
@@ -36,24 +41,37 @@ On the card, the axis poles SHALL be labeled by how the user plays, not by a per
 | R / T | Against each other / Together | Gegeneinander / Miteinander         |
 | S / F | Short games / Long games      | Kurze Spiele / Lange Spiele         |
 
-The value label SHALL say what the value measures where the unit alone doesn't: "20% first plays" / "20 % Erstpartien", "80% competitive" / "80 % kompetitiv", "2 players", "36 min".
+The value label SHALL say what the value measures where the unit alone doesn't: "20% first plays" / "20 % Erstpartien", "80% competitive" / "80 % kompetitiv", "1 player", "2 players", "36 min".
 
-The personality's title SHALL be the title of the pole on the user's most extreme axis. An axis's extremity is the slider position's distance from the middle, as a share of half the slider: `|position − 0.5| × 2`, with the position as a fraction of the slider (values beyond the scale count as its end). Ties SHALL go to the first axis in the order above. The card SHALL show the title with a one-sentence description of the pole below it, and SHALL highlight the slider of the axis the title comes from.
+The personality's title SHALL be the title of the pole on the user's most extreme axis. An axis's extremity is the slider position's distance from the middle, as a share of half the slider: `|position − 0.5| × 2`, with the position as a fraction of the slider (values beyond the scale count as its end). Ties SHALL go to the first axis in the order above. The card SHALL show the title with a one-sentence description of the pole below it, and SHALL highlight the slider of the axis the title comes from. When the title comes from the D / P axis and the median player count is 1, the **Soloist** title and description SHALL replace the Duelist's.
 
-| Pole         | English          | German         | Description (English)                                                                          | Description (German)                                                                                        |
-| ------------ | ---------------- | -------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Explorer     | The Explorer     | Der Entdecker  | No game stays new for long: a big share of your plays were first plays.                        | Kein Spiel bleibt lange neu: Ein großer Teil deiner Partien waren Erstpartien.                              |
-| Loyalist     | The Loyalist     | Der Treue      | You know what you like: instead of chasing new games, you keep coming back to your favorites. | Du weißt, was dir gefällt: Statt Neuem hinterherzujagen, kommst du immer wieder auf deine Lieblinge zurück. |
-| Duelist      | The Duelist      | Der Duellant   | Two at the table is all you need: most of your plays were one-on-one.                          | Zu zweit am Tisch reicht dir völlig: Die meisten deiner Partien waren Duelle.                               |
-| Party animal | The Party Animal | Das Partytier  | The bigger the table, the better: you love playing with a crowd.                               | Je größer die Runde, desto besser: Du spielst am liebsten mit vielen.                                       |
-| Rival        | The Rival        | Der Rivale     | You play to win: most of your games were every player for themselves.                          | Du spielst, um zu gewinnen: Bei den meisten deiner Partien hieß es jeder gegen jeden.                       |
-| Team player  | The Team Player  | Der Teamplayer | Together against the game: co-op games hit your table a lot.                                   | Gemeinsam gegen das Spiel: Kooperative Spiele kamen bei dir oft auf den Tisch.                              |
-| Snacker      | The Snacker      | Der Snacker    | Quick rounds are your thing: most of your plays were over in no time.                          | Schnelle Runden sind dein Ding: Die meisten deiner Partien waren im Nu vorbei.                              |
-| Feaster      | The Feaster      | Der Genießer   | You take your time: your favorite games fill a whole evening.                                  | Du nimmst dir Zeit: Deine Lieblingsspiele füllen einen ganzen Abend.                                        |
+| Pole | English | German | Description (English) | Description (German) |
+| --- | --- | --- | --- | --- |
+| Explorer | The Explorer | Der Entdecker | At least one in four plays was a game you'd never played before. | Mindestens jede vierte Partie war ein Spiel, das du noch nicht kanntest. |
+| Loyalist | The Loyalist | Der Treue | You'd rather play what you already know. | Du spielst am liebsten, was du schon kennst. |
+| Soloist | The Soloist | Der Solist | You don't need anyone else to play. | Zum Spielen brauchst du niemanden außer dir. |
+| Duelist | The Duelist | Der Duellant | You don't need a big group to have fun. | Du brauchst keine große Runde, um Spaß zu haben. |
+| Party animal | The Party Animal | Das Partytier | You like a full table. | Du hast den Tisch gern voll. |
+| Rival | The Rival | Der Rivale | There are no friends at the game table. | Beim Spielen gibt es keine Freunde. |
+| Team player | The Team Player | Der Teamplayer | Most of the time, you won together or lost together. | Meistens habt ihr zusammen gewonnen oder zusammen verloren. |
+| Snacker | The Snacker | Der Snacker | You'd rather play three short games than one long one. | Du spielst lieber drei kurze Spiele als ein langes. |
+| Feaster | The Feaster | Der Genießer | You don't mind when a good game takes its time. | Ein gutes Spiel darf bei dir ruhig länger dauern. |
 
 #### Scenario: Title
-- **WHEN** in 2026 the user's first-play share is 20%, the median player count is 2, the competitive share is 80% and the median duration is 36 min
-- **THEN** the axes are Loyalist (extremity 20%), Duelist (33%), Rival (60%) and Snacker (20%), and the user is shown as "The Rival" / "Der Rivale" with its description, the competitive slider highlighted
+- **WHEN** in 2026 the user's first-play share is 20%, the median player count is 2, the competitive share is 85% and the median duration is 36 min
+- **THEN** the axes are Loyalist (extremity 20%), Duelist (60%), Rival (70%) and Snacker (20%), and the user is shown as "The Rival" / "Der Rivale" with its description, the competitive slider highlighted
+
+#### Scenario: Mostly solo plays
+- **WHEN** D / P is the most extreme axis and the median player count is 1
+- **THEN** the user is shown as "The Soloist" / "Der Solist"
+
+#### Scenario: New games never marked
+- **WHEN** no play marks the user as a new player
+- **THEN** the card shows no Discoveries / Favorites slider, and the user isn't shown as "The Loyalist"
+
+#### Scenario: Too few plays
+- **WHEN** the user has 9 plays in the year
+- **THEN** the personality is omitted
 
 #### Scenario: Slider beyond scale
 - **WHEN** the user's median play duration is 120 min

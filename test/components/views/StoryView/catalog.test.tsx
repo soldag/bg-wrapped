@@ -142,6 +142,14 @@ describe("card catalog", () => {
     expect(sequence.at(-1)).toBe("R2");
   });
 
+  it("skips the wrap-up chapter without a personality, but keeps the summary", () => {
+    expect(ids(ownerStats)).toEqual(
+      expect.arrayContaining(["R0", "R1", "R1a", "R2"]),
+    );
+    const sequence = ids({ ...ownerStats, personality: null });
+    expect(sequence.filter((id) => id.startsWith("R"))).toEqual(["R2"]);
+  });
+
   it("shows the Duelist badge on the player-count card", () => {
     const card = buildCardSequence(ownerStats).find(
       (entry) => entry.id === "P8",

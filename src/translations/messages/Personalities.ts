@@ -6,6 +6,10 @@ export const PoleTitles = defineMessages({
   EL1: { id: "Personalities.title.EL.first", defaultMessage: "The Explorer" },
   EL2: { id: "Personalities.title.EL.second", defaultMessage: "The Loyalist" },
   DP1: { id: "Personalities.title.DP.first", defaultMessage: "The Duelist" },
+  DP1Solo: {
+    id: "Personalities.title.DP.solo",
+    defaultMessage: "The Soloist",
+  },
   DP2: {
     id: "Personalities.title.DP.second",
     defaultMessage: "The Party Animal",
@@ -23,42 +27,46 @@ export const PoleDescriptions = defineMessages({
   EL1: {
     id: "Personalities.description.EL.first",
     defaultMessage:
-      "No game stays new for long: a big share of your plays were first plays.",
+      "At least one in four plays was a game you'd never played before.",
   },
   EL2: {
     id: "Personalities.description.EL.second",
     defaultMessage:
-      "You know what you like: instead of chasing new games, you keep coming back to your favorites.",
+      "You'd rather play what you already know.",
   },
   DP1: {
     id: "Personalities.description.DP.first",
     defaultMessage:
-      "Two at the table is all you need: most of your plays were one-on-one.",
+      "You don't need a big group to have fun.",
+  },
+  DP1Solo: {
+    id: "Personalities.description.DP.solo",
+    defaultMessage: "You don't need anyone else to play.",
   },
   DP2: {
     id: "Personalities.description.DP.second",
     defaultMessage:
-      "The bigger the table, the better: you love playing with a crowd.",
+      "You like a full table.",
   },
   RT1: {
     id: "Personalities.description.RT.first",
     defaultMessage:
-      "You play to win: most of your games were every player for themselves.",
+      "There are no friends at the game table.",
   },
   RT2: {
     id: "Personalities.description.RT.second",
     defaultMessage:
-      "Together against the game: co-op games hit your table a lot.",
+      "Most of the time, you won together or lost together.",
   },
   SF1: {
     id: "Personalities.description.SF.first",
     defaultMessage:
-      "Quick rounds are your thing: most of your plays were over in no time.",
+      "You'd rather play three short games than one long one.",
   },
   SF2: {
     id: "Personalities.description.SF.second",
     defaultMessage:
-      "You take your time: your favorite games fill a whole evening.",
+      "You don't mind when a good game takes its time.",
   },
 });
 
@@ -99,6 +107,14 @@ export function getPersonalityTexts(
   const dominant = personality.axes.find(
     (axis) => axis.axis === personality.dominantAxis,
   )!;
+  // A median of one player: mostly solo plays, so "The Duelist" would be wrong.
+  if (dominant.axis === PersonalityAxis.DuelistParty && dominant.value === 1) {
+    return {
+      title: PoleTitles.DP1Solo,
+      description: PoleDescriptions.DP1Solo,
+    };
+  }
+
   const [title, description] =
     AXIS_TEXTS[dominant.axis][dominant.isFirstPole ? 0 : 1];
   return { title, description };

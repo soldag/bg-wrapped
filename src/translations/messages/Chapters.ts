@@ -35,6 +35,6 @@ export const ChapterTaglines = defineMessages({
   },
   profile: {
     id: "Chapters.profile.tagline",
-    defaultMessage: "So… what kind of player are you?",
+    defaultMessage: "What your plays say about you.",
   },
 });
