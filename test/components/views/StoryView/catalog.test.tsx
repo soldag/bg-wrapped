@@ -192,14 +192,31 @@ describe("badges card", () => {
   it("counts earned badges", () => {
     renderBadges(ownerStats);
     expect(
-      screen.getByText(/^You earned \d+ of 14 badges$/),
+      screen.getByText(/^You earned \d+ of 16 badges$/),
+    ).toBeInTheDocument();
+  });
+
+  it("has its own headline when no badge was earned", () => {
+    renderBadges({
+      ...coPlayerStats,
+      ...Object.fromEntries(
+        Object.keys(coPlayerStats)
+          .filter(
+            (key) =>
+              !["year", "subjectId", "isOwner", "personality"].includes(key),
+          )
+          .map((key) => [key, null]),
+      ),
+    });
+    expect(
+      screen.getByText("Not quite enough for a badge"),
     ).toBeInTheDocument();
   });
 
   it("shows a badge's condition on tap and pauses the story", () => {
     const pause = vi.fn();
     renderBadges(ownerStats, pause);
-    expect(screen.getByText("Tap a badge for details")).toBeInTheDocument();
+    expect(screen.getByText("Tap a badge to learn more")).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
         name: /^Point millionaire, (not )?earned$/i,

@@ -24,6 +24,7 @@ import { computePlayerCounts } from "@/stats/play/playerCounts";
 import { computeTopGames } from "@/stats/play/topGames";
 import { computeTopGamesByTime } from "@/stats/play/topGamesByTime";
 import { computeTotals } from "@/stats/play/totals";
+import { computeClingy } from "@/stats/profile/clingy";
 import { computeDigitalNomad } from "@/stats/profile/digitalNomad";
 import { computeDuelist } from "@/stats/profile/duelist";
 import { computeGamingAge } from "@/stats/profile/gamingAge";
@@ -32,6 +33,7 @@ import { computeLoyal } from "@/stats/profile/loyal";
 import { computeMarathon } from "@/stats/profile/marathon";
 import { computeMarieKondo } from "@/stats/profile/marieKondo";
 import { computeOneHitWonder } from "@/stats/profile/oneHitWonder";
+import { computePennyPincher } from "@/stats/profile/pennyPincher";
 import { computePersonality } from "@/stats/profile/personality";
 import { computeRevival } from "@/stats/profile/revival";
 import { computeShoppingSpree } from "@/stats/profile/shoppingSpree";
@@ -93,6 +95,8 @@ const STATS = {
   digitalNomad: computeDigitalNomad,
   marieKondo: computeMarieKondo,
   shoppingSpree: computeShoppingSpree,
+  clingy: computeClingy,
+  pennyPincher: computePennyPincher,
   personality: computePersonality,
 } satisfies Record<string, StatFn<unknown>>;
 

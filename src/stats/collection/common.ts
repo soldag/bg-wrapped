@@ -49,6 +49,16 @@ export function wasOwnedBeforeTracking(
   return mayStartEarlier(interval) && interval.start === trackingStart;
 }
 
+/** Whether the collection was tracked (almost) all year, so that few changes mean something. */
+export function coversYear(dataset: Dataset, year: number): boolean {
+  const trackingStart = getTrackingStart(dataset);
+  return (
+    trackingStart !== undefined &&
+    getYear(trackingStart) < year &&
+    getPeriodEnd(dataset, year) >= `${year}-12-01`
+  );
+}
+
 /** Games whose ownership started in the year, one entry per ownership interval. */
 export function getAcquisitionsIn(
   dataset: Dataset,

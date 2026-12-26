@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import CollectionFlowLayout from "@/components/views/StoryView/layouts/CollectionFlowLayout";
 import { Chapter } from "@/types/chapters";
+import { CoverVariant } from "@/types/cover";
 
 import { createDataset, createRawGame } from "@test/helpers/fixtures";
 import { renderWithIntl } from "@test/helpers/renderWithIntl";
@@ -20,13 +21,15 @@ function createGames(count: number) {
 }
 
 /** The tile grid of the "in" side: its column count and its tiles. */
-function renderInGrid(gameCount: number) {
+function renderInGrid(gameCount: number, outCount = 1) {
   const { container } = renderWithIntl(
     <CollectionFlowLayout
       chapter={Chapter.Collection}
       kicker="Kicker"
+      title="How your shelf changed"
+      coverVariant={CoverVariant.Thumb}
       inGames={createGames(gameCount)}
-      outGames={[]}
+      outGames={createGames(outCount)}
       inLabel="In"
       outLabel="Out"
     />,
@@ -75,9 +78,18 @@ describe("CollectionFlowLayout", () => {
     expect(renderInGrid(41).columns).toBeGreaterThan(5);
   });
 
-  it("keeps at least 3 columns for a few games", () => {
+  it("shows a few games as large as the height allows", () => {
     freeHeight = 600;
-    expect(renderInGrid(2).columns).toBe(3);
+    expect(renderInGrid(2).columns).toBe(1);
+    freeHeight = 300;
+    expect(renderInGrid(2).columns).toBe(2);
+  });
+
+  it("gives a single side the full width and leaves out the other", () => {
+    // 308px wide: 2 tiles fit next to each other, 41 in 7 columns.
+    expect(renderInGrid(2, 0).columns).toBe(2);
+    expect(screen.queryByText("Out")).not.toBeInTheDocument();
+    expect(renderInGrid(41, 0).columns).toBe(7);
   });
 
   it("caps the tiles at what fits in 8 columns and adds a +N tile", () => {

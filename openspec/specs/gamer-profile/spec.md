@@ -125,6 +125,10 @@ The system SHALL award these badges:
 - **Digital Nomad**: awarded if online plays are at least 20% of plays
 - **Marie Kondo**: awarded if more games left the collection than were acquired
 - **Shopping spree**: awarded if the collection grew by at least 15% (a tunable constant) of its size at the start of the year; base and standalone games only. It SHALL NOT be awarded when the collection was empty at the start of the year, because that usually means collection tracking began in the year; the In and out card is still shown.
+- **Penny pincher**: awarded if at most 3 base and standalone games were acquired and the collection held at least 50 at the start of the year (both tunable constants)
+- **Clingy**: awarded if the collection held at least 50 base and standalone games (a tunable constant) at the start of the year and none left
+
+Penny pincher and Clingy reward the absence of changes, so they SHALL only be awarded when the collection was tracked since before the year, the export was made in December or later, and at least one game came in or left: a year without any change can't be told from a collection that isn't maintained.
 
 #### Scenario: Revival
 - **WHEN** a game was last played in 2021 and played again in March 2026
@@ -133,6 +137,18 @@ The system SHALL award these badges:
 #### Scenario: Marie Kondo
 - **WHEN** 38 games left and 26 were acquired
 - **THEN** the Marie Kondo badge is awarded
+
+#### Scenario: Penny pincher
+- **WHEN** the collection held 97 games at the start of the year, 2 were acquired and none left
+- **THEN** the Penny pincher badge is awarded
+
+#### Scenario: Clingy
+- **WHEN** the collection held 200 games at the start of the year, 5 were acquired and none left
+- **THEN** the Clingy badge is awarded
+
+#### Scenario: Year not over
+- **WHEN** the export was made in March and so far 1 game was acquired
+- **THEN** neither Penny pincher nor Clingy is awarded for that year
 
 #### Scenario: Shopping spree
 - **WHEN** the collection held 200 base and standalone games at the start of the year, 45 were acquired and 15 left

@@ -5,6 +5,8 @@ export enum BadgeId {
   SoreLoser = "soreLoser",
   MarieKondo = "marieKondo",
   ShoppingSpree = "shoppingSpree",
+  Clingy = "clingy",
+  PennyPincher = "pennyPincher",
   PointHunter = "pointHunter",
   PointMillionaire = "pointMillionaire",
   PhotoFinish = "photoFinish",

@@ -53,6 +53,7 @@ import {
   SHORT_DURATION_MS,
 } from "@/components/views/StoryView/utils/durations";
 import { Period } from "@/components/views/StoryView/utils/enums";
+import { getFlowCoverVariant } from "@/components/views/StoryView/utils/flowCovers";
 import type { Streak } from "@/stats/competition/streaks";
 import type { YearStats } from "@/stats/computeYearStats";
 import { CHAPTER_ORDER, Chapter } from "@/types/chapters";
@@ -464,10 +465,14 @@ const STORY_CARDS: CardDescriptor[] = [
           flow={stats.inAndOut}
           hasMarieKondoBadge={stats.marieKondo !== null}
           hasShoppingSpreeBadge={stats.shoppingSpree !== null}
+          hasClingyBadge={stats.clingy !== null}
+          hasPennyPincherBadge={stats.pennyPincher !== null}
         />
       ),
     getCovers: (stats) => ({
-      variant: CoverVariant.Thumb,
+      variant: stats.inAndOut
+        ? getFlowCoverVariant(stats.inAndOut)
+        : CoverVariant.Thumb,
       gameIds: [
         ...(stats.inAndOut?.acquired.gameIds ?? []),
         ...(stats.inAndOut?.departed.gameIds ?? []),

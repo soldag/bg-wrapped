@@ -14,6 +14,8 @@ export const BADGE_CHAPTER: Record<BadgeId, Chapter> = {
   [BadgeId.PhotoFinish]: Chapter.Competition,
   [BadgeId.MarieKondo]: Chapter.Collection,
   [BadgeId.ShoppingSpree]: Chapter.Collection,
+  [BadgeId.Clingy]: Chapter.Collection,
+  [BadgeId.PennyPincher]: Chapter.Collection,
   [BadgeId.PatienceAward]: Chapter.Collection,
   [BadgeId.FinallyPlayed]: Chapter.Collection,
   [BadgeId.SoreLoser]: Chapter.Collection,
@@ -42,6 +44,8 @@ export function getAwardedBadges(stats: YearStats): Set<BadgeId> {
     [BadgeId.SoreLoser, stats.soreLoser !== null],
     [BadgeId.MarieKondo, stats.marieKondo !== null],
     [BadgeId.ShoppingSpree, stats.shoppingSpree !== null],
+    [BadgeId.Clingy, stats.clingy !== null],
+    [BadgeId.PennyPincher, stats.pennyPincher !== null],
     [
       BadgeId.PointMillionaire,
       stats.points?.pointTier === PointTier.Millionaire,
