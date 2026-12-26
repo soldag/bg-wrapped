@@ -431,8 +431,9 @@ describe("outlier badges", () => {
   it("does not award Shopping spree for a collection that starts empty", () => {
     const ds = createDataset({
       games: [
+        // Tracked since it was wishlisted.
         createRawGame(50, "New", {
-          metaData: { CollectionHistory: { "20260301": 1 } },
+          metaData: { CollectionHistory: { "20260101": 2, "20260301": 1 } },
           copies: [createRawCopy({ statusOwned: true })],
         }),
       ],

@@ -60,7 +60,7 @@ describe("smoke test", () => {
   const ds = createDataset({
     games: [
       createRawGame(10, "Amberfield", {
-        metaData: { CollectionHistory: { "20260101": 1 } },
+        metaData: { CollectionHistory: { "20260101": 2, "20260102": 1 } },
         copies: [createRawCopy({ statusOwned: true })],
       }),
       createRawGame(11, "Quarantine Crew", { cooperative: true }),

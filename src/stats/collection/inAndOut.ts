@@ -1,8 +1,13 @@
 import { isOwnedOn } from "@/data/collection";
 import { type Dataset, type Game, isOwner } from "@/data/model";
-import { getAcquisitionsIn, getDeparturesIn } from "@/stats/collection/common";
+import {
+  getAcquisitionsIn,
+  getDeparturesIn,
+  getTrackingStart,
+  wasOwnedBeforeTracking,
+} from "@/stats/collection/common";
 import type { StatFn } from "@/stats/types";
-import { type IsoDate, diffDays, getYearEnd } from "@/utils/date";
+import { type IsoDate, diffDays, getYear, getYearEnd } from "@/utils/date";
 
 export interface GameFlow {
   total: number;
@@ -37,11 +42,31 @@ function toFlow(entries: DatedGame[]): GameFlow {
   return { total: gameIds.size, gameIds: [...gameIds] };
 }
 
-function countOwnedBaseGamesOn(dataset: Dataset, date: IsoDate): number {
+function countBaseGames(
+  dataset: Dataset,
+  isCounted: (game: Game) => boolean,
+): number {
   return dataset.games
     .values()
-    .filter((game) => !game.isExpansion && isOwnedOn(game.collection, date))
+    .filter((game) => !game.isExpansion && isCounted(game))
     .toArray().length;
+}
+
+/** The collection size when the year began. */
+function countOwnedAtStart(dataset: Dataset, year: number): number {
+  const trackingStart = getTrackingStart(dataset);
+  const startsTracking =
+    trackingStart !== undefined && getYear(trackingStart) === year;
+
+  return countBaseGames(
+    dataset,
+    ({ collection }) =>
+      isOwnedOn(collection, getYearEnd(year - 1)) ||
+      (startsTracking &&
+        collection.intervals.some((interval) =>
+          wasOwnedBeforeTracking(interval, trackingStart),
+        )),
+  );
 }
 
 /** Owner only: base games acquired and departed in the year, and the collection size. */
@@ -57,8 +82,10 @@ export const computeInAndOut: StatFn<InAndOut> = (dataset, year, subjectId) => {
   }
 
   // Counted, not summed from the flows: those list a game bought back only once.
-  const start = countOwnedBaseGamesOn(dataset, getYearEnd(year - 1));
-  const end = countOwnedBaseGamesOn(dataset, getYearEnd(year));
+  const start = countOwnedAtStart(dataset, year);
+  const end = countBaseGames(dataset, (game) =>
+    isOwnedOn(game.collection, getYearEnd(year)),
+  );
   return {
     acquired,
     departed,
