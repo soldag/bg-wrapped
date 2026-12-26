@@ -16,7 +16,13 @@ export function createRawPlayer(
   name: string,
   overrides: Partial<RawPlayer> = {},
 ): RawPlayer {
-  return { id, name, isAnonymous: false, ...overrides };
+  return {
+    id,
+    uuid: `player-${id}`,
+    name,
+    isAnonymous: false,
+    ...overrides,
+  };
 }
 
 /** A raw owned copy; `overrides` replaces the defaults. */
@@ -106,6 +112,10 @@ export interface PlaySpec {
   location?: number | null;
   ignored?: boolean;
   online?: boolean;
+  /** BG Stats' code for whose copy was played. */
+  usedCopy?: number;
+  /** Id of the player whose copy was played. */
+  gameOwner?: number;
   expansions?: number[];
   time?: string;
   entryDate?: string;
@@ -126,6 +136,8 @@ export function createRawPlay(spec: PlaySpec): RawPlay {
     expansionPlays: (spec.expansions ?? []).map((gameRefId) => ({ gameRefId })),
     metaData: {
       isOnlinePlay: spec.online ?? false,
+      playUsedGameCopy: spec.usedCopy,
+      playGameOwnerUuid: spec.gameOwner ? `player-${spec.gameOwner}` : "",
     },
   };
 }

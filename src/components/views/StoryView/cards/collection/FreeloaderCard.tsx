@@ -11,8 +11,43 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.FreeloaderCard.headline",
-  defaultMessage: "Played often, never on your shelf",
+  defaultMessage: "Good thing others own games too",
 });
+
+interface FreeloaderNoteProps {
+  freeloader: Freeloader;
+}
+
+function FreeloaderNote({ freeloader }: FreeloaderNoteProps) {
+  const { dataset } = useStory();
+
+  const { topOwner } = freeloader;
+  const percent = Math.round(freeloader.share * 100);
+
+  if (topOwner) {
+    return (
+      <FormattedMessage
+        id="StoryView.FreeloaderCard.noteOwner"
+        defaultMessage={
+          "Someone else's game was on the table in {percent, plural, =0 {less than 1%} other {#%}} of your in-person plays. {plays, number}\u00a0times, it came from {owner}."
+        }
+        values={{
+          percent,
+          plays: topOwner.plays,
+          owner: dataset.players.get(topOwner.playerId)!.name,
+        }}
+      />
+    );
+  }
+
+  return (
+    <FormattedMessage
+      id="StoryView.FreeloaderCard.note"
+      defaultMessage="Someone else's game was on the table in {percent, plural, =0 {less than 1%} other {#%}} of your in-person plays."
+      values={{ percent }}
+    />
+  );
+}
 
 interface FreeloaderCardProps {
   freeloader: Freeloader;
@@ -21,14 +56,14 @@ interface FreeloaderCardProps {
 export default function FreeloaderCard({ freeloader }: FreeloaderCardProps) {
   const intl = useIntl();
   const { formatNumber } = useFormat();
-  const { getGame } = useStory();
+  const { dataset, getGame } = useStory();
 
   return (
     <RankingLayout
       kicker={
         <FormattedMessage
           id="StoryView.FreeloaderCard.kicker"
-          defaultMessage="Games not owned"
+          defaultMessage="Other people's games"
         />
       }
       chapter={Chapter.Collection}
@@ -36,6 +71,17 @@ export default function FreeloaderCard({ freeloader }: FreeloaderCardProps) {
       headline={intl.formatMessage(HEADLINE_MESSAGE)}
       rows={freeloader.games.map((entry) =>
         toGameEntry(getGame(entry.gameId), {
+          detail: entry.ownerIds.length > 0 && (
+            <FormattedMessage
+              id="StoryView.FreeloaderCard.owners"
+              defaultMessage="from {owners}"
+              values={{
+                owners: intl.formatList(
+                  entry.ownerIds.map((id) => dataset.players.get(id)!.name),
+                ),
+              }}
+            />
+          ),
           value: formatNumber(entry.plays),
           unit: (
             <FormattedMessage
@@ -45,13 +91,8 @@ export default function FreeloaderCard({ freeloader }: FreeloaderCardProps) {
           ),
         }),
       )}
-      note={
-        <FormattedMessage
-          id="StoryView.FreeloaderCard.note"
-          defaultMessage="In {share, number, percent} of your in-person plays, someone else's game was on the table."
-          values={{ share: freeloader.share }}
-        />
-      }
+      more={freeloader.gameCount - freeloader.games.length}
+      note={<FreeloaderNote freeloader={freeloader} />}
     />
   );
 }

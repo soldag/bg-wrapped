@@ -126,7 +126,7 @@ export const BadgeConditions = defineMessages({
   },
   [BadgeId.Freeloader]: {
     id: "Badges.freeloader.condition",
-    defaultMessage: "Play someone else's game in at least 30 % of your plays.",
+    defaultMessage: "Play someone else's game in at least 30\u00a0% of your in-person plays.",
   },
   [BadgeId.Duelist]: {
     id: "Badges.duelist.condition",

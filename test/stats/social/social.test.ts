@@ -362,13 +362,17 @@ describe("rivalry", () => {
 });
 
 describe("freeloader", () => {
-  // Amberfield joined the collection on 2026-03-01; Echo was never owned.
+  // The collection is tracked since 2025; Amberfield joined it on 2026-03-01, Echo never did.
   const collection = [
     createRawGame(10, "Amberfield", {
       metaData: { CollectionHistory: { "20260301": 1 } },
       copies: [createRawCopy({ statusOwned: true })],
     }),
     createRawGame(11, "Echo"),
+    createRawGame(12, "Drift", {
+      metaData: { CollectionHistory: { "20250101": 1 } },
+      copies: [createRawCopy({ statusOwned: true })],
+    }),
   ];
 
   it("counts in-person plays of games not owned on the play date", () => {
@@ -388,13 +392,106 @@ describe("freeloader", () => {
     });
     expect(computeFreeloader(ds, 2026, ME)).toEqual({
       share: 0.75,
+      gameCount: 2,
       games: [
-        { gameId: 11, plays: 2 },
-        { gameId: 10, plays: 1 },
+        { gameId: 11, plays: 2, ownerIds: [] },
+        { gameId: 10, plays: 1, ownerIds: [] },
       ],
+      topOwner: undefined,
       isAwarded: true,
     });
   });
+
+  it.each([
+    { name: "their own copy", play: { usedCopy: 1 }, isCounted: false },
+    { name: "themself as owner", play: { gameOwner: ME }, isCounted: false },
+    { name: "someone else's copy", play: { usedCopy: 2 }, isCounted: true },
+    { name: "nothing", play: {}, isCounted: true },
+  ])("respects $name being entered", ({ play, isCounted }) => {
+    const ds = createDataset({
+      games: collection,
+      plays: [{ game: 11, date: "2026-05-01", players: [ME, 2], ...play }],
+    });
+    expect(computeFreeloader(ds, 2026, ME) !== null).toBe(isCounted);
+  });
+
+  it("needs a collection unless someone else's copy is entered", () => {
+    const createWithoutCollection = (usedCopy?: number) =>
+      createDataset({
+        games: [createRawGame(11, "Echo")],
+        plays: [{ game: 11, date: "2026-05-01", players: [ME, 2], usedCopy }],
+      });
+    expect(computeFreeloader(createWithoutCollection(), 2026, ME)).toBeNull();
+    expect(
+      computeFreeloader(createWithoutCollection(2), 2026, ME),
+    ).not.toBeNull();
+  });
+
+  it("leaves out games that may have been owned before tracking started", () => {
+    const ds = createDataset({
+      games: [
+        createRawGame(10, "Amberfield", {
+          metaData: { CollectionHistory: { "20260301": 1 } },
+        }),
+        createRawGame(11, "Echo"),
+      ],
+      plays: [
+        { game: 10, date: "2026-02-01", players: [ME, 2] },
+        { game: 11, date: "2026-02-01", players: [ME, 2] },
+      ],
+    });
+    expect(computeFreeloader(ds, 2026, ME)!.games).toEqual([
+      { gameId: 11, plays: 1, ownerIds: [] },
+    ]);
+  });
+
+  it("lists the owners entered for in-person plays", () => {
+    const owners = [4, 2, 2, 1, undefined];
+    const ds = createDataset({
+      games: collection,
+      plays: [
+        ...owners.map((gameOwner) => ({
+          game: 11,
+          date: "2026-05-01",
+          players: [ME, 2],
+          gameOwner,
+        })),
+        {
+          game: 11,
+          date: "2026-05-02",
+          players: [ME, 5],
+          gameOwner: 5,
+          online: true,
+        },
+      ],
+    });
+    expect(computeFreeloader(ds, 2026, ME)!.games).toEqual([
+      { gameId: 11, plays: 5, ownerIds: [2, 4] },
+    ]);
+  });
+
+  it.each([
+    { owners: [2, 2, 2, undefined, undefined], topOwner: [2, 3] },
+    { owners: [2, 2, 2, 4, 4, 4], topOwner: [4, 3] },
+    { owners: [2, 2, 2, undefined, undefined, undefined] },
+    { owners: [2, 2, 4, 4] },
+  ])(
+    "names the top owner from 3 plays when most have one ($owners)",
+    ({ owners, topOwner }) => {
+      const ds = createDataset({
+        games: collection,
+        plays: owners.map((gameOwner) => ({
+          game: 11,
+          date: "2026-05-01",
+          players: [ME, 2],
+          gameOwner,
+        })),
+      });
+      expect(computeFreeloader(ds, 2026, ME)!.topOwner).toEqual(
+        topOwner && { playerId: topOwner[0], plays: topOwner[1] },
+      );
+    },
+  );
 
   it("counts the day a game left the collection as owned", () => {
     const ds = createDataset({

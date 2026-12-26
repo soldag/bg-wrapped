@@ -72,6 +72,7 @@ const MIN_RECORDS = 3;
 const MIN_TRIED_GAMES = 2;
 const MIN_PRICED_GAMES = 3;
 const MIN_SHELF_GAMES = 10;
+const MIN_BORROWED_GAMES = 3;
 const MIN_UNPLAYED_GAMES = 3;
 const MIN_NEW_TIME_RANKING_GAMES = 2;
 const MIN_ONE_HIT_WONDERS = 5;
@@ -565,7 +566,7 @@ const STORY_CARDS: CardDescriptor[] = [
     isOwnerOnly: true,
     render: (stats) =>
       stats.freeloader &&
-      stats.freeloader.games.length >= MIN_RANKING_ROWS && (
+      stats.freeloader.gameCount >= MIN_BORROWED_GAMES && (
         <Freeloader.default freeloader={stats.freeloader} />
       ),
     getCovers: (stats) => toCovers(CoverVariant.Thumb, stats.freeloader?.games),

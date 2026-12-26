@@ -80,6 +80,10 @@ export interface Play {
   date: IsoDate;
   durationMin: number;
   gameId: number;
+  /** Whether the export owner's copy was played, if entered. */
+  isOwnCopy?: boolean;
+  /** The named player whose copy was played, if entered. */
+  gameOwnerId?: number;
   locationId?: number;
   isOnline: boolean;
   players: PlayerScore[];

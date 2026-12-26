@@ -196,6 +196,16 @@ describe("card catalog", () => {
     expect(withOwned(10)).toContain("K5");
   });
 
+  it("needs 3 games not owned", () => {
+    const withGames = (gameCount: number) =>
+      ids({
+        ...ownerStats,
+        freeloader: { share: 0.2, gameCount, games: [], isAwarded: false },
+      });
+    expect(withGames(2)).not.toContain("K5a");
+    expect(withGames(3)).toContain("K5a");
+  });
+
   it("needs 3 unplayed games for the shelf of shame", () => {
     const withUnplayed = (count: number) =>
       ids({

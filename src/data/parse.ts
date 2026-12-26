@@ -79,6 +79,7 @@ function hasId(record: unknown): record is JsonRecord {
 function parsePlayer(record: JsonRecord): RawPlayer {
   return {
     id: record.id,
+    uuid: asString(record.uuid),
     name: asString(record.name),
     isAnonymous: asBoolean(record.isAnonymous),
   };
@@ -196,6 +197,8 @@ function parsePlay(record: unknown): RawPlay | null {
       .map((expansion) => ({ gameRefId: expansion.gameRefId as number })),
     metaData: {
       isOnlinePlay: asBoolean(metaData.isOnlinePlay),
+      playUsedGameCopy: asNumber(metaData.playUsedGameCopy),
+      playGameOwnerUuid: asString(metaData.playGameOwnerUuid),
     },
   };
 }
