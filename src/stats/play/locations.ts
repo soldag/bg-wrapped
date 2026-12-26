@@ -1,15 +1,22 @@
+import { getTotalMinutes } from "@/data/model";
 import { rankByValue } from "@/data/ranking";
-import { getYearPlays } from "@/stats/context";
+import { getYearPlays, tracksDuration } from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 
 export interface LocationCount {
   locationId: number;
   plays: number;
+  minutes: number;
   days: number;
 }
 
-/** Locations ranked by plays, with the days played at each. */
-export const computeLocations: StatFn<LocationCount[]> = (
+export interface Locations {
+  ranking: LocationCount[];
+  isByTime: boolean;
+}
+
+/** Locations ranked by play time, or by plays without durations. */
+export const computeLocations: StatFn<Locations> = (
   dataset,
   year,
   subjectId,
@@ -22,16 +29,23 @@ export const computeLocations: StatFn<LocationCount[]> = (
     return null;
   }
 
-  return rankByValue(
+  const locations = [...byLocation].map(
+    ([locationId, locationPlays]): LocationCount => ({
+      locationId,
+      plays: locationPlays.length,
+      minutes: getTotalMinutes(locationPlays),
+      days: new Set(locationPlays.map((play) => play.date)).size,
+    }),
+  );
+  const isByTime = tracksDuration(dataset, year, subjectId);
+  const ranking = rankByValue(
     dataset,
-    byLocation.entries().map(([locationId, locationPlays]) => ({
-      item: locationId,
-      value: locationPlays.length,
+    locations.map((entry) => ({
+      item: entry,
+      value: isByTime ? entry.minutes : entry.plays,
     })),
-    (locationId) => dataset.locations.get(locationId)!.name,
-  ).map(({ item, value }) => ({
-    locationId: item,
-    plays: value,
-    days: new Set(byLocation.get(item)!.map((play) => play.date)).size,
-  }));
+    (entry) => dataset.locations.get(entry.locationId)!.name,
+  ).map(({ item }) => item);
+
+  return { ranking, isByTime };
 };

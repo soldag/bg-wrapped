@@ -131,7 +131,7 @@ export default function SummaryTiles() {
           label: (
             <FormattedMessage
               id="StoryView.SummaryCard.acquired"
-              defaultMessage="new arrivals"
+              defaultMessage="new games"
             />
           ),
         }

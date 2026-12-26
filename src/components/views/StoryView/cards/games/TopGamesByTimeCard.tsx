@@ -5,11 +5,12 @@ import RankingLayout from "@/components/views/StoryView/layouts/RankingLayout";
 import { toGameEntry } from "@/components/views/StoryView/utils/entries";
 import { useFormat } from "@/hooks/useFormat";
 import type { GameTime } from "@/stats/types";
+import { Units } from "@/translations/messages/Units";
 import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.TopGamesByTimeCard.headline",
-  defaultMessage: "The games that kept you at the table longest",
+  defaultMessage: "You spent the most time on these",
 });
 
 function findLongestPerPlay(games: GameTime[]): GameTime {
@@ -71,11 +72,19 @@ export default function TopGamesByTimeCard({ games }: TopGamesByTimeCardProps) {
       headline={intl.formatMessage(HEADLINE_MESSAGE)}
       rows={games.map((entry) =>
         toGameEntry(getGame(entry.gameId), {
+          detail: (
+            <FormattedMessage
+              {...Units.inPlays}
+              values={{ count: entry.plays }}
+            />
+          ),
           value: formatHours(entry.minutes),
           unit: formatHoursUnit(entry.minutes, "long"),
         }),
       )}
-      note={<PerPlayNote entry={findLongestPerPlay(games)} />}
+      note={(shownCount) => (
+        <PerPlayNote entry={findLongestPerPlay(games.slice(0, shownCount))} />
+      )}
     />
   );
 }

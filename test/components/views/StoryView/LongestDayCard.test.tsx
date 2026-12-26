@@ -51,7 +51,9 @@ describe("LongestDayCard", () => {
       ],
     });
     expect(
-      screen.getByText("7 hours of it went to «Galactic Throne» alone."),
+      screen.getByText(
+        "«Galactic Throne» was on the table for more than half of the time.",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -64,14 +66,14 @@ describe("LongestDayCard", () => {
       ],
     });
     expect(
-      screen.getByText("Longer than a workday, only more fun."),
+      screen.getByText("At the office, you'd have logged overtime for that."),
     ).toBeInTheDocument();
   });
 
   it("compares shorter days with the average game day", () => {
     renderDay({});
     expect(
-      screen.getByText("2.5× as long as your average game day."),
+      screen.getByText("Your average game day lasts 2 hours."),
     ).toBeInTheDocument();
   });
 });

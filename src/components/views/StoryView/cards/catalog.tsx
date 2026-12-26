@@ -40,6 +40,7 @@ import * as Plays from "@/components/views/StoryView/cards/plays/PlaysCard";
 import * as Badges from "@/components/views/StoryView/cards/profile/BadgesCard";
 import * as Personality from "@/components/views/StoryView/cards/profile/PersonalityCard";
 import * as BusiestDay from "@/components/views/StoryView/cards/social/BusiestDayCard";
+import * as CoPlayerCount from "@/components/views/StoryView/cards/social/CoPlayerCountCard";
 import * as Comeback from "@/components/views/StoryView/cards/social/ComebackCard";
 import * as DiscoveryPartner from "@/components/views/StoryView/cards/social/DiscoveryPartnerCard";
 import * as MostSocialGame from "@/components/views/StoryView/cards/social/MostSocialGameCard";
@@ -54,30 +55,38 @@ import {
 } from "@/components/views/StoryView/utils/durations";
 import { Period } from "@/components/views/StoryView/utils/enums";
 import { getFlowCoverVariant } from "@/components/views/StoryView/utils/flowCovers";
-import type { Streak } from "@/stats/competition/streaks";
 import type { YearStats } from "@/stats/computeYearStats";
 import { CHAPTER_ORDER, Chapter } from "@/types/chapters";
 import { CoverVariant } from "@/types/cover";
 import { toHours } from "@/utils/hours";
 
-const MIN_STREAK_LENGTH = 3;
+const MIN_PLAY_STREAK_DAYS = 3;
+const MIN_WIN_STREAK = 5;
+const MIN_TIEBREAKER_WINS = 2;
 const MIN_LOCATIONS = 2;
+const MIN_DECIDED_PLAYS = 10;
+const MIN_RIVALS = 2;
+const MIN_CO_PLAYERS = 2;
 const MIN_RANKING_ROWS = 2;
-const MIN_PERSONAL_BESTS = 2;
+const MIN_RECORDS = 3;
+const MIN_TRIED_GAMES = 2;
+const MIN_PRICED_GAMES = 3;
+const MIN_SHELF_GAMES = 10;
+const MIN_UNPLAYED_GAMES = 3;
+const MIN_NEW_TIME_RANKING_GAMES = 2;
+const MIN_ONE_HIT_WONDERS = 5;
 
 interface GameRef {
   gameId: number;
 }
 
-function hasSameOrder(
-  a: readonly GameRef[],
-  b: readonly GameRef[] | null,
-): boolean {
-  return (
-    b !== null &&
-    a.length === b.length &&
-    a.every((entry, index) => entry.gameId === b[index].gameId)
-  );
+/** How many of the games are missing from the other list. */
+function countNewGames(
+  games: readonly GameRef[],
+  others: readonly GameRef[] | null,
+): number {
+  const otherIds = new Set(others?.map((entry) => entry.gameId));
+  return games.filter((entry) => !otherIds.has(entry.gameId)).length;
 }
 
 /** The games whose covers a card shows, all in the same variant. */
@@ -108,10 +117,6 @@ export interface CardDescriptor {
 
 function isNonZero(value: number | undefined): boolean {
   return value !== undefined && value > 0;
-}
-
-function isLongEnough(streak: Streak | undefined): boolean {
-  return streak !== undefined && streak.length >= MIN_STREAK_LENGTH;
 }
 
 const STORY_CARDS: CardDescriptor[] = [
@@ -163,7 +168,7 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: SHORT_DURATION_MS,
     render: (stats) =>
       stats.playStreak &&
-      stats.playStreak.streak.days >= MIN_STREAK_LENGTH && (
+      stats.playStreak.streak.days >= MIN_PLAY_STREAK_DAYS && (
         <PlayStreak.default streak={stats.playStreak} />
       ),
   },
@@ -200,7 +205,7 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.locations &&
-      stats.locations.length >= MIN_LOCATIONS && (
+      stats.locations.ranking.length >= MIN_LOCATIONS && (
         <Locations.default locations={stats.locations} />
       ),
   },
@@ -267,8 +272,8 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.topGamesByTime &&
-      stats.topGamesByTime.length >= MIN_RANKING_ROWS &&
-      !hasSameOrder(stats.topGamesByTime, stats.topGames) && (
+      countNewGames(stats.topGamesByTime, stats.topGames) >=
+        MIN_NEW_TIME_RANKING_GAMES && (
         <TopGamesByTime.default games={stats.topGamesByTime} />
       ),
     getCovers: (stats) => toCovers(CoverVariant.Thumb, stats.topGamesByTime),
@@ -306,7 +311,7 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: SHORT_DURATION_MS,
     render: (stats) =>
       stats.oneHitWonder &&
-      isNonZero(stats.oneHitWonder.count) && (
+      stats.oneHitWonder.count >= MIN_ONE_HIT_WONDERS && (
         <OneHitWonder.default oneHit={stats.oneHitWonder} />
       ),
   },
@@ -329,11 +334,24 @@ const STORY_CARDS: CardDescriptor[] = [
       toCovers(CoverVariant.Image, [stats.timeTraveler?.oldest]),
   },
   {
+    id: "S6",
+    chapter: Chapter.Social,
+    durationMs: SHORT_DURATION_MS,
+    render: (stats) =>
+      stats.coPlayers &&
+      stats.coPlayers.distinct >= MIN_CO_PLAYERS && (
+        <CoPlayerCount.default coPlayers={stats.coPlayers} />
+      ),
+  },
+  {
     id: "S1",
     chapter: Chapter.Social,
     durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
-      stats.coPlayers && <TopCoPlayers.default coPlayers={stats.coPlayers} />,
+      stats.coPlayers &&
+      stats.coPlayers.ranking.length >= MIN_RANKING_ROWS && (
+        <TopCoPlayers.default coPlayers={stats.coPlayers} />
+      ),
   },
   {
     id: "S2",
@@ -393,9 +411,8 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.winRates &&
-      (stats.winRates.competitive || stats.winRates.coop) && (
-        <WinRates.default winRates={stats.winRates} />
-      ),
+      stats.winRates.overall.wins + stats.winRates.overall.losses >=
+        MIN_DECIDED_PLAYS && <WinRates.default winRates={stats.winRates} />,
   },
   {
     id: "C3",
@@ -403,9 +420,8 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.rivalry &&
-      stats.rivalry.beats.length + stats.rivalry.losesTo.length > 0 && (
-        <Rivalry.default rivalry={stats.rivalry} />
-      ),
+      stats.rivalry.beats.length + stats.rivalry.losesTo.length >=
+        MIN_RIVALS && <Rivalry.default rivalry={stats.rivalry} />,
   },
   {
     id: "C4",
@@ -413,7 +429,7 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: SHORT_DURATION_MS,
     render: (stats) =>
       stats.streaks?.win &&
-      isLongEnough(stats.streaks.win) && (
+      stats.streaks.win.length >= MIN_WIN_STREAK && (
         <WinStreak.default streak={stats.streaks.win} />
       ),
     getCovers: (stats) => ({
@@ -426,7 +442,8 @@ const STORY_CARDS: CardDescriptor[] = [
     chapter: Chapter.Competition,
     durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
-      stats.photoFinish && (
+      stats.photoFinish &&
+      stats.photoFinish.tiebreakerWins >= MIN_TIEBREAKER_WINS && (
         <PhotoFinish.default photoFinish={stats.photoFinish} />
       ),
     getCovers: (stats) =>
@@ -448,7 +465,7 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: MEDIUM_DURATION_MS,
     render: (stats) =>
       stats.personalBests &&
-      stats.personalBests.count >= MIN_PERSONAL_BESTS && (
+      stats.personalBests.recordCount >= MIN_RECORDS && (
         <PersonalBests.default personalBests={stats.personalBests} />
       ),
     getCovers: (stats) =>
@@ -497,7 +514,9 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: MEDIUM_DURATION_MS,
     isOwnerOnly: true,
     render: (stats) =>
-      stats.tryBeforeYouBuy && (
+      stats.tryBeforeYouBuy &&
+      stats.tryBeforeYouBuy.count >= MIN_TRIED_GAMES &&
+      stats.tryBeforeYouBuy.count < stats.tryBeforeYouBuy.acquisitions && (
         <TryBeforeYouBuy.default tryBefore={stats.tryBeforeYouBuy} />
       ),
     getCovers: (stats) =>
@@ -512,7 +531,10 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: SHORT_DURATION_MS,
     isOwnerOnly: true,
     render: (stats) =>
-      stats.moneySpent && <MoneySpent.default money={stats.moneySpent} />,
+      stats.moneySpent &&
+      stats.moneySpent.primaryCount >= MIN_PRICED_GAMES && (
+        <MoneySpent.default money={stats.moneySpent} />
+      ),
   },
   {
     id: "K10",
@@ -531,6 +553,7 @@ const STORY_CARDS: CardDescriptor[] = [
     isOwnerOnly: true,
     render: (stats) =>
       stats.shelfUtilization &&
+      stats.shelfUtilization.owned >= MIN_SHELF_GAMES &&
       isNonZero(stats.shelfUtilization.played) && (
         <ShelfUtilization.default shelf={stats.shelfUtilization} />
       ),
@@ -553,12 +576,15 @@ const STORY_CARDS: CardDescriptor[] = [
     durationMs: MEDIUM_DURATION_MS,
     isOwnerOnly: true,
     render: (stats) =>
-      stats.shelfOfShame && <ShelfOfShame.default shame={stats.shelfOfShame} />,
-    getCovers: (stats) => ({
-      variant: CoverVariant.Thumb,
-      gameIds:
-        stats.shelfOfShame?.gameIds.slice(0, ShelfOfShame.MAX_ROWS) ?? [],
-    }),
+      stats.shelfOfShame &&
+      stats.shelfOfShame.games.length >= MIN_UNPLAYED_GAMES && (
+        <ShelfOfShame.default shame={stats.shelfOfShame} />
+      ),
+    getCovers: (stats) =>
+      toCovers(
+        CoverVariant.Thumb,
+        stats.shelfOfShame?.games.slice(0, ShelfOfShame.MAX_ROWS),
+      ),
   },
   {
     id: "K7",

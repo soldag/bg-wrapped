@@ -8,7 +8,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.NewAcquaintanceCard.headline",
-  defaultMessage: "Only met this year",
+  defaultMessage: "Here to stay",
 });
 
 interface NewAcquaintanceCardProps {
@@ -37,7 +37,7 @@ export default function NewAcquaintanceCard({
       factLabel={
         <FormattedMessage
           id="StoryView.NewAcquaintanceCard.fact"
-          defaultMessage="plays together since {date}"
+          defaultMessage="plays you've had together since {date}"
           values={{
             date: formatDate(acquaintance.firstDate, {
               month: "long",

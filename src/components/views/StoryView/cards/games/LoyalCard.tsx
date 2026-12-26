@@ -27,7 +27,7 @@ export default function LoyalCard({ loyal }: LoyalCardProps) {
       kicker={
         <FormattedMessage
           id="StoryView.LoyalCard.kicker"
-          defaultMessage="Most regular game"
+          defaultMessage="Evergreen"
         />
       }
       game={getGame(loyal.gameId)}

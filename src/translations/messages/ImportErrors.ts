@@ -25,7 +25,7 @@ export default defineMessages<{
   tooLargeHint: {
     id: "ImportErrors.tooLargeHint",
     defaultMessage:
-      "Files up to {maxSize, number} MB are supported. Open BG Wrapped on a computer, or pick a smaller export.",
+      "Files up to {maxSize, number}\u00a0MB are supported. Open BG Wrapped on a computer, or pick a smaller export.",
   },
   noPlays: {
     id: "ImportErrors.noPlays",

@@ -8,7 +8,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.SoreLoserCard.headline",
-  defaultMessage: "This game just wasn't for you",
+  defaultMessage: "This game blew its chance",
 });
 
 interface SoreLoserCardProps {
@@ -36,7 +36,9 @@ export default function SoreLoserCard({ soreLoser }: SoreLoserCardProps) {
       note={
         <FormattedMessage
           id="StoryView.SoreLoserCard.streak"
-          defaultMessage="After {count, number} straight losses you sorted the game out."
+          defaultMessage={
+            "After {count, number}\u00a0straight losses, it had to go."
+          }
           values={{ count: featured.finalLosses }}
         />
       }

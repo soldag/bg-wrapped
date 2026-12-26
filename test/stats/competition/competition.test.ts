@@ -155,24 +155,30 @@ describe("streaks", () => {
   });
 
   it("tells what ended the win streak, if anything", () => {
-    const coopLoss: PlaySpec = {
-      game: 12,
-      date: "2026-01-03",
-      players: [{ id: ME, winner: false }],
+    const getEndedBy = (coopPlayerIds: number[]) => {
+      const coopLoss: PlaySpec = {
+        game: 12,
+        date: "2026-01-03",
+        players: coopPlayerIds.map((id) => ({ id, winner: false })),
+      };
+      const ended = createDataset({
+        games,
+        plays: [
+          ...repeat(2, () => createDuel(10, "2026-01-01", ME, 2)),
+          coopLoss,
+          createDuel(10, "2026-01-04", ME, 2),
+        ],
+      });
+      return computeStreaks(ended, 2026, ME)!.win?.endedBy;
     };
-    const ended = createDataset({
-      games,
-      plays: [
-        ...repeat(2, () => createDuel(10, "2026-01-01", ME, 2)),
-        coopLoss,
-        createDuel(10, "2026-01-04", ME, 2),
-      ],
-    });
-    expect(computeStreaks(ended, 2026, ME)!.win?.endedBy).toEqual({
+
+    expect(getEndedBy([ME, 2])).toEqual({
       gameId: 12,
       isCoop: true,
       playerIds: [],
     });
+    // Nobody to lose together with.
+    expect(getEndedBy([ME])?.isCoop).toBe(false);
     const unbroken = createDataset({
       games,
       plays: repeat(2, () => createDuel(10, "2026-01-01", ME, 2)),
@@ -281,22 +287,24 @@ describe("photoFinish", () => {
     ],
   });
 
-  it("counts tiebreaker wins and lists the latest three", () => {
+  it("counts tiebreaker wins and lists the latest five", () => {
     const ds = createDataset({
       games,
       plays: [
-        ...repeat(4, (index) => tie(`2026-01-0${index + 1}`, 80 + index, true)),
+        ...repeat(6, (index) => tie(`2026-01-0${index + 1}`, 80 + index, true)),
         scored(10, "2026-01-09", 74, 71),
       ],
     });
     const result = computePhotoFinish(ds, 2026, ME)!;
-    expect(result.tiebreakerWins).toBe(4);
+    expect(result.tiebreakerWins).toBe(6);
     expect(result.isAwarded).toBe(true);
-    expect(result.latest).toEqual([
-      { gameId: 10, date: "2026-01-04", score: 83, playerIds: [2] },
-      { gameId: 10, date: "2026-01-03", score: 82, playerIds: [2] },
-      { gameId: 10, date: "2026-01-02", score: 81, playerIds: [2] },
-    ]);
+    expect(result.latest.map((win) => win.score)).toEqual([85, 84, 83, 82, 81]);
+    expect(result.latest[0]).toEqual({
+      gameId: 10,
+      date: "2026-01-06",
+      score: 85,
+      playerIds: [2],
+    });
   });
 
   it("counts tiebreaker losses and who won most of them", () => {
@@ -413,13 +421,15 @@ describe("personalBests", () => {
       ],
     });
     expect(computePersonalBests(ds, 2026, ME)).toEqual({
-      count: 2,
+      recordCount: 2,
+      gameCount: 2,
       games: [
         {
           gameId: 11,
           score: 95,
           date: "2026-03-01",
           previous: 90,
+          previousYear: 2025,
           earlierPlays: 4,
           playsToBreak: 4,
         },
@@ -428,6 +438,7 @@ describe("personalBests", () => {
           score: 60,
           date: "2026-03-01",
           previous: 50,
+          previousYear: 2025,
           earlierPlays: 3,
           playsToBreak: 3,
         },
@@ -446,7 +457,11 @@ describe("personalBests", () => {
         scored(10, "2026-03-03", 70, 1),
       ],
     });
-    expect(computePersonalBests(ds, 2026, ME)!.games[0]).toMatchObject({
+    const result = computePersonalBests(ds, 2026, ME)!;
+    // The 55 and the 70.
+    expect(result.recordCount).toBe(2);
+    expect(result.gameCount).toBe(1);
+    expect(result.games[0]).toMatchObject({
       score: 70,
       date: "2026-03-03",
       previous: 50,
@@ -456,17 +471,33 @@ describe("personalBests", () => {
     });
   });
 
-  it("lists at most 3 of them", () => {
+  it("dates the previous best to the first time it was reached", () => {
     const ds = createDataset({
       games,
-      plays: [10, 11, 12, 13].flatMap((game) => [
+      plays: [
+        scored(10, "2023-05-01", 50, 1),
+        scored(10, "2024-05-01", 40, 1),
+        scored(10, "2025-05-01", 50, 1),
+        scored(10, "2026-05-01", 60, 1),
+      ],
+    });
+    expect(computePersonalBests(ds, 2026, ME)!.games[0].previousYear).toBe(
+      2023,
+    );
+  });
+
+  it("lists at most 5 of them", () => {
+    const gameIds = [20, 21, 22, 23, 24, 25];
+    const ds = createDataset({
+      games: gameIds.map((id) => createRawGame(id, `Game ${id}`)),
+      plays: gameIds.flatMap((game) => [
         ...earlier(game, 50, 40, 30),
         scored(game, "2026-03-01", 60, 1),
       ]),
     });
     const result = computePersonalBests(ds, 2026, ME)!;
-    expect(result.count).toBe(4);
-    expect(result.games).toHaveLength(3);
+    expect(result.gameCount).toBe(6);
+    expect(result.games).toHaveLength(5);
   });
 
   it("counts the lowest score as the best where the lowest wins", () => {

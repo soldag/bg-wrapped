@@ -10,6 +10,7 @@ import HeadToHeadLayout, {
   type RecordGroup,
   type RecordRow,
 } from "@/components/views/StoryView/layouts/HeadToHeadLayout";
+import { useFormat } from "@/hooks/useFormat";
 import {
   PreviousYearKind,
   type Rivalry,
@@ -20,8 +21,7 @@ import { Chapter } from "@/types/chapters";
 type PreviousYearValues = {
   year: number;
   name: string;
-  wins: number;
-  losses: number;
+  share: string;
 };
 
 const previousYearMessages = defineMessages<
@@ -30,17 +30,17 @@ const previousYearMessages = defineMessages<
   [PreviousYearKind.LostGround]: {
     id: "StoryView.RivalryCard.lostGround",
     defaultMessage:
-      "Losing your touch? In {year}, you still beat {name} {wins, number}–{losses, number}.",
+      "Losing your touch? In {year}, you still won {share} of your plays against {name}.",
   },
   [PreviousYearKind.GainedGround]: {
     id: "StoryView.RivalryCard.gainedGround",
     defaultMessage:
-      "The tables have turned: in {year}, {name} still beat you {losses, number}–{wins, number}.",
+      "The tables have turned. In {year}, you won only {share} of your plays against {name}.",
   },
   [PreviousYearKind.SameNemesis]: {
     id: "StoryView.RivalryCard.sameNemesis",
     defaultMessage:
-      "Old habits die hard: {name} was already your nemesis in {year}.",
+      "{name} was already your nemesis in {year}. Time for a rematch.",
   },
 });
 
@@ -55,6 +55,7 @@ interface RivalryCardProps {
 
 export default function RivalryCard({ rivalry }: RivalryCardProps) {
   const intl = useIntl();
+  const { formatPercent } = useFormat();
   const { getPlayer } = useStory();
 
   const { beats, losesTo, previousYear } = rivalry;
@@ -90,8 +91,7 @@ export default function RivalryCard({ rivalry }: RivalryCardProps) {
     return {
       key: record.playerId,
       name: getPlayer(record.playerId).name,
-      wins: record.wins,
-      losses: record.losses,
+      winRate: record.winRate,
       isHighlighted: isLosing,
       tag: isHead ? headTag : undefined,
     };
@@ -134,8 +134,9 @@ export default function RivalryCard({ rivalry }: RivalryCardProps) {
       values={{
         year: previousYear.year,
         name: getPlayer(previousYear.playerId).name,
-        wins: previousYear.wins,
-        losses: previousYear.losses,
+        share: formatPercent(
+          previousYear.wins / (previousYear.wins + previousYear.losses),
+        ),
       }}
     />
   );

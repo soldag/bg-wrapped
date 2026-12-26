@@ -1,19 +1,20 @@
 import { FormattedMessage, defineMessage, useIntl } from "react-intl";
 
+import { useStory } from "@/components/views/StoryView/contexts/StoryContext";
 import BigNumberLayout from "@/components/views/StoryView/layouts/BigNumberLayout";
 import { useFormat } from "@/hooks/useFormat";
 import type { Totals } from "@/stats/play/totals";
 import { Chapter } from "@/types/chapters";
 
-const FEW_NEW_GAMES = 5;
+const MIN_NOTE_NEW_GAMES = 5;
 const MAX_WEEKLY_NEW_GAMES = 25;
 
 const roundToWhole = (value: number) => Math.max(1, Math.round(value));
 
-const HEADLINE_MESSAGE = defineMessage<{ count: number }>({
+const HEADLINE_MESSAGE = defineMessage<{ count: number; year: number }>({
   id: "StoryView.NewToYouCard.headline",
   defaultMessage:
-    "{count, plural, one {game} other {games}} you played for the very first time",
+    "{count, plural, one {game} other {games}} you played for the first time in {year}",
 });
 
 interface PaceNoteProps {
@@ -22,20 +23,11 @@ interface PaceNoteProps {
 
 function PaceNote({ totals }: PaceNoteProps) {
   const { newToMe, periodDays } = totals;
-  if (newToMe < FEW_NEW_GAMES) {
-    return (
-      <FormattedMessage
-        id="StoryView.NewToYouCard.few"
-        defaultMessage="You stuck to what you know."
-      />
-    );
-  }
-
   if (newToMe > periodDays) {
     return (
       <FormattedMessage
         id="StoryView.NewToYouCard.perDay"
-        defaultMessage="More than one new game a day. Do you even sleep?"
+        defaultMessage="That's more than one a day. Who explains all the rules to you?"
       />
     );
   }
@@ -45,7 +37,9 @@ function PaceNote({ totals }: PaceNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.NewToYouCard.everyWeeks"
-        defaultMessage="{count, plural, one {That's a new game every week.} other {That's a new game every # weeks.}}"
+        defaultMessage={
+          "On average, you got to know a new game every {count, plural, one {week} other {#\u00a0weeks}}."
+        }
         values={{ count: weeks }}
       />
     );
@@ -56,7 +50,9 @@ function PaceNote({ totals }: PaceNoteProps) {
   return (
     <FormattedMessage
       id="StoryView.NewToYouCard.everyDays"
-      defaultMessage="{count, plural, one {That's a new game every day.} other {That's a new game every # days.}}"
+      defaultMessage={
+        "On average, you got to know a new game every {count, plural, one {day} other {#\u00a0days}}."
+      }
       values={{ count: days }}
     />
   );
@@ -69,6 +65,7 @@ interface NewToYouCardProps {
 export default function NewToYouCard({ totals }: NewToYouCardProps) {
   const intl = useIntl();
   const { formatNumber } = useFormat();
+  const { stats } = useStory();
 
   return (
     <BigNumberLayout
@@ -80,8 +77,13 @@ export default function NewToYouCard({ totals }: NewToYouCardProps) {
         />
       }
       value={formatNumber(totals.newToMe)}
-      headline={intl.formatMessage(HEADLINE_MESSAGE, { count: totals.newToMe })}
-      note={<PaceNote totals={totals} />}
+      headline={intl.formatMessage(HEADLINE_MESSAGE, {
+        count: totals.newToMe,
+        year: stats.year,
+      })}
+      note={
+        totals.newToMe >= MIN_NOTE_NEW_GAMES && <PaceNote totals={totals} />
+      }
     />
   );
 }

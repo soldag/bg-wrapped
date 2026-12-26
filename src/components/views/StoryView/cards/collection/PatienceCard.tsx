@@ -9,8 +9,29 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.PatienceCard.headline",
-  defaultMessage: "You hesitated longest over this game",
+  defaultMessage: "The long wait is over",
 });
+
+interface PlaysNoteProps {
+  count: number;
+}
+
+function PlaysNote({ count }: PlaysNoteProps) {
+  return count > 0 ? (
+    <FormattedMessage
+      id="StoryView.PatienceCard.playsSince"
+      defaultMessage={
+        "You've played it {count, plural, one {once} other {#\u00a0times}} since."
+      }
+      values={{ count }}
+    />
+  ) : (
+    <FormattedMessage
+      id="StoryView.PatienceCard.unplayed"
+      defaultMessage="You just haven't played it yet."
+    />
+  );
+}
 
 interface PatienceCardProps {
   patience: PatienceAward;
@@ -20,6 +41,10 @@ export default function PatienceCard({ patience }: PatienceCardProps) {
   const intl = useIntl();
   const { formatDayCount } = useFormat();
   const { getGame } = useStory();
+
+  const { longest, playsSince, wasPlayedBefore } = patience;
+  // Only played before buying it: neither note would be true.
+  const hasNote = playsSince > 0 || !wasPlayedBefore;
 
   return (
     <FeaturedGameLayout
@@ -32,14 +57,15 @@ export default function PatienceCard({ patience }: PatienceCardProps) {
           defaultMessage="Longest wait"
         />
       }
-      game={getGame(patience.longest.gameId)}
-      fact={formatDayCount(patience.longest.days)}
+      game={getGame(longest.gameId)}
+      fact={formatDayCount(longest.days)}
       factLabel={
         <FormattedMessage
           id="StoryView.PatienceCard.label"
           defaultMessage="on your wishlist"
         />
       }
+      note={hasNote && <PlaysNote count={playsSince} />}
     />
   );
 }

@@ -107,7 +107,8 @@ export default function Summary({ controls }: SummaryProps) {
         <span className="truncate">
           <FormattedMessage
             id="StoryView.SummaryCard.kicker"
-            defaultMessage="Your year in review"
+            defaultMessage="Your {year} in games"
+            values={{ year: stats.year }}
           />
         </span>
       </span>

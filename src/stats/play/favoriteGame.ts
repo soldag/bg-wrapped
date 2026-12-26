@@ -3,6 +3,9 @@ import { compareGames } from "@/data/ranking";
 import { getYearPlays } from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 
+/** A favorite only counts when at least this share of the year's plays is of rated games. */
+const MIN_RATED_SHARE = 0.75;
+
 export interface RatedGame {
   gameId: number;
   rating: number;
@@ -24,7 +27,8 @@ export const computeFavoriteGame: StatFn<FavoriteGame> = (
     return null;
   }
 
-  const ratedPlays = getYearPlays(dataset, year, subjectId).filter(
+  const plays = getYearPlays(dataset, year, subjectId);
+  const ratedPlays = plays.filter(
     (play) => dataset.games.get(play.gameId)!.rating !== undefined,
   );
   const ranked = Map.groupBy(ratedPlays, (play) => play.gameId)
@@ -43,7 +47,10 @@ export const computeFavoriteGame: StatFn<FavoriteGame> = (
         b.minutes - a.minutes ||
         compareGames(dataset, a.gameId, b.gameId),
     );
-  if (ranked.length === 0) {
+  if (
+    ranked.length === 0 ||
+    ratedPlays.length / plays.length < MIN_RATED_SHARE
+  ) {
     return null;
   }
 

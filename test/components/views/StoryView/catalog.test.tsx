@@ -19,7 +19,6 @@ import { Locale } from "@/types/i18n";
 
 import {
   ME,
-  type PlaySpec,
   createDataset,
   createDuel,
   createRawCopy,
@@ -27,7 +26,7 @@ import {
 } from "@test/helpers/fixtures";
 import { renderWithIntl } from "@test/helpers/renderWithIntl";
 
-function repeat(count: number, spec: (index: number) => PlaySpec): PlaySpec[] {
+function repeat<T>(count: number, spec: (index: number) => T): T[] {
   return Array(count).keys().map(spec).toArray();
 }
 
@@ -39,7 +38,7 @@ const ds = createDataset({
           metaData: { Rating: "9", PricePaid: "30", PricePaidCurrency: "EUR" },
         }),
       ],
-      metaData: { CollectionHistory: { "20260101": 1 } },
+      metaData: { CollectionHistory: { "20260101": 2, "20260102": 1 } },
     }),
     createRawGame(11, "Quarantine Crew", { cooperative: true }),
   ],
@@ -63,7 +62,7 @@ const ds = createDataset({
         { id: 2, winner: true },
       ],
     },
-    { game: 11, date: "2026-03-03", players: [ME, 2] },
+    { game: 11, date: "2026-03-03", players: [ME, 2, 4] },
   ],
 });
 
@@ -75,6 +74,40 @@ function ids(stats: YearStats): string[] {
 }
 
 describe("card catalog", () => {
+  it.each([
+    { newGames: 1, timeRanking: [10, 11, 12, 13, 20], isShown: false },
+    { newGames: 2, timeRanking: [10, 11, 12, 20, 21], isShown: true },
+  ])(
+    "needs 2 new games for the time ranking (has $newGames)",
+    ({ timeRanking, isShown }) => {
+      const sequence = ids({
+        ...ownerStats,
+        topGames: [10, 11, 12, 13, 14].map((gameId) => ({ gameId, plays: 5 })),
+        topGamesByTime: timeRanking.map((gameId) => ({
+          gameId,
+          minutes: 60,
+          plays: 1,
+        })),
+      });
+      expect(sequence.includes("G5")).toBe(isShown);
+    },
+  );
+
+  it("needs 2 people for the co-player count and ranking", () => {
+    expect(ids(ownerStats)).toEqual(expect.arrayContaining(["S6", "S1"]));
+    const coPlayers = ownerStats.coPlayers!;
+    const single = {
+      ...ownerStats,
+      coPlayers: {
+        ...coPlayers,
+        ranking: coPlayers.ranking.slice(0, 1),
+        distinct: 1,
+      },
+    };
+    expect(ids(single)).not.toContain("S6");
+    expect(ids(single)).not.toContain("S1");
+  });
+
   it("skips owner-only cards and the collection intro for a co-player", () => {
     const sequence = ids(coPlayerStats);
     expect(sequence).not.toContain("G6");
@@ -98,25 +131,123 @@ describe("card catalog", () => {
   });
 
   it("skips an L1 card with a zero headline (no new people)", () => {
-    expect(ids({ ...ownerStats, newPeople: { count: 0 } })).not.toContain("S2");
+    expect(
+      ids({ ...ownerStats, newPeople: { count: 0, returned: 0 } }),
+    ).not.toContain("S2");
   });
 
-  it("skips a streak card shorter than 3", () => {
-    expect(ids(ownerStats)).toContain("C4");
-    const short = {
+  it("needs 5 games for the one-hit wonders", () => {
+    const withCount = (count: number) =>
+      ids({ ...ownerStats, oneHitWonder: { count, newToMe: 0 } });
+    expect(withCount(4)).not.toContain("G9");
+    expect(withCount(5)).toContain("G9");
+  });
+
+  it("needs 2 tiebreaker wins", () => {
+    const withWins = (tiebreakerWins: number) =>
+      ids({
+        ...ownerStats,
+        photoFinish: {
+          tiebreakerWins,
+          isAwarded: false,
+          latest: [],
+          tiebreakerLosses: 0,
+        },
+      });
+    expect(withWins(1)).not.toContain("C8");
+    expect(withWins(2)).toContain("C8");
+  });
+
+  it("needs 2 games played before buying, and one that wasn't", () => {
+    const withTried = (count: number, acquisitions: number): YearStats => ({
       ...ownerStats,
-      streaks: {
-        ...ownerStats.streaks,
-        win: { ...ownerStats.streaks!.win!, length: 2 },
+      tryBeforeYouBuy: {
+        count,
+        acquisitions,
+        games: [],
+        testPlays: count,
+        competitiveTestPlays: 0,
+        testWins: 0,
       },
-    };
-    expect(ids(short)).not.toContain("C4");
+    });
+
+    expect(ids(withTried(1, 5))).not.toContain("K3");
+    expect(ids(withTried(2, 2))).not.toContain("K3");
+    expect(ids(withTried(2, 3))).toContain("K3");
+  });
+
+  it("needs 3 games priced in the primary currency", () => {
+    const withPriced = (primaryCount: number) =>
+      ids({
+        ...ownerStats,
+        moneySpent: { ...ownerStats.moneySpent!, primaryCount },
+      });
+    expect(withPriced(2)).not.toContain("K4");
+    expect(withPriced(3)).toContain("K4");
+  });
+
+  it("needs 10 owned games for the shelf utilization", () => {
+    const withOwned = (owned: number) =>
+      ids({
+        ...ownerStats,
+        shelfUtilization: { owned, played: 5, share: 0.5 },
+      });
+    expect(withOwned(9)).not.toContain("K5");
+    expect(withOwned(10)).toContain("K5");
+  });
+
+  it("needs 3 unplayed games for the shelf of shame", () => {
+    const withUnplayed = (count: number) =>
+      ids({
+        ...ownerStats,
+        shelfOfShame: {
+          games: repeat(count, () => ({ gameId: 10, days: 40 })),
+          acquiredCount: 5,
+          playedCount: 1,
+          isPartial: true,
+        },
+      });
+    expect(withUnplayed(2)).not.toContain("K6");
+    expect(withUnplayed(3)).toContain("K6");
+  });
+
+  it("needs 5 wins in a row for the win streak", () => {
+    const withLength = (length: number) =>
+      ids({
+        ...ownerStats,
+        streaks: { win: { ...ownerStats.streaks!.win!, length } },
+      });
+    expect(withLength(4)).not.toContain("C4");
+    expect(withLength(5)).toContain("C4");
   });
 
   it("skips the card of an omitted (e.g. failing) stat without a gap", () => {
     const sequence = ids({ ...ownerStats, rivalry: null });
     expect(sequence).not.toContain("C3");
     expect(sequence[sequence.indexOf("C1") + 1]).toBe("C4");
+  });
+
+  it("needs 2 listed players for the rivalries", () => {
+    const rival = { playerId: 2, wins: 8, losses: 4, winRate: 2 / 3 };
+    const nemesis = { playerId: 4, wins: 4, losses: 8, winRate: 1 / 3 };
+    expect(
+      ids({ ...ownerStats, rivalry: { beats: [rival], losesTo: [] } }),
+    ).not.toContain("C3");
+    expect(
+      ids({ ...ownerStats, rivalry: { beats: [rival], losesTo: [nemesis] } }),
+    ).toContain("C3");
+  });
+
+  it("needs 10 decided plays for the win rate", () => {
+    const withLosses = (losses: number) => {
+      const tally = { wins: 5, losses, rate: 0.5 };
+      return ids({
+        ...ownerStats,
+        winRates: { competitive: tally, overall: tally },
+      });
+    };
+    expect(withLosses(4)).not.toContain("C1");
+    expect(withLosses(5)).toContain("C1");
   });
 
   it("shows competitive and co-op records on one win-rate card", () => {
@@ -131,14 +262,14 @@ describe("card catalog", () => {
       sequence.find((card) => card.id === id)!.durationMs;
     expect(duration("P0")).toBe(INTRO_DURATION_MS);
     expect(duration("P1")).toBe(SHORT_DURATION_MS);
-    expect(duration("C3")).toBe(MEDIUM_DURATION_MS);
+    expect(duration("S1")).toBe(MEDIUM_DURATION_MS);
     expect(duration("R1a")).toBe(LONG_DURATION_MS);
   });
 
   it("adds a chapter intro before each chapter and ends with the summary", () => {
     const sequence = ids(ownerStats);
     expect(sequence[0]).toBe("P0");
-    expect(sequence.indexOf("S0")).toBe(sequence.indexOf("S1") - 1);
+    expect(sequence.indexOf("S0")).toBe(sequence.indexOf("S6") - 1);
     expect(sequence.at(-1)).toBe("R2");
   });
 

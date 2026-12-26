@@ -8,9 +8,12 @@ import { useFormat } from "@/hooks/useFormat";
 import type { GameTally, WinRates } from "@/stats/competition/winRates";
 import { Chapter } from "@/types/chapters";
 
+/** From this win rate on, the player is hard to beat at a game. */
+const HARD_TO_BEAT_RATE = 0.7;
+
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.WinRatesCard.headline",
-  defaultMessage: "of your plays ended in a win for you",
+  defaultMessage: "of your plays were wins",
 });
 
 function getDistanceFromEven(tally: GameTally): number {
@@ -38,8 +41,7 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
                 defaultMessage="Competitive"
               />
             ),
-            wins: competitive.wins,
-            losses: competitive.losses,
+            winRate: competitive.rate,
           },
           {
             key: "coop",
@@ -49,8 +51,7 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
                 defaultMessage="Co-op"
               />
             ),
-            wins: coop.wins,
-            losses: coop.losses,
+            winRate: coop.rate,
           },
         ]
       : [];
@@ -59,7 +60,9 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
   const onlyCompetitiveSubtitle = competitive && !coop && (
     <FormattedMessage
       id="StoryView.WinRatesCard.onlyCompetitive"
-      defaultMessage="You won {wins, number} competitive {wins, plural, one {play} other {plays}} and lost {losses, number}."
+      defaultMessage={
+        "You won {wins, number}\u00a0competitive {wins, plural, one {play} other {plays}} and lost {losses, number}."
+      }
       values={{ wins: competitive.wins, losses: competitive.losses }}
     />
   );
@@ -67,7 +70,9 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
   const onlyCoopSubtitle = coop && !competitive && (
     <FormattedMessage
       id="StoryView.WinRatesCard.onlyCoop"
-      defaultMessage="Together you won {wins, number} co-op {wins, plural, one {play} other {plays}} and lost {losses, number}."
+      defaultMessage={
+        "Together you won {wins, number}\u00a0co-op {wins, plural, one {play} other {plays}} and lost {losses, number}."
+      }
       values={{ wins: coop.wins, losses: coop.losses }}
     />
   );
@@ -82,22 +87,38 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
       getDistanceFromEven(competitiveStandout) >=
         getDistanceFromEven(coopStandout));
 
-  const competitiveNote = competitiveStandout && (
-    <FormattedMessage
-      id="StoryView.WinRatesCard.competitiveNote"
-      defaultMessage="Anyone who wants to challenge you shouldn't suggest «{game}»: {wins} of {plays} plays went to you."
-      values={{
-        game: getGame(competitiveStandout.gameId).name,
-        wins: competitiveStandout.wins,
-        plays: competitiveStandout.plays,
-      }}
-    />
-  );
+  const competitiveValues = competitiveStandout && {
+    game: getGame(competitiveStandout.gameId).name,
+    wins: competitiveStandout.wins,
+    plays: competitiveStandout.plays,
+  };
+
+  const competitiveNote =
+    competitiveValues &&
+    (competitiveValues.wins / competitiveValues.plays >= HARD_TO_BEAT_RATE ? (
+      <FormattedMessage
+        id="StoryView.WinRatesCard.hardToBeatNote"
+        defaultMessage={
+          "You're hard to beat at «{game}» and won {wins}\u00a0of {plays}\u00a0plays."
+        }
+        values={competitiveValues}
+      />
+    ) : (
+      <FormattedMessage
+        id="StoryView.WinRatesCard.competitiveNote"
+        defaultMessage={
+          "Your best game was «{game}», with {wins}\u00a0wins in {plays}\u00a0plays."
+        }
+        values={competitiveValues}
+      />
+    ));
 
   const coopNote = coopStandout && (
     <FormattedMessage
       id="StoryView.WinRatesCard.coopNote"
-      defaultMessage="«{game}» remains your final boss: {wins} of {plays} plays won."
+      defaultMessage={
+        "«{game}» remains your final boss. You won {wins, plural, =0 {none} other {only #}} of {plays}\u00a0plays."
+      }
       values={{
         game: getGame(coopStandout.gameId).name,
         wins: coopStandout.wins,
@@ -112,7 +133,7 @@ export default function WinRatesCard({ winRates }: WinRatesCardProps) {
       kicker={
         <FormattedMessage
           id="StoryView.WinRatesCard.kicker"
-          defaultMessage="Win rates"
+          defaultMessage="Win rate"
         />
       }
       figure={formatPercent(winRates.overall.rate)}

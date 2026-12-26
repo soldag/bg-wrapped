@@ -9,7 +9,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.RevivalCard.headline",
-  defaultMessage: "Back on the table after a long break",
+  defaultMessage: "Played again after a long time",
 });
 
 interface RevivalCardProps {
@@ -28,7 +28,7 @@ export default function RevivalCard({ revival }: RevivalCardProps) {
       kicker={
         <FormattedMessage
           id="StoryView.RevivalCard.kicker"
-          defaultMessage="Longest break"
+          defaultMessage="Rediscovered"
         />
       }
       game={getGame(revival.gameId)}
@@ -36,7 +36,9 @@ export default function RevivalCard({ revival }: RevivalCardProps) {
         revival.otherGames > 0 && (
           <FormattedMessage
             id="StoryView.RevivalCard.note"
-            defaultMessage="In the meantime, you played {count, plural, one {# other game} other {# other games}}."
+            defaultMessage={
+              "In the meantime, you played {count, plural, one {#\u00a0other game} other {#\u00a0other games}}."
+            }
             values={{ count: revival.otherGames }}
           />
         )

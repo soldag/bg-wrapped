@@ -2,12 +2,14 @@ import { comparePlayers, countBy } from "@/data/ranking";
 import { getCoPlayerIds, getNewGames } from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 
-const MIN_GAMES = 2;
+const MIN_GAMES = 5;
 const MIN_SHARE = 0.25;
 
 export interface DiscoveryPartner {
   playerId: number;
   games: number;
+  /** All games new to the subject in the year. */
+  newGames: number;
 }
 
 /** The co-player who discovered the most new games together with the subject. */
@@ -36,6 +38,6 @@ export const computeDiscoveryPartner: StatFn<DiscoveryPartner> = (
 
   const [playerId, games] = best;
   return games >= MIN_GAMES && games / newToSubject.size >= MIN_SHARE
-    ? { playerId, games }
+    ? { playerId, games, newGames: newToSubject.size }
     : null;
 };

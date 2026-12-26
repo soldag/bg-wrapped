@@ -18,6 +18,7 @@ export interface Streak {
 
 export interface StreakEnd {
   gameId: number;
+  /** Whether the user lost together with others; false for solo plays. */
   isCoop: boolean;
   playerIds: number[];
 }
@@ -104,7 +105,7 @@ export const computeStreaks: StatFn<Streaks> = (dataset, year, subjectId) => {
     ...(breaker && {
       endedBy: {
         gameId: breaker.gameId,
-        isCoop: breaker.kind === PlayKind.Coop,
+        isCoop: breaker.kind === PlayKind.Coop && breaker.players.length > 1,
         playerIds: breaker.players
           .filter(
             (score) =>

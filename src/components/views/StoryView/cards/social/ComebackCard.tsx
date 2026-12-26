@@ -10,7 +10,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.ComebackCard.headline",
-  defaultMessage: "Back at the game table together",
+  defaultMessage: "Finally playing together again",
 });
 
 interface ComebackCardProps {
@@ -46,7 +46,7 @@ export default function ComebackCard({ comeback }: ComebackCardProps) {
           label={
             <FormattedMessage
               id="StoryView.ComebackCard.gap"
-              defaultMessage="{span} between two games together"
+              defaultMessage="{span} without playing together"
               values={{ span: formatDayCount(comeback.gapDays) }}
             />
           }

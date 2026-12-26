@@ -8,10 +8,39 @@ import type { GameCount } from "@/stats/types";
 import { Units } from "@/translations/messages/Units";
 import { Chapter } from "@/types/chapters";
 
+/** Shares from here on round to 100%. */
+const FULL_SHARE = 0.995;
+
+function getPlayCount(games: GameCount[]): number {
+  return games.reduce((sum, entry) => sum + entry.plays, 0);
+}
+
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.TopGamesCard.headline",
-  defaultMessage: "The games that hit the table most",
+  defaultMessage: "You played these games most often",
 });
+
+interface ShareNoteProps {
+  games: GameCount[];
+  totalPlays: number;
+}
+
+function ShareNote({ games, totalPlays }: ShareNoteProps) {
+  const { formatPercent } = useFormat();
+
+  return (
+    <FormattedMessage
+      id="StoryView.TopGamesCard.note"
+      defaultMessage={
+        "Together, these {count}\u00a0games make up {share} of your plays."
+      }
+      values={{
+        count: games.length,
+        share: formatPercent(getPlayCount(games) / totalPlays),
+      }}
+    />
+  );
+}
 
 interface TopGamesCardProps {
   games: GameCount[];
@@ -20,17 +49,15 @@ interface TopGamesCardProps {
 
 export default function TopGamesCard({ games, totalPlays }: TopGamesCardProps) {
   const intl = useIntl();
-  const { formatNumber, formatPercent } = useFormat();
+  const { formatNumber } = useFormat();
   const { getGame } = useStory();
-
-  const topPlays = games.reduce((sum, entry) => sum + entry.plays, 0);
 
   return (
     <RankingLayout
       kicker={
         <FormattedMessage
           id="StoryView.TopGamesCard.kicker"
-          defaultMessage="Top games"
+          defaultMessage="Top games by plays"
         />
       }
       chapter={Chapter.Games}
@@ -46,19 +73,15 @@ export default function TopGamesCard({ games, totalPlays }: TopGamesCardProps) {
           ),
         }),
       )}
-      note={
-        totalPlays !== undefined &&
-        totalPlays > 0 && (
-          <FormattedMessage
-            id="StoryView.TopGamesCard.note"
-            defaultMessage="Your top {count} make up {share} of all your plays."
-            values={{
-              count: games.length,
-              share: formatPercent(topPlays / totalPlays),
-            }}
-          />
-        )
-      }
+      note={(shownCount) => {
+        const shown = games.slice(0, shownCount);
+        return (
+          totalPlays !== undefined &&
+          getPlayCount(shown) / totalPlays < FULL_SHARE && (
+            <ShareNote games={shown} totalPlays={totalPlays} />
+          )
+        );
+      }}
     />
   );
 }

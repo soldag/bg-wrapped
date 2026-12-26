@@ -78,11 +78,19 @@ The personality's title SHALL be the title of the pole on the user's most extrem
 - **THEN** the duration slider shows the value at the "90+ min" end
 
 ### Requirement: Gaming age
-The system SHALL report the gaming age: the selected year minus the median BGG release year of the year's plays. It SHALL also report the share of plays of games released in the selected year or the year before. The oldest game played is reported by Time Traveler (see Outlier stats and badges).
+The system SHALL report the gaming age: the selected year minus the median BGG release year of the year's plays, at least 0 because games can be played before their release. It SHALL be omitted when fewer than 10 plays (a tunable constant) are of games with a release year. It SHALL also report the share of plays of games released in the selected year or the year before. The oldest game played is reported by Time Traveler (see Outlier stats and badges).
 
 #### Scenario: Gaming age
 - **WHEN** the median release year of plays in 2026 is 2022
 - **THEN** the system reports a gaming age of 4 years
+
+#### Scenario: Unreleased games
+- **WHEN** the median release year of plays in 2026 is 2027
+- **THEN** the system reports a gaming age of 0 years
+
+#### Scenario: Too few plays
+- **WHEN** only 9 plays in 2026 are of games with a release year
+- **THEN** there is no gaming age
 
 ### Requirement: Late to the party
 The system SHALL award "Late to the party" for games that meet all of these conditions:
@@ -114,11 +122,11 @@ The badge SHALL feature the oldest such release. Ties SHALL go to the game with 
 
 ### Requirement: Outlier stats and badges
 The system SHALL compute these outlier stats when their data exists. Each has its own card but no badge:
-- **One-Hit Wonder**: number of games played exactly once in the year
-- **Revival**: the game with the longest gap between a play before the year and its first play in the year
+- **One-Hit Wonder**: number of games played exactly once in the year, and how many of them were new to the subject
+- **Revival**: the game with the longest gap between a play before the year and its first play in the year, only if at least 2 years (730 days, a tunable constant)
 - **Time Traveler**: the oldest release among games played, as whole years from its release year to the selected year, only if at least 10 (a tunable constant)
 - **Marathon**: the longest single play by duration; omitted when durations aren't tracked
-- **Loyal**: the game played in the most distinct months of the year
+- **Loyal**: the game played in the most distinct months of the year, only if at least 6 (a tunable constant)
 
 The system SHALL award these badges:
 - **Duelist**: awarded if more than 50% of plays had exactly 2 players
@@ -133,6 +141,10 @@ Penny pincher and Clingy reward the absence of changes, so they SHALL only be aw
 #### Scenario: Revival
 - **WHEN** a game was last played in 2021 and played again in March 2026
 - **THEN** it is the Revival candidate with the gap in days
+
+#### Scenario: Short break
+- **WHEN** no game played in 2026 had a break of 2 years or more before its first play of the year
+- **THEN** there is no Revival
 
 #### Scenario: Marie Kondo
 - **WHEN** 38 games left and 26 were acquired

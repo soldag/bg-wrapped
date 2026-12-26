@@ -23,7 +23,7 @@ export const ChapterTaglines = defineMessages({
   },
   social: {
     id: "Chapters.social.tagline",
-    defaultMessage: "The people you played with.",
+    defaultMessage: "The people who sat at your table.",
   },
   competition: {
     id: "Chapters.competition.tagline",
@@ -31,7 +31,7 @@ export const ChapterTaglines = defineMessages({
   },
   collection: {
     id: "Chapters.collection.tagline",
-    defaultMessage: "What joined your shelf and what left it.",
+    defaultMessage: "What happened on your shelf.",
   },
   profile: {
     id: "Chapters.profile.tagline",

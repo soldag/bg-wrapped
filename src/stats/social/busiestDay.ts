@@ -1,5 +1,10 @@
 import type { Play } from "@/data/model";
-import { getCoPlayerIds, getSharedPlays, getYearPlays } from "@/stats/context";
+import {
+  getCoPlayerIds,
+  getSharedPlays,
+  getYearPlays,
+  hasEarlierPlays,
+} from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 import type { IsoDate } from "@/utils/date";
 
@@ -10,6 +15,9 @@ export interface BusiestDay {
   people: number;
   plays: number;
   games: number;
+  /** The game played, if it was only one. */
+  gameId?: number;
+  /** Always 0 in the first year, when everyone would count as new. */
   newPeople: number;
   locationId?: number;
 }
@@ -47,17 +55,22 @@ export const computeBusiestDay: StatFn<BusiestDay> = (
   }
 
   const shared = getSharedPlays(dataset, subjectId);
-  const newPeople = best.people
-    .values()
-    .filter((playerId) => shared.get(playerId)![0].date === best.date)
-    .toArray().length;
+  const newPeople = hasEarlierPlays(dataset, year, subjectId)
+    ? best.people
+        .values()
+        .filter((playerId) => shared.get(playerId)![0].date === best.date)
+        .toArray().length
+    : 0;
+  const gameIds = new Set(best.plays.map((play) => play.gameId));
+  const [gameId] = gameIds;
   const locationIds = new Set(best.plays.map((play) => play.locationId));
   const [locationId] = locationIds;
   return {
     date: best.date,
     people: best.people.size,
     plays: best.plays.length,
-    games: new Set(best.plays.map((play) => play.gameId)).size,
+    games: gameIds.size,
+    ...(gameIds.size === 1 && { gameId }),
     newPeople,
     ...(locationIds.size === 1 && locationId !== undefined
       ? { locationId }

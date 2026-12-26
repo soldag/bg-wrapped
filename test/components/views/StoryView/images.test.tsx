@@ -47,7 +47,14 @@ const ds = createDataset({
 
 const date = "2026-02-01";
 const wait = { days: 200, from: "2025-07-16", to: date };
-const best = { score: 9, date, previous: 5, earlierPlays: 3, playsToBreak: 2 };
+const best = {
+  score: 9,
+  date,
+  previous: 5,
+  previousYear: 2025,
+  earlierPlays: 3,
+  playsToBreak: 2,
+};
 
 /** Made-up stats that give every card with covers something to show. */
 const stats = {
@@ -59,8 +66,8 @@ const stats = {
     { gameId: 13, plays: 4 },
   ],
   topGamesByTime: [
-    { gameId: 13, minutes: 500 },
-    { gameId: 12, minutes: 400 },
+    { gameId: 11, minutes: 500 },
+    { gameId: 10, minutes: 400 },
   ],
   favoriteGame: { favorite: { gameId: 12, rating: 9, plays: 5, minutes: 400 } },
   loyal: { gameId: 13, months: 6, plays: 8 },
@@ -72,18 +79,19 @@ const stats = {
     otherGames: 3,
   },
   timeTraveler: { oldest: { gameId: 15, releaseYear: 1980, years: 46 } },
-  mostSocialGame: { gameId: 16, people: 8 },
+  mostSocialGame: { gameId: 16, people: 8, plays: 5 },
   streaks: {
-    win: { length: 3, start: date, end: date, gameIds: [10, 11, 10] },
+    win: { length: 5, start: date, end: date, gameIds: [10, 11, 10, 11, 10] },
   },
   photoFinish: {
-    tiebreakerWins: 1,
+    tiebreakerWins: 2,
     isAwarded: false,
     latest: [{ gameId: 14, date, score: 40, playerIds: [2] }],
     tiebreakerLosses: 0,
   },
   personalBests: {
-    count: 2,
+    recordCount: 3,
+    gameCount: 2,
     games: [
       { gameId: 15, ...best },
       { gameId: 16, ...best },
@@ -95,11 +103,15 @@ const stats = {
     net: 1,
     collection: { start: 5, end: 6 },
   },
-  patienceAward: { longest: { gameId: 17, ...wait } },
+  patienceAward: {
+    longest: { gameId: 17, ...wait },
+    playsSince: 0,
+    wasPlayedBefore: false,
+  },
   tryBeforeYouBuy: {
-    count: 4,
-    acquisitions: 5,
-    games: [10, 11, 12, 13].map((gameId) => ({ gameId, ...wait })),
+    count: 6,
+    acquisitions: 7,
+    games: [10, 11, 12, 13, 14, 15].map((gameId) => ({ gameId, ...wait })),
     testPlays: 4,
     competitiveTestPlays: 4,
     testWins: 2,
@@ -122,7 +134,12 @@ const stats = {
     ],
     isAwarded: false,
   },
-  shelfOfShame: { gameIds: [10, 11, 12, 13, 14, 15, 16] },
+  shelfOfShame: {
+    games: [10, 11, 12, 13, 14, 15, 16].map((gameId) => ({ gameId, days: 40 })),
+    acquiredCount: 9,
+    playedCount: 2,
+    isPartial: false,
+  },
   finallyPlayed: {
     featured: {
       gameId: 17,
@@ -183,7 +200,7 @@ describe("card covers", () => {
   it("declares only the listed games of a shortened list", () => {
     const getCovers = (id: string) =>
       cards.find((card) => card.id === id)!.covers;
-    expect(getCovers("K3")?.gameIds).toEqual([10, 11, 12]);
+    expect(getCovers("K3")?.gameIds).toEqual([10, 11, 12, 13, 14]);
     expect(getCovers("K6")?.gameIds).toEqual([10, 11, 12, 13, 14]);
   });
 });

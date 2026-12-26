@@ -17,7 +17,7 @@ const DOMINANT_SHARE = 0.5;
 const HEADLINE_MESSAGE = defineMessage<{ count: number }>({
   id: "StoryView.PointsCard.headline",
   defaultMessage:
-    "points scored in {count, plural, one {# play} other {# plays}}",
+    "points collected in {count, plural, one {#\u00a0play} other {#\u00a0plays}}",
 });
 
 interface PointsCardProps {
@@ -26,14 +26,14 @@ interface PointsCardProps {
 
 export default function PointsCard({ points }: PointsCardProps) {
   const intl = useIntl();
-  const { formatNumber, formatPercent } = useFormat();
+  const { formatNumber } = useFormat();
   const { getGame } = useStory();
 
   const share =
     points.rawTotal > 0 ? points.mainSource.points / points.rawTotal : 0;
   const values = {
     points: formatNumber(points.mainSource.points),
-    percent: formatPercent(share),
+    rest: Math.round(points.rawTotal - points.mainSource.points),
     game: getGame(points.mainSource.gameId).name,
   };
 
@@ -44,7 +44,7 @@ export default function PointsCard({ points }: PointsCardProps) {
       kicker={
         <FormattedMessage
           id="StoryView.PointsCard.kicker"
-          defaultMessage="Points"
+          defaultMessage="Total points"
         />
       }
       value={formatNumber(points.rawTotal)}
@@ -54,13 +54,15 @@ export default function PointsCard({ points }: PointsCardProps) {
         share >= DOMINANT_SHARE && share <= 1 ? (
           <FormattedMessage
             id="StoryView.PointsCard.noteDominant"
-            defaultMessage="{percent} of your points came from a single game: «{game}»."
+            defaultMessage={
+              "Without «{game}», it would have been {rest, plural, =0 {no points at all} one {only #\u00a0point} other {only #\u00a0points}}."
+            }
             values={values}
           />
         ) : (
           <FormattedMessage
             id="StoryView.PointsCard.note"
-            defaultMessage="You scored the most points in «{game}»: {points}."
+            defaultMessage="The biggest share came from «{game}», {points} in total."
             values={values}
           />
         )

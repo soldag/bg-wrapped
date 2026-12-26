@@ -52,9 +52,29 @@ describe("coPlayers", () => {
         { playerId: 4, plays: 1, minutes: 30 },
       ],
       distinct: 2,
+      regulars: 0,
       isByTime: true,
       topGameId: 10,
     });
+  });
+
+  it("counts people seen on at least ten days as regulars", () => {
+    const onDays = (player: number, days: number) =>
+      repeat(days, (index) => ({
+        game: 10,
+        date: `2026-02-${String(index + 1).padStart(2, "0")}`,
+        players: [ME, player],
+      }));
+    const ds = createDataset({
+      games,
+      plays: [
+        ...onDays(2, 10),
+        // Ten plays, but only nine days.
+        ...onDays(4, 9),
+        { game: 11, date: "2026-02-01", players: [ME, 4] },
+      ],
+    });
+    expect(computeCoPlayers(ds, 2026, ME)?.regulars).toBe(1);
   });
 
   it("finds how many places the #1 outweighs by time", () => {
@@ -83,9 +103,13 @@ describe("coPlayers", () => {
     const ds = createDataset({
       games,
       plays: [
-        { game: 10, date: "2026-01-01", players: [ME, 2], duration: 100 },
-        { game: 11, date: "2026-01-02", players: [ME, 2], duration: 100 },
-        { game: 11, date: "2026-01-03", players: [ME, 2], duration: 100 },
+        { game: 10, date: "2026-01-01", players: [ME, 2], duration: 90 },
+        ...repeat(3, () => ({
+          game: 11,
+          date: "2026-01-02",
+          players: [ME, 2],
+          duration: 70,
+        })),
         { game: 10, date: "2026-01-04", players: [ME, 4], duration: 160 },
         { game: 10, date: "2026-01-05", players: [ME, 5], duration: 160 },
       ],
@@ -93,6 +117,14 @@ describe("coPlayers", () => {
     const result = computeCoPlayers(ds, 2026, ME)!;
     expect(result.outweighedThroughPlace).toBeUndefined();
     expect(result.topGameId).toBe(11);
+  });
+
+  it("leaves out a top game with fewer than three shared plays", () => {
+    const ds = createDataset({
+      games,
+      plays: repeat(2, () => createDuel(10, "2026-01-01", ME, 2)),
+    });
+    expect(computeCoPlayers(ds, 2026, ME)?.topGameId).toBeUndefined();
   });
 
   it("ranks by shared play time when durations are tracked", () => {
@@ -137,12 +169,39 @@ describe("newPeople", () => {
     const ds = createDataset({
       games,
       plays: [
+        { game: 10, date: "2024-03-01", players: [ME] },
         { game: 10, date: "2025-03-01", players: [ME, 2] },
         { game: 10, date: "2026-08-15", players: [ME, 2, 4, 1] },
       ],
     });
-    expect(computeNewPeople(ds, 2026, ME)).toEqual({ count: 1 });
-    expect(computeNewPeople(ds, 2025, ME)).toEqual({ count: 1 });
+    expect(computeNewPeople(ds, 2026, ME)?.count).toBe(1);
+    expect(computeNewPeople(ds, 2025, ME)?.count).toBe(1);
+  });
+
+  it("counts who returned, with consecutive days as one meeting", () => {
+    const ds = createDataset({
+      games,
+      plays: [
+        { game: 10, date: "2025-03-01", players: [ME] },
+        // Past midnight and a third day in a row: still the same meeting.
+        { game: 10, date: "2026-08-14", players: [ME, 2] },
+        { game: 10, date: "2026-08-15", players: [ME, 2, 4, 5] },
+        { game: 10, date: "2026-08-16", players: [ME, 2, 5] },
+        { game: 10, date: "2026-08-17", players: [ME, 4] },
+        // Only later years don't count for this one.
+        { game: 10, date: "2027-01-10", players: [ME, 5] },
+      ],
+    });
+    expect(computeNewPeople(ds, 2026, ME)).toEqual({ count: 3, returned: 1 });
+  });
+
+  it("has no new people in the first year of logging", () => {
+    const ds = createDataset({
+      games,
+      plays: repeat(11, () => createDuel(10, "2026-02-01", ME, 2)),
+    });
+    expect(computeNewPeople(ds, 2026, ME)).toBeNull();
+    expect(computeNewAcquaintance(ds, 2026, ME)).toBeNull();
   });
 });
 
@@ -166,7 +225,7 @@ describe("rivalry", () => {
     expect(result.beats[0]).toMatchObject({ playerId: 2, wins: 8, losses: 4 });
   });
 
-  it("lists up to three players the user usually beats and loses to", () => {
+  it("lists up to two players the user usually beats and loses to", () => {
     // Win rates: Nora 70%, Emil 60%, Exact 50%, Oskar 30%, Ada 55%, Ben 65%.
     const record = (opponent: number, wins: number, losses: number) => [
       ...repeat(wins, () => createDuel(10, "2026-01-01", ME, opponent)),
@@ -193,7 +252,7 @@ describe("rivalry", () => {
       ],
     });
     const result = computeRivalry(ds, 2026, ME)!;
-    expect(result.beats.map((entry) => entry.playerId)).toEqual([2, 8, 4]);
+    expect(result.beats.map((entry) => entry.playerId)).toEqual([2, 8]);
     expect(result.losesTo.map((entry) => entry.playerId)).toEqual([5]);
   });
 
@@ -415,99 +474,76 @@ describe("comeback", () => {
 });
 
 describe("discoveryPartner", () => {
+  const newGames = [...Array(21).keys()].map((index) =>
+    createRawGame(20 + index, `G${index}`),
+  );
+
+  /** A play in which the game is new to all given players. */
+  const discover = (
+    game: number,
+    ids: number[],
+    date = "2026-02-01",
+  ): PlaySpec => ({
+    game,
+    date,
+    players: ids.map((id) => ({ id, newPlayer: true })),
+  });
+
   it("finds the co-player who played the most games for the first time with the subject", () => {
-    const first = (game: number, date: string, others: number[]) => ({
-      game,
-      date,
-      players: [
-        { id: ME, newPlayer: true },
-        ...others.map((id) => ({ id, newPlayer: true })),
-      ],
-    });
     const ds = createDataset({
-      games: [...games, createRawGame(12, "Gemfield")],
+      games: newGames,
       plays: [
-        first(10, "2026-01-01", [2, 4]),
-        first(11, "2026-01-02", [2]),
+        ...repeat(5, (index) => discover(20 + index, [ME, 2])),
         // Only the co-player was new: no shared discovery.
-        {
-          game: 12,
-          date: "2026-01-03",
+        ...repeat(6, (index) => ({
+          game: 30 + index,
+          date: "2026-02-01",
           players: [ME, { id: 4, newPlayer: true }],
-        },
+        })),
         // Anonymous players don't count.
-        first(12, "2026-01-04", [1]),
+        ...repeat(6, (index) => discover(25 + index, [ME, 1], "2026-01-01")),
       ],
     });
     expect(computeDiscoveryPartner(ds, 2026, ME)).toEqual({
       playerId: 2,
-      games: 2,
+      games: 5,
+      newGames: 11,
     });
   });
 
   it("does not count a co-player who played the game before", () => {
-    const flagged = (game: number, date: string, ids: number[]) => ({
-      game,
-      date,
-      players: ids.map((id) => ({ id, newPlayer: true })),
-    });
     const ds = createDataset({
-      games: [...games, createRawGame(12, "Gemfield")],
+      games: newGames,
       plays: [
-        // Nora already played Amberfield in 2025, so her flag in 2026 is a mistake.
-        flagged(10, "2025-06-01", [2]),
-        flagged(10, "2026-01-01", [ME, 2]),
-        flagged(11, "2026-01-02", [ME, 2]),
-        flagged(12, "2026-01-03", [ME, 2]),
+        // Nora already played this one in 2025, so her flag in 2026 is a mistake.
+        discover(20, [2], "2025-06-01"),
+        ...repeat(6, (index) => discover(20 + index, [ME, 2])),
       ],
     });
     expect(computeDiscoveryPartner(ds, 2026, ME)).toEqual({
       playerId: 2,
-      games: 2,
+      games: 5,
+      newGames: 6,
     });
   });
 
   it("needs a quarter of the subject's new games", () => {
-    const solo = (game: number) => ({
-      game,
-      date: "2026-02-01",
-      players: [{ id: ME, newPlayer: true }, 4],
-    });
-    const ds = createDataset({
-      games: [
-        ...[10, 11, 12, 13, 14, 15, 16, 17, 18].map((id) =>
-          createRawGame(id, `G${id}`),
-        ),
-      ],
-      plays: [
-        ...[10, 11].map((game) => ({
-          game,
-          date: "2026-01-01",
-          players: [
-            { id: ME, newPlayer: true },
-            { id: 2, newPlayer: true },
-          ],
-        })),
-        ...[12, 13, 14, 15, 16, 17, 18].map(solo),
-      ],
-    });
-    // 2 of 9 new games is below a quarter.
-    expect(computeDiscoveryPartner(ds, 2026, ME)).toBeNull();
+    const withSolo = (solo: number) =>
+      createDataset({
+        games: newGames,
+        plays: [
+          ...repeat(5, (index) => discover(20 + index, [ME, 2])),
+          ...repeat(solo, (index) => discover(25 + index, [ME])),
+        ],
+      });
+    expect(computeDiscoveryPartner(withSolo(15), 2026, ME)?.games).toBe(5);
+    expect(computeDiscoveryPartner(withSolo(16), 2026, ME)).toBeNull();
   });
 
-  it("needs at least two shared discoveries", () => {
+  it("needs at least five shared discoveries", () => {
     const ds = createDataset({
-      games,
-      plays: [
-        {
-          game: 10,
-          date: "2026-01-01",
-          players: [
-            { id: ME, newPlayer: true },
-            { id: 2, newPlayer: true },
-          ],
-        },
-      ],
+      games: newGames,
+      plays: repeat(4, (index) => discover(20 + index, [ME, 2])),
     });
     expect(computeDiscoveryPartner(ds, 2026, ME)).toBeNull();
   });
@@ -515,6 +551,7 @@ describe("discoveryPartner", () => {
 
 describe("busiestDay", () => {
   it("finds the day with the most different people, earlier day on ties", () => {
+    // No one counts as new in the first year.
     const ds = createDataset({
       games,
       plays: [
@@ -529,7 +566,7 @@ describe("busiestDay", () => {
       people: 3,
       plays: 2,
       games: 2,
-      newPeople: 3,
+      newPeople: 0,
     });
   });
 });
@@ -550,6 +587,7 @@ describe("busiestDay details", () => {
       people: 3,
       plays: 2,
       games: 1,
+      gameId: 10,
       newPeople: 2,
       locationId: 1,
     });
@@ -561,16 +599,36 @@ describe("mostSocialGame", () => {
     const ds = createDataset({
       games,
       plays: [
-        { game: 10, date: "2026-01-01", players: [ME, 2] },
-        { game: 10, date: "2026-01-02", players: [ME, 2] },
-        { game: 11, date: "2026-01-03", players: [ME, 2, 4] },
+        ...repeat(6, () => ({
+          game: 10,
+          date: "2026-01-01",
+          players: [ME, 2],
+        })),
+        ...repeat(4, () => ({
+          game: 11,
+          date: "2026-01-03",
+          players: [ME, 2, 4],
+        })),
         { game: 11, date: "2026-01-04", players: [ME, 5, 1] },
       ],
     });
     expect(computeMostSocialGame(ds, 2026, ME)).toEqual({
       gameId: 11,
       people: 3,
+      plays: 5,
     });
+  });
+
+  it("skips games with fewer than five plays", () => {
+    const ds = createDataset({
+      games,
+      plays: repeat(4, () => ({
+        game: 11,
+        date: "2026-01-03",
+        players: [ME, 2, 4, 5],
+      })),
+    });
+    expect(computeMostSocialGame(ds, 2026, ME)).toBeNull();
   });
 });
 
@@ -587,7 +645,7 @@ describe("newAcquaintance", () => {
         })),
         ...repeat(11, (index) => ({
           game: 10,
-          date: `2026-03-${String(index + 1).padStart(2, "0")}`,
+          date: `2026-03-${String(index * 2 + 1).padStart(2, "0")}`,
           players: [ME, 4],
         })),
       ],
@@ -599,14 +657,37 @@ describe("newAcquaintance", () => {
     });
   });
 
+  it("skips people met on a single weekend", () => {
+    const ds = createDataset({
+      games,
+      plays: [
+        { game: 10, date: "2025-01-01", players: [ME, 2] },
+        ...repeat(12, (index) => ({
+          game: 10,
+          date: index < 6 ? "2026-02-07" : "2026-02-08",
+          players: [ME, 4],
+        })),
+        ...repeat(11, (index) => ({
+          game: 10,
+          date: index < 6 ? "2026-03-07" : "2026-04-07",
+          players: [ME, 5],
+        })),
+      ],
+    });
+    expect(computeNewAcquaintance(ds, 2026, ME)?.playerId).toBe(5);
+  });
+
   it("skips people with ten shared plays or fewer", () => {
     const ds = createDataset({
       games,
-      plays: repeat(10, () => ({
-        game: 10,
-        date: "2026-02-01",
-        players: [ME, 4],
-      })),
+      plays: [
+        { game: 10, date: "2025-01-01", players: [ME, 2] },
+        ...repeat(10, (index) => ({
+          game: 10,
+          date: index < 5 ? "2026-02-01" : "2026-03-01",
+          players: [ME, 4],
+        })),
+      ],
     });
     expect(computeNewAcquaintance(ds, 2026, ME)).toBeNull();
   });

@@ -8,7 +8,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.MarathonCard.headline",
-  defaultMessage: "The play that just wouldn't end",
+  defaultMessage: "No play lasted longer",
 });
 
 interface MarathonCardProps {

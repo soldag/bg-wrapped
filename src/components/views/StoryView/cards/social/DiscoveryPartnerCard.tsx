@@ -9,7 +9,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.DiscoveryPartnerCard.headline",
-  defaultMessage: "Discovered the most games together",
+  defaultMessage: "No one discovered more with you",
 });
 
 interface DiscoveryPartnerCardProps {
@@ -39,8 +39,10 @@ export default function DiscoveryPartnerCard({
       factLabel={
         <FormattedMessage
           id="StoryView.DiscoveryPartnerCard.fact"
-          defaultMessage="new {count, plural, one {game} other {games}} you got to know together"
-          values={{ count: partner.games }}
+          defaultMessage={
+            "of your {newGames}\u00a0new games you discovered together"
+          }
+          values={{ newGames: partner.newGames }}
         />
       }
     />

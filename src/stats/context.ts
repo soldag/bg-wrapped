@@ -198,6 +198,16 @@ export function tracksDuration(
   return timed / plays.length >= MIN_TIMED_SHARE;
 }
 
+/** Without plays before the year, everyone in it would count as new. */
+export function hasEarlierPlays(
+  dataset: Dataset,
+  year: number,
+  subjectId: number,
+): boolean {
+  const [first] = getSubjectPlays(dataset, subjectId);
+  return first !== undefined && getYear(first.date) < year;
+}
+
 /** Per non-anonymous co-player, the subject's plays with them in chronological order. */
 export function getSharedPlays(
   dataset: Dataset,

@@ -1,13 +1,14 @@
 import { FormattedMessage, defineMessage, useIntl } from "react-intl";
 
+import { useStory } from "@/components/views/StoryView/contexts/StoryContext";
 import BigNumberLayout from "@/components/views/StoryView/layouts/BigNumberLayout";
 import { useFormat } from "@/hooks/useFormat";
 import type { ShelfUtilization } from "@/stats/collection/shelfUtilization";
 import { Chapter } from "@/types/chapters";
 
-const HEADLINE_MESSAGE = defineMessage<{ owned: number }>({
+const HEADLINE_MESSAGE = defineMessage<{ owned: number; year: number }>({
   id: "StoryView.ShelfUtilizationCard.headline",
-  defaultMessage: "of your {owned, number} games hit the table",
+  defaultMessage: "of your {owned, number}\u00a0games hit the table in {year}",
 });
 
 interface ShelfNoteProps {
@@ -19,42 +20,18 @@ function ShelfNote({ shelf }: ShelfNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.ShelfUtilizationCard.noteAll"
-        defaultMessage="Not a single game was forgotten. Respect!"
-      />
-    );
-  }
-
-  if (shelf.share >= 0.8) {
-    return (
-      <FormattedMessage
-        id="StoryView.ShelfUtilizationCard.noteMost"
-        defaultMessage="Hardly a game had time to gather dust."
-      />
-    );
-  }
-
-  if (shelf.share >= 0.5) {
-    return (
-      <FormattedMessage
-        id="StoryView.ShelfUtilizationCard.noteHalf"
-        defaultMessage="Your shelf is more than storage, but there's still room to grow."
-      />
-    );
-  }
-
-  if (shelf.share >= 0.25) {
-    return (
-      <FormattedMessage
-        id="StoryView.ShelfUtilizationCard.noteSome"
-        defaultMessage="There's always next year for the rest."
+        defaultMessage="Not a single game gathered dust on the shelf. Respect!"
       />
     );
   }
 
   return (
     <FormattedMessage
-      id="StoryView.ShelfUtilizationCard.noteFew"
-      defaultMessage="Your shelf is mostly decoration."
+      id="StoryView.ShelfUtilizationCard.noteRest"
+      defaultMessage={
+        "At one game a week, you'd get through the rest in {weeks, plural, one {#\u00a0week} other {#\u00a0weeks}}."
+      }
+      values={{ weeks: shelf.owned - shelf.played }}
     />
   );
 }
@@ -68,6 +45,7 @@ export default function ShelfUtilizationCard({
 }: ShelfUtilizationCardProps) {
   const intl = useIntl();
   const { formatPercent } = useFormat();
+  const { stats } = useStory();
 
   return (
     <BigNumberLayout
@@ -79,7 +57,10 @@ export default function ShelfUtilizationCard({
         />
       }
       value={formatPercent(shelf.share)}
-      headline={intl.formatMessage(HEADLINE_MESSAGE, { owned: shelf.owned })}
+      headline={intl.formatMessage(HEADLINE_MESSAGE, {
+        owned: shelf.owned,
+        year: stats.year,
+      })}
       note={<ShelfNote shelf={shelf} />}
     />
   );

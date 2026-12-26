@@ -26,7 +26,10 @@ export function useFormat() {
     value: number,
     unit: "hour" | "day" | "year",
     unitDisplay: "short" | "long" = "long",
-  ) => intl.formatNumber(value, { style: "unit", unit, unitDisplay });
+  ) =>
+    intl
+      .formatNumber(value, { style: "unit", unit, unitDisplay })
+      .replaceAll(" ", "\u00a0");
 
   return {
     formatNumber: (value: number, maximumFractionDigits = 0) =>

@@ -5,7 +5,7 @@ import { getFirstPlayDate, getYearPlays } from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 import { type IsoDate, diffDays, getYear } from "@/utils/date";
 
-const MIN_DAYS_AFTER_ACQUISITION = 180;
+const MIN_DAYS_AFTER_ACQUISITION = 365;
 
 export interface FinallyPlayedGame {
   gameId: number;
@@ -19,7 +19,7 @@ export interface FinallyPlayed {
   featured: FinallyPlayedGame;
 }
 
-/** Owner only: the owned game that waited longest, half a year or more, for its first play. */
+/** Owner only: the owned game that waited longest, a year or more, for its first play. */
 export const computeFinallyPlayed: StatFn<FinallyPlayed> = (
   dataset,
   year,

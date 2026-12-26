@@ -23,6 +23,9 @@ export interface Wait {
 
 export interface PatienceAward {
   longest: Wait;
+  /** Up to the export, not only in the year. */
+  playsSince: number;
+  wasPlayedBefore: boolean;
 }
 
 /** Owner only: the longest wait, half a year or more, from wishlist or release to purchase. */
@@ -62,7 +65,17 @@ export const computePatienceAward: StatFn<PatienceAward> = (
   const [longest] = waits.toSorted(
     (a, b) => b.days - a.days || compareGames(dataset, a.gameId, b.gameId),
   );
-  return { longest };
+
+  // Plays on the day of the purchase count as after it.
+  const plays = getSubjectPlays(dataset, subjectId).filter((play) =>
+    [play.gameId, ...play.expansionIds].includes(longest.gameId),
+  );
+  const playsSince = plays.filter((play) => play.date >= longest.to).length;
+  return {
+    longest,
+    playsSince,
+    wasPlayedBefore: plays.length > playsSince,
+  };
 };
 
 function getBaseGameAcquisitionsIn(dataset: Dataset, year: number) {

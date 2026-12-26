@@ -7,7 +7,7 @@ Computes the activity side of the year in review: how much, what, where and on w
 ## Requirements
 
 ### Requirement: Duration tracking
-Many users don't log play durations. Durations SHALL only be used when the user usually tracks them: at least 75% (a tunable constant) of the user's plays in the selected year have a duration greater than 0. Otherwise every stat and detail based on durations SHALL be omitted: total play time, the time ranking, the co-player ranking by time, the longest day, the online play time, and the longest single play (Marathon). Where a card has other content, only the time-based part is left out; the summary card then shows the number of game days instead of the hours. The personality's Snacker/Feaster axis SHALL use the advertised box time instead (see gamer-profile).
+Many users don't log play durations. Durations SHALL only be used when the user usually tracks them: at least 75% (a tunable constant) of the user's plays in the selected year have a duration greater than 0. Otherwise every stat and detail based on durations SHALL be omitted: total play time, the time ranking, the co-player and location rankings by time, the longest day, the online play time, and the longest single play (Marathon). Where a card has other content, only the time-based part is left out; the summary card then shows the number of game days instead of the hours. The personality's Snacker/Feaster axis SHALL use the advertised box time instead (see gamer-profile).
 
 #### Scenario: Durations tracked
 - **WHEN** 340 of the year's 400 plays (85%) have a duration
@@ -59,11 +59,15 @@ An export without any `newPlayer` flag has no new games. Cards that show new gam
 ### Requirement: Top games
 The system SHALL rank games by number of plays in the year and show at least the top 5 with play counts and images.
 
-When durations are tracked, the system SHALL also rank games by total play time in the year, counting only plays with a duration, and show the top 5 with their hours (one decimal below 10 hours) and images. The time ranking SHALL be skipped when its top 5 are the same games in the same order as the ranking by plays, because it would repeat it.
+When durations are tracked, the system SHALL also rank games by total play time in the year, counting only plays with a duration, and show the top 5 with their hours (one decimal below 10 hours) and images. The time ranking SHALL be skipped when fewer than 2 (a tunable constant) of its games are missing from the ranking by plays, because it would mostly repeat it.
 
 #### Scenario: Share of the top games
 - **WHEN** the top 5 games have 100 of the year's 400 plays
 - **THEN** the card notes that the top 5 make up 25% of all plays
+
+#### Scenario: Time ranking repeats the ranking by plays
+- **WHEN** 4 of the top 5 games by play time are also in the top 5 by plays
+- **THEN** the time ranking is skipped
 
 #### Scenario: Longest average play
 - **WHEN** Galactic Throne is in the time ranking with 3 plays totalling 18 hours, the longest average of the listed games
@@ -78,7 +82,7 @@ When durations are tracked, the system SHALL also rank games by total play time 
 - **THEN** it is shown as the top game with 40 plays
 
 ### Requirement: Favorite game of the year
-Among games played in the selected year that have a personal rating (copy `Rating`, the highest if several copies are rated), the system SHALL pick as favorite the game with the highest rating. Ties SHALL be broken by more plays in the year, then by more play time in the year. The card SHALL show the game with its rating in a note ("With 10 points, it is your highest rated game this year."); the number of plays and runners-up are not shown. Ratings have no date, so it is the user's current rating, but the card doesn't call it out. The stat SHALL be omitted when no game played in the year has a personal rating.
+Among games played in the selected year that have a personal rating (copy `Rating`, the highest if several copies are rated), the system SHALL pick as favorite the game with the highest rating. Ties SHALL be broken by more plays in the year, then by more play time in the year. The card SHALL show the game with its rating in a note ("Of all the games you played in 2026, you rated it highest, with 10 out of 10 stars."); the number of plays and runners-up are not shown. Ratings have no date, so it is the user's current rating, but the card doesn't call it out. The stat SHALL be omitted when the user doesn't usually rate their games: less than 75% (a tunable constant) of the year's plays are of games with a personal rating.
 
 #### Scenario: Tie on rating
 - **WHEN** Evolvia (rated 10, 9 plays) and The Towers of Avalora (rated 10, 5 plays) are the highest-rated games played in 2026
@@ -86,6 +90,10 @@ Among games played in the selected year that have a personal rating (copy `Ratin
 
 #### Scenario: No ratings
 - **WHEN** none of the games played in the year has a personal rating
+- **THEN** the favorite game stat is omitted
+
+#### Scenario: Few ratings
+- **WHEN** 200 of the year's 400 plays (50%) are of games with a personal rating
 - **THEN** the favorite game stat is omitted
 
 ### Requirement: Longest day
@@ -120,10 +128,14 @@ The system SHALL report:
 - **THEN** a 10-day streak is reported with those dates
 
 ### Requirement: Locations
-The system SHALL rank locations by number of plays, and report for each location the number of distinct days with a play there.
+The system SHALL rank locations by the tracked play time there in the year, and report for each location the number of plays and the number of distinct days with a play there. When the user doesn't usually track durations (see Duration tracking), it SHALL rank them by the number of plays instead.
 
-#### Scenario: Top location
-- **WHEN** 150 of the year's plays took place at "Spielkeller", more than at any other location
+#### Scenario: Top location by time
+- **WHEN** durations are tracked, and the year has 90 hours of play at "Spielkeller" and 60 hours at "Café", but more plays at "Café"
+- **THEN** "Spielkeller" is reported as the top location with 90 hours, its plays and the number of days they were played on
+
+#### Scenario: Top location without durations
+- **WHEN** the user doesn't usually track durations, and 150 of the year's plays took place at "Spielkeller", more than at any other location
 - **THEN** "Spielkeller" is reported as the top location with 150 plays and the number of days they were played on
 
 ### Requirement: Online play

@@ -83,7 +83,9 @@ export default function YearStep({
               detail={
                 <FormattedMessage
                   id="SelectionView.YearStep.plays"
-                  defaultMessage="{count, plural, one {# play} other {# plays}}"
+                  defaultMessage={
+                    "{count, plural, one {#\u00a0play} other {#\u00a0plays}}"
+                  }
                   values={{ count: playCount }}
                 />
               }

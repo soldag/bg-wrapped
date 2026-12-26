@@ -13,7 +13,7 @@ const SIMILAR_DAYS_BELOW = 1.5;
 const HEADLINE_MESSAGE = defineMessage<{ count: number; date: string }>({
   id: "StoryView.LongestDayCard.headline",
   defaultMessage:
-    "{count, plural, one {hour of play} other {hours of play}} made {date} your record day",
+    "{count, plural, one {hour} other {hours}} made up your longest game day, {date}",
 });
 
 interface DayNoteProps {
@@ -22,14 +22,14 @@ interface DayNoteProps {
 
 function DayNote({ day }: DayNoteProps) {
   const { getGame } = useStory();
-  const { formatHours, formatNumber } = useFormat();
+  const { formatHours } = useFormat();
 
   const [top] = day.games;
   if (day.games.length === 1) {
     return (
       <FormattedMessage
         id="StoryView.LongestDayCard.onlyGame"
-        defaultMessage="«{game}» from start to finish."
+        defaultMessage="Only «{game}» made it to the table that day."
         values={{ game: getGame(top.gameId).name }}
       />
     );
@@ -39,12 +39,8 @@ function DayNote({ day }: DayNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.LongestDayCard.mainGame"
-        defaultMessage="{count, plural, one {{hours} hour} other {{hours} hours}} of it went to «{game}» alone."
-        values={{
-          count: toHours(top.minutes),
-          hours: formatHours(top.minutes),
-          game: getGame(top.gameId).name,
-        }}
+        defaultMessage="«{game}» was on the table for more than half of the time."
+        values={{ game: getGame(top.gameId).name }}
       />
     );
   }
@@ -54,7 +50,7 @@ function DayNote({ day }: DayNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.LongestDayCard.halfDay"
-        defaultMessage="Half a day. At least."
+        defaultMessage="You spent half the day at the table."
       />
     );
   }
@@ -62,8 +58,8 @@ function DayNote({ day }: DayNoteProps) {
   if (hours >= 10) {
     return (
       <FormattedMessage
-        id="StoryView.LongestDayCard.flight"
-        defaultMessage="Longer than a flight across the Atlantic."
+        id="StoryView.LongestDayCard.weekend"
+        defaultMessage="Others don't get that much play time in a whole weekend."
       />
     );
   }
@@ -72,7 +68,7 @@ function DayNote({ day }: DayNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.LongestDayCard.workday"
-        defaultMessage="Longer than a workday, only more fun."
+        defaultMessage="At the office, you'd have logged overtime for that."
       />
     );
   }
@@ -82,7 +78,7 @@ function DayNote({ day }: DayNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.LongestDayCard.similar"
-        defaultMessage="Your game days are remarkably even in length."
+        defaultMessage="For you, that was almost a normal game day."
       />
     );
   }
@@ -90,8 +86,13 @@ function DayNote({ day }: DayNoteProps) {
   return (
     <FormattedMessage
       id="StoryView.LongestDayCard.average"
-      defaultMessage="{ratio}× as long as your average game day."
-      values={{ ratio: formatNumber(ratio, 1) }}
+      defaultMessage={
+        "Your average game day lasts {count, plural, one {{hours}\u00a0hour} other {{hours}\u00a0hours}}."
+      }
+      values={{
+        count: toHours(day.averageMinutes),
+        hours: formatHours(day.averageMinutes),
+      }}
     />
   );
 }

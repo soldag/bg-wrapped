@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { FormattedMessage } from "react-intl";
 
 import CardFooter from "@/components/views/StoryView/components/card/CardFooter";
@@ -12,6 +12,8 @@ import Kicker from "@/components/views/StoryView/components/card/Kicker";
 import PaperPanel from "@/components/views/StoryView/components/card/PaperPanel";
 import Subtitle from "@/components/views/StoryView/components/card/Subtitle";
 import { getStaggerStyle } from "@/components/views/StoryView/utils/styles";
+import { useFittingCount } from "@/hooks/useFittingCount";
+import { useFormat } from "@/hooks/useFormat";
 import { CHAPTER_BG, type Chapter } from "@/types/chapters";
 
 interface RecordTag {
@@ -22,8 +24,7 @@ interface RecordTag {
 export interface RecordRow {
   key: string | number;
   name: ReactNode;
-  wins: number;
-  losses: number;
+  winRate: number;
   tag?: RecordTag;
   isHighlighted?: boolean;
 }
@@ -40,7 +41,7 @@ interface BaseProps {
   note?: ReactNode;
 }
 
-/** Several labeled groups of records under a title. */
+/** Several labeled groups of records under a title, each with as many rows as fit the card's height. */
 interface GroupedProps extends BaseProps {
   title: string;
   groups: RecordGroup[];
@@ -61,52 +62,39 @@ interface FigureProps extends BaseProps {
 
 type HeadToHeadLayoutProps = GroupedProps | FigureProps;
 
-interface RecordProps {
-  row: RecordRow;
-}
-
-function Record({ row }: RecordProps) {
-  return (
-    <span className="font-display text-display-xs font-extrabold whitespace-nowrap tabular-nums">
-      <FormattedMessage
-        id="StoryView.HeadToHeadLayout.record"
-        defaultMessage="{wins, number}–{losses, number}"
-        values={{ wins: row.wins, losses: row.losses }}
-      />
-    </span>
-  );
-}
-
-interface WinBarProps {
+interface WinRateProps {
   chapter: Chapter;
   row: RecordRow;
-  isDark?: boolean;
 }
 
-function WinBar({ chapter, row, isDark = false }: WinBarProps) {
-  const total = row.wins + row.losses;
-  const share = total > 0 ? row.wins / total : 0;
+function WinRate({ chapter, row }: WinRateProps) {
+  const { formatPercent } = useFormat();
 
   return (
-    <div className="flex items-center gap-2">
-      <span
+    <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2">
+        <span className="truncate text-lead/snug font-extrabold">
+          {row.name}
+        </span>
+        <span className="font-display text-lead/snug font-extrabold whitespace-nowrap tabular-nums">
+          <FormattedMessage
+            id="StoryView.HeadToHeadLayout.winRate"
+            defaultMessage="{share} wins"
+            values={{ share: formatPercent(row.winRate) }}
+          />
+        </span>
+      </div>
+      <div
         className={clsx(
-          "flex h-3 flex-1 overflow-hidden rounded-chip",
-          isDark ? "bg-paper/15" : "bg-ink/8",
+          "h-3 overflow-hidden rounded-chip",
+          row.isHighlighted ? "bg-paper/15" : "bg-ink/8",
         )}
       >
-        <span
+        <div
           className={clsx("h-full rounded-chip", CHAPTER_BG[chapter])}
-          style={{ width: `${share * 100}%` }}
+          style={{ width: `${row.winRate * 100}%` }}
         />
-      </span>
-      <span className="w-18 text-right text-chip/none font-extrabold">
-        <FormattedMessage
-          id="StoryView.HeadToHeadLayout.share"
-          defaultMessage="{share, number, ::percent} wins"
-          values={{ share }}
-        />
-      </span>
+      </div>
     </div>
   );
 }
@@ -124,23 +112,14 @@ function RecordRowView({ chapter, row, index }: RecordRowViewProps) {
 
   return (
     <div
-      className={clsx(
-        "relative flex animate-grow-in flex-col gap-2 rounded-row px-4 py-2",
-        tone,
-      )}
+      className={clsx("relative animate-grow-in rounded-row px-4 py-2", tone)}
       style={getStaggerStyle(2 + index)}
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <span className="truncate text-lead/snug font-extrabold">
-          {row.name}
-        </span>
-        <Record row={row} />
-      </div>
-      <WinBar chapter={chapter} row={row} isDark={row.isHighlighted} />
+      <WinRate chapter={chapter} row={row} />
       {row.tag && (
         <span
           className={clsx(
-            "absolute -top-3 left-20 rotate-[5deg] rounded-pill border-2 border-ink px-2 py-2 text-caption/none font-extrabold tracking-kicker text-ink uppercase",
+            "absolute -top-4 left-12 rotate-[5deg] rounded-pill border-2 border-ink px-2 py-1 text-caption/none font-extrabold tracking-kicker text-ink uppercase",
             row.tag.className,
           )}
         >
@@ -153,6 +132,13 @@ function RecordRowView({ chapter, row, index }: RecordRowViewProps) {
 
 export default function HeadToHeadLayout(props: HeadToHeadLayoutProps) {
   const { chapter, kicker, note } = props;
+
+  const groupsRef = useRef<HTMLDivElement>(null);
+  const shownCount = useFittingCount(
+    groupsRef,
+    Math.max(0, ...(props.groups ?? []).map((group) => group.rows.length)),
+  );
+
   if (props.title === undefined) {
     return (
       <CardShell chapter={chapter}>
@@ -166,15 +152,7 @@ export default function HeadToHeadLayout(props: HeadToHeadLayoutProps) {
           {props.rows.length > 0 && (
             <PaperPanel className="flex flex-col gap-4" animationOrder={3}>
               {props.rows.map((row) => (
-                <div key={row.key} className="flex flex-col gap-2">
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                    <span className="truncate text-lead/snug font-extrabold">
-                      {row.name}
-                    </span>
-                    <Record row={row} />
-                  </div>
-                  <WinBar chapter={chapter} row={row} />
-                </div>
+                <WinRate key={row.key} chapter={chapter} row={row} />
               ))}
             </PaperPanel>
           )}
@@ -186,7 +164,7 @@ export default function HeadToHeadLayout(props: HeadToHeadLayoutProps) {
   let index = 0;
 
   return (
-    <CardShell chapter={chapter}>
+    <CardShell chapter={chapter} ref={groupsRef}>
       <Kicker>{kicker}</Kicker>
       <CardHeader chapter={chapter} title={props.title} />
       {props.groups.map((group, groupIndex) => (
@@ -202,7 +180,7 @@ export default function HeadToHeadLayout(props: HeadToHeadLayoutProps) {
             {group.label}
           </h3>
           <div className="flex flex-col gap-3">
-            {group.rows.map((row) => (
+            {group.rows.slice(0, shownCount).map((row) => (
               <RecordRowView
                 key={row.key}
                 chapter={chapter}

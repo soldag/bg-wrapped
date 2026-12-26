@@ -78,7 +78,9 @@ export default function PlayerStep({
               detail={
                 <FormattedMessage
                   id="SelectionView.PlayerStep.plays"
-                  defaultMessage="{count, plural, one {# play} other {# plays}}"
+                  defaultMessage={
+                    "{count, plural, one {#\u00a0play} other {#\u00a0plays}}"
+                  }
                   values={{ count: playCount }}
                 />
               }

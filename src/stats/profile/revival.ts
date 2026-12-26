@@ -3,6 +3,9 @@ import { getSubjectPlays } from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 import { type IsoDate, diffDays, getYear } from "@/utils/date";
 
+/** Two years; a shorter break is nothing unusual. */
+const MIN_GAP_DAYS = 730;
+
 export interface Revival {
   gameId: number;
   gapDays: number;
@@ -11,7 +14,7 @@ export interface Revival {
   otherGames: number;
 }
 
-/** The game played again after the longest break, and how many games came in between. */
+/** The game played again after the longest break of two or more years, and how many games came in between. */
 export const computeRevival: StatFn<Revival> = (dataset, year, subjectId) => {
   const plays = getSubjectPlays(dataset, subjectId);
   // Plays are chronological, so later dates overwrite earlier ones.
@@ -44,7 +47,7 @@ export const computeRevival: StatFn<Revival> = (dataset, year, subjectId) => {
       (a, b) =>
         b.gapDays - a.gapDays || compareGames(dataset, a.gameId, b.gameId),
     );
-  if (!best) {
+  if (!best || best.gapDays < MIN_GAP_DAYS) {
     return null;
   }
 

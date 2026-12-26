@@ -187,6 +187,7 @@ describe("moneySpent", () => {
     });
     expect(computeMoneySpent(ds, 2026, ME)).toEqual({
       primary: { currency: "EUR", amount: 120 },
+      primaryCount: 1,
       others: [{ currency: "USD", amount: 45 }],
       pricedAcquisitions: 2,
       acquisitions: 3,
@@ -247,6 +248,31 @@ describe("buying habits", () => {
       ],
     });
     expect(computePatienceAward(ds, 2026, ME)).toBeNull();
+  });
+
+  it("counts the plays since the purchase, in later years too", () => {
+    const wished = owned(20, "Long wish", [
+      ["2025-01-01", 2002],
+      ["2026-06-30", 1],
+    ]);
+    const getAward = (...dates: string[]) =>
+      computePatienceAward(
+        createDataset({
+          games: [wished],
+          plays: dates.map((date) => createDuel(20, date, ME, 2)),
+        }),
+        2026,
+        ME,
+      );
+    expect(getAward()).toMatchObject({ playsSince: 0, wasPlayedBefore: false });
+    expect(getAward("2026-02-01")).toMatchObject({
+      playsSince: 0,
+      wasPlayedBefore: true,
+    });
+    expect(getAward("2026-02-01", "2026-06-30", "2027-01-01")).toMatchObject({
+      playsSince: 2,
+      wasPlayedBefore: true,
+    });
   });
 
   it("counts a wait of exactly 180 days", () => {
@@ -443,21 +469,42 @@ describe("shelf", () => {
     expect(computeShelfUtilization(ds, 2026, ME)!.owned).toBe(1);
   });
 
-  it("lists the shelf of shame", () => {
+  it("lists the shelf of shame, longest wait first", () => {
     const ds = createDataset({
       games: [
-        owned(10, "Shame", [["2026-02-01", 1]]),
+        owned(10, "Recent", [["2026-08-01", 1]]),
         owned(11, "Quick", [["2026-03-01", 1]]),
-        owned(12, "Slow", [["2026-03-01", 1]]),
+        owned(12, "Longest", [["2026-02-01", 1]]),
         owned(13, "Old", [["2020-01-01", 1]]),
+        // Unplayed as well, but gone again.
+        owned(14, "Sold", [
+          ["2026-03-01", 1],
+          ["2026-05-01", 128],
+        ]),
       ],
-      plays: [
-        { game: 11, date: "2026-03-03", players: [ME] },
-        { game: 12, date: "2026-05-01", players: [ME] },
-      ],
+      plays: [{ game: 11, date: "2026-03-03", players: [ME] }],
+      exportDate: "2026-09-01 21:00:00",
     });
     expect(computeShelfOfShame(ds, 2026, ME)).toEqual({
-      gameIds: [10],
+      games: [
+        { gameId: 12, days: 212 },
+        { gameId: 10, days: 31 },
+      ],
+      acquiredCount: 4,
+      playedCount: 1,
+      isPartial: true,
+    });
+  });
+
+  it("ignores plays after a past year", () => {
+    const ds = createDataset({
+      games: [TRACKED_BEFORE, owned(10, "Late", [["2025-12-01", 1]])],
+      plays: [{ game: 10, date: "2026-01-10", players: [ME] }],
+    });
+    expect(computeShelfOfShame(ds, 2025, ME)).toMatchObject({
+      games: [{ gameId: 10, days: 30 }],
+      playedCount: 0,
+      isPartial: false,
     });
   });
 });
@@ -540,6 +587,20 @@ describe("finallyPlayed", () => {
       acquired: "2023-06-04",
       days: 1043,
     });
+  });
+
+  it("needs a wait of at least a year", () => {
+    const createWithAcquisition = (date: string) =>
+      createDataset({
+        games: [owned(10, "Waiting", [[date, 1]])],
+        plays: [{ game: 10, date: "2026-04-12", players: [ME] }],
+      });
+    expect(
+      computeFinallyPlayed(createWithAcquisition("2025-04-13"), 2026, ME),
+    ).toBeNull();
+    expect(
+      computeFinallyPlayed(createWithAcquisition("2025-04-12"), 2026, ME),
+    ).not.toBeNull();
   });
 
   it("does not award a game played before it was acquired", () => {

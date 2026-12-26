@@ -237,7 +237,7 @@ describe("favoriteGame", () => {
         ...repeat(9, () => ({ game: 10, date: "2026-01-01", players: [ME] })),
         ...repeat(5, () => ({ game: 11, date: "2026-01-01", players: [ME] })),
         ...repeat(20, () => ({ game: 12, date: "2026-01-01", players: [ME] })),
-        ...repeat(30, () => ({ game: 13, date: "2026-01-01", players: [ME] })),
+        { game: 13, date: "2026-01-01", players: [ME] },
       ],
     });
     const result = computeFavoriteGame(ds, 2026, ME)!;
@@ -254,6 +254,25 @@ describe("favoriteGame", () => {
       plays: [{ game: 13, date: "2026-01-01", players: [ME] }],
     });
     expect(computeFavoriteGame(ds, 2026, ME)).toBeNull();
+  });
+
+  it("needs rated games for at least 75% of the plays", () => {
+    const createRatingDataset = (ratedPlays: number) =>
+      createDataset({
+        games: ratedGames,
+        plays: [
+          ...repeat(ratedPlays, () => ({
+            game: 10,
+            date: "2026-01-01",
+            players: [ME],
+          })),
+          { game: 13, date: "2026-01-01", players: [ME] },
+        ],
+      });
+    const enough = createRatingDataset(3);
+    expect(computeFavoriteGame(enough, 2026, ME)?.favorite.gameId).toBe(10);
+    const tooFew = createRatingDataset(2);
+    expect(computeFavoriteGame(tooFew, 2026, ME)).toBeNull();
   });
 
   it("is omitted for a co-player", () => {
@@ -408,29 +427,77 @@ describe("playStreak", () => {
 });
 
 describe("locations", () => {
-  it("ranks locations by plays, with their play days", () => {
+  const locations = [
+    { id: 1, name: "Spielkeller" },
+    { id: 2, name: "Café" },
+  ];
+
+  it("ranks locations by play time when durations are tracked", () => {
     const ds = createDataset({
       games: [createRawGame(10, "Amberfield")],
-      locations: [
-        { id: 1, name: "Spielkeller" },
-        { id: 2, name: "Café" },
-      ],
+      locations,
       plays: [
         ...repeat(3, () => ({
           game: 10,
           date: "2026-01-01",
           players: [ME],
           location: 1,
+          duration: 20,
         })),
-        { game: 10, date: "2026-01-02", players: [ME], location: 1 },
-        { game: 10, date: "2026-01-01", players: [ME], location: 2 },
-        { game: 10, date: "2026-01-01", players: [ME] },
+        {
+          game: 10,
+          date: "2026-01-02",
+          players: [ME],
+          location: 2,
+          duration: 240,
+        },
       ],
     });
-    expect(computeLocations(ds, 2026, ME)).toEqual([
-      { locationId: 1, plays: 4, days: 2 },
-      { locationId: 2, plays: 1, days: 1 },
-    ]);
+    expect(computeLocations(ds, 2026, ME)).toEqual({
+      ranking: [
+        { locationId: 2, plays: 1, minutes: 240, days: 1 },
+        { locationId: 1, plays: 3, minutes: 60, days: 1 },
+      ],
+      isByTime: true,
+    });
+  });
+
+  it("ranks locations by plays without durations", () => {
+    const ds = createDataset({
+      games: [createRawGame(10, "Amberfield")],
+      locations,
+      plays: [
+        ...repeat(3, () => ({
+          game: 10,
+          date: "2026-01-01",
+          players: [ME],
+          location: 1,
+          duration: 0,
+        })),
+        {
+          game: 10,
+          date: "2026-01-02",
+          players: [ME],
+          location: 1,
+          duration: 0,
+        },
+        {
+          game: 10,
+          date: "2026-01-01",
+          players: [ME],
+          location: 2,
+          duration: 240,
+        },
+        { game: 10, date: "2026-01-01", players: [ME], duration: 0 },
+      ],
+    });
+    expect(computeLocations(ds, 2026, ME)).toEqual({
+      ranking: [
+        { locationId: 1, plays: 4, minutes: 0, days: 2 },
+        { locationId: 2, plays: 1, minutes: 240, days: 1 },
+      ],
+      isByTime: false,
+    });
   });
 });
 
