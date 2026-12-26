@@ -5,7 +5,7 @@ import { getCoPlayerIds, getYearPlays } from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 
 const MIN_DECISIVE_PLAYS = 10;
-const LIST_SIZE = 3;
+const LIST_SIZE = 2;
 
 export interface RivalryRecord {
   playerId: number;

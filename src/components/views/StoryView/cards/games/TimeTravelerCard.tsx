@@ -8,7 +8,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.TimeTravelerCard.headline",
-  defaultMessage: "Your furthest trip back in time",
+  defaultMessage: "The oldest game on your table",
 });
 
 interface TimeTravelerCardProps {
@@ -39,7 +39,7 @@ export default function TimeTravelerCard({
       factLabel={
         <FormattedMessage
           id="StoryView.TimeTravelerCard.label"
-          defaultMessage="since its release"
+          defaultMessage="under its belt"
         />
       }
     />

@@ -18,12 +18,15 @@ const HEADLINE_MESSAGE = defineMessage<{ count: number }>({
 function getBusiestDayNote(
   day: BusiestDay,
   locationName: (id: number) => string,
+  gameName: (id: number) => string,
 ): ReactNode {
   if (day.newPeople >= MIN_NEW_PEOPLE) {
     return (
       <FormattedMessage
         id="StoryView.BusiestDayCard.newPeople"
-        defaultMessage="You met {count} of them for the first time that day."
+        defaultMessage={
+          "{count}\u00a0of them played with you for the first time that day."
+        }
         values={{ count: day.newPeople }}
       />
     );
@@ -39,14 +42,20 @@ function getBusiestDayNote(
     );
   }
 
-  if (day.plays < 2) {
-    return undefined;
+  if (day.gameId !== undefined) {
+    return (
+      <FormattedMessage
+        id="StoryView.BusiestDayCard.oneGame"
+        defaultMessage="Only «{game}» hit the table."
+        values={{ game: gameName(day.gameId) }}
+      />
+    );
   }
 
   return (
     <FormattedMessage
       id="StoryView.BusiestDayCard.variety"
-      defaultMessage="{games, plural, one {Always the same game: that must be love} other {# different games: it never got boring}}."
+      defaultMessage={"{games}\u00a0different games hit the table."}
       values={{ games: day.games }}
     />
   );
@@ -59,7 +68,7 @@ interface BusiestDayCardProps {
 export default function BusiestDayCard({ day }: BusiestDayCardProps) {
   const intl = useIntl();
   const { formatNumber, formatDate } = useFormat();
-  const { getLocationName } = useStory();
+  const { getLocationName, getGame } = useStory();
 
   return (
     <BigNumberLayout
@@ -75,7 +84,9 @@ export default function BusiestDayCard({ day }: BusiestDayCardProps) {
       subtitle={
         <FormattedMessage
           id="StoryView.BusiestDayCard.subtitle"
-          defaultMessage="That was on {date}, across {plays, plural, one {# play} other {# plays}}."
+          defaultMessage={
+            "That was on {date}, over {plays, plural, one {a single play} other {#\u00a0plays in total}}."
+          }
           values={{
             date: formatDate(day.date, {
               weekday: "long",
@@ -86,7 +97,7 @@ export default function BusiestDayCard({ day }: BusiestDayCardProps) {
           }}
         />
       }
-      note={getBusiestDayNote(day, getLocationName)}
+      note={getBusiestDayNote(day, getLocationName, (id) => getGame(id).name)}
     />
   );
 }

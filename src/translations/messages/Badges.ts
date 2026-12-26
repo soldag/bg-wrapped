@@ -72,17 +72,17 @@ export const BadgeConditions = defineMessages({
   [BadgeId.DiscoveryDuo]: {
     id: "Badges.discoveryDuo.condition",
     defaultMessage:
-      "Discover at least a quarter of your new games with one person.",
+      "Discover at least 5\u00a0new games and a quarter of all your new games with one person.",
   },
   [BadgeId.LateToTheParty]: {
     id: "Badges.lateToTheParty.condition",
     defaultMessage:
-      "Discover a game at least 2 years old and play it 3 times or more.",
+      "Play a game for the first time that is at least 5\u00a0years old.",
   },
   [BadgeId.FinallyPlayed]: {
     id: "Badges.finallyPlayed.condition",
     defaultMessage:
-      "First play one of your games at least half a year after buying it.",
+      "First play one of your games after owning it for at least a year.",
   },
   [BadgeId.SoreLoser]: {
     id: "Badges.soreLoser.condition",
@@ -109,7 +109,7 @@ export const BadgeConditions = defineMessages({
   },
   [BadgeId.PointHunter]: {
     id: "Badges.pointHunter.condition",
-    defaultMessage: "Score at least 100,000 points.",
+    defaultMessage: "Score at least 100,000\u00a0points.",
   },
   [BadgeId.PointMillionaire]: {
     id: "Badges.pointMillionaire.condition",
@@ -117,12 +117,12 @@ export const BadgeConditions = defineMessages({
   },
   [BadgeId.PhotoFinish]: {
     id: "Badges.photoFinish.condition",
-    defaultMessage: "Win at least 3 plays on a tiebreaker.",
+    defaultMessage: "Win at least 3\u00a0plays on a tiebreaker.",
   },
   [BadgeId.PatienceAward]: {
     id: "Badges.patienceAward.condition",
     defaultMessage:
-      "Buy a game that was on your wishlist for at least 6 months.",
+      "Get a game that was on your wishlist for at least 6\u00a0months.",
   },
   [BadgeId.Freeloader]: {
     id: "Badges.freeloader.condition",
@@ -134,6 +134,6 @@ export const BadgeConditions = defineMessages({
   },
   [BadgeId.DigitalNomad]: {
     id: "Badges.digitalNomad.condition",
-    defaultMessage: "Play at least 20 % of your plays online.",
+    defaultMessage: "Play at least 20\u00a0% of your plays online.",
   },
 });

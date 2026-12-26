@@ -9,7 +9,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.FinallyPlayedCard.headline",
-  defaultMessage: "After a long wait, finally on the table",
+  defaultMessage: "Better late than never",
 });
 
 interface FinallyPlayedCardProps {
@@ -33,7 +33,7 @@ export default function FinallyPlayedCard({
       kicker={
         <FormattedMessage
           id="StoryView.FinallyPlayedCard.kicker"
-          defaultMessage="Late first play"
+          defaultMessage="Long unplayed"
         />
       }
       game={getGame(featured.gameId)}
@@ -42,7 +42,7 @@ export default function FinallyPlayedCard({
         <FormattedMessage
           id="StoryView.FinallyPlayedCard.label"
           defaultMessage={
-            "{minimum, select, true {or more } other {}}from buying it to the first play"
+            "{minimum, select, true {or more } other {}}on the shelf before the first play"
           }
           values={{ minimum: featured.isMinimum }}
         />

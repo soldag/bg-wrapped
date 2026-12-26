@@ -11,16 +11,16 @@ const MAX_SEPARATE_COUNT = 8;
 
 const MESSAGES = defineMessages<{
   head: { count: number };
-  subtitle: { share: string; count: number };
+  subtitle: { share: string };
 }>({
   head: {
     id: "StoryView.PlayerCountsCard.head",
-    defaultMessage: "{count, plural, one {Solo} other {# players}}",
+    defaultMessage: "{count, plural, one {Solo} other {#\u00a0players}}",
   },
   subtitle: {
     id: "StoryView.PlayerCountsCard.subtitle",
     defaultMessage:
-      "{share} of your plays were {count, plural, =1 {solo} other {with # players}}, more than with any other player count.",
+      "That's how you played most often. It made up {share} of your plays.",
   },
 });
 
@@ -83,13 +83,12 @@ export default function PlayerCountsCard({
       kicker={
         <FormattedMessage
           id="StoryView.PlayerCountsCard.kicker"
-          defaultMessage="Player counts"
+          defaultMessage="Most common player count"
         />
       }
       head={intl.formatMessage(MESSAGES.head, { count: counts.mostCommon })}
       subtitle={intl.formatMessage(MESSAGES.subtitle, {
         share: formatPercent(mostCommonPlays / total),
-        count: counts.mostCommon,
       })}
       bars={bars}
       peakIndex={peakIndex}
@@ -103,7 +102,9 @@ export default function PlayerCountsCard({
         counts.largest.playerCount > 2 && (
           <FormattedMessage
             id="StoryView.PlayerCountsCard.note"
-            defaultMessage="Largest table: «{game}» with {count} players."
+            defaultMessage={
+              "Your largest group played «{game}» with {count}\u00a0players."
+            }
             values={{
               count: counts.largest.playerCount,
               game: getGame(counts.largest.gameId).name,

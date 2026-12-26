@@ -8,7 +8,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.MostSocialGameCard.headline",
-  defaultMessage: "Won over the most people",
+  defaultMessage: "No game had more co-players",
 });
 
 interface MostSocialGameCardProps {
@@ -37,8 +37,8 @@ export default function MostSocialGameCard({
       factLabel={
         <FormattedMessage
           id="StoryView.MostSocialGameCard.fact"
-          defaultMessage="{count, plural, one {person} other {people}} played it with you"
-          values={{ count: social.people }}
+          defaultMessage={"people played it with you over {plays}\u00a0plays"}
+          values={{ plays: social.plays }}
         />
       }
     />

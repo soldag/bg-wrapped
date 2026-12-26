@@ -233,16 +233,30 @@ describe("gamingAge", () => {
         createRawGame(11, "Mid", { bggYear: 2022 }),
         createRawGame(12, "New", { bggYear: 2025 }),
       ],
-      plays: [
-        { game: 10, date: "2026-01-01", players: [ME] },
-        { game: 11, date: "2026-01-01", players: [ME] },
-        { game: 12, date: "2026-01-01", players: [ME] },
-      ],
+      plays: repeat(12, (index) => ({
+        game: 10 + (index % 3),
+        date: "2026-01-01",
+        players: [ME],
+      })),
     });
     expect(computeGamingAge(ds, 2026, ME)).toEqual({
       age: 4,
       newReleaseShare: 1 / 3,
     });
+  });
+
+  it("needs ten plays and is never negative", () => {
+    const withPlays = (count: number) =>
+      createDataset({
+        games: [createRawGame(10, "Prototype", { bggYear: 2027 })],
+        plays: repeat(count, () => ({
+          game: 10,
+          date: "2026-01-01",
+          players: [ME],
+        })),
+      });
+    expect(computeGamingAge(withPlays(9), 2026, ME)).toBeNull();
+    expect(computeGamingAge(withPlays(10), 2026, ME)?.age).toBe(0);
   });
 
   it("does not count games played before logging as first plays", () => {
@@ -415,6 +429,19 @@ describe("outlier badges", () => {
     expect(computeRevival(ds, 2021, ME)).toBeNull();
   });
 
+  it("needs a break of at least two years for the revival", () => {
+    const playedOn = (previous: string) =>
+      createDataset({
+        games: [createRawGame(10, "Amberfield")],
+        plays: [
+          { game: 10, date: previous, players: [ME] },
+          { game: 10, date: "2026-03-10", players: [ME] },
+        ],
+      });
+    expect(computeRevival(playedOn("2024-03-11"), 2026, ME)).toBeNull();
+    expect(computeRevival(playedOn("2024-03-10"), 2026, ME)?.gapDays).toBe(730);
+  });
+
   it("finds the oldest release", () => {
     expect(computeTimeTraveler(ds, 2026, ME)).toEqual({
       oldest: { gameId: 11, releaseYear: 1475, years: 551 },
@@ -436,15 +463,32 @@ describe("outlier badges", () => {
     expect(at(2016)?.oldest.years).toBe(10);
   });
 
-  it("finds the marathon and the loyal game", () => {
+  it("finds the marathon", () => {
     expect(computeMarathon(ds, 2026, ME)).toMatchObject({
       gameId: 11,
       minutes: 240,
     });
-    expect(computeLoyal(ds, 2026, ME)).toEqual({
+  });
+
+  it("needs plays in at least six months for the loyal game", () => {
+    const createMonthlyDataset = (months: number) =>
+      createDataset({
+        games: [createRawGame(10, "Amberfield"), createRawGame(11, "Quizzle")],
+        plays: [
+          ...Array(months)
+            .keys()
+            .map((index) => createDuel(10, `2026-0${index + 1}-01`, ME, 2)),
+          // More plays, but all in one month.
+          ...Array(9)
+            .keys()
+            .map((index) => createDuel(11, `2026-01-0${index + 1}`, ME, 2)),
+        ],
+      });
+    expect(computeLoyal(createMonthlyDataset(5), 2026, ME)).toBeNull();
+    expect(computeLoyal(createMonthlyDataset(6), 2026, ME)).toEqual({
       gameId: 10,
-      months: 3,
-      plays: 3,
+      months: 6,
+      plays: 6,
     });
   });
 

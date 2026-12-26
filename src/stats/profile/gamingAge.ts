@@ -2,12 +2,15 @@ import { getMedian } from "@/data/ranking";
 import { getYearPlays } from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 
+/** With fewer plays, the age is not typical for the year. */
+const MIN_PLAYS = 10;
+
 export interface GamingAge {
   age: number;
   newReleaseShare: number;
 }
 
-/** How old the year's games were, by the median release year of the plays. */
+/** How old the year's games were, by the median release year of the plays, if there are enough. */
 export const computeGamingAge: StatFn<GamingAge> = (
   dataset,
   year,
@@ -16,7 +19,7 @@ export const computeGamingAge: StatFn<GamingAge> = (
   const plays = getYearPlays(dataset, year, subjectId).filter(
     (play) => dataset.games.get(play.gameId)!.releaseYear !== undefined,
   );
-  if (plays.length === 0) {
+  if (plays.length < MIN_PLAYS) {
     return null;
   }
 
@@ -29,7 +32,8 @@ export const computeGamingAge: StatFn<GamingAge> = (
     (play) => getReleaseYear(play.gameId) >= year - 1,
   ).length;
   return {
-    age: year - medianReleaseYear,
+    // Games can be played before their official release.
+    age: Math.max(0, year - medianReleaseYear),
     newReleaseShare: newReleases / plays.length,
   };
 };

@@ -20,7 +20,7 @@ Wishlist and preorder data SHALL NOT be shown as stats of their own (no counts o
 - **THEN** the net change is reported as −12
 
 ### Requirement: Money spent
-The system SHALL sum `PricePaid` of copies of games acquired in the year, grouped by currency. It SHALL show how many acquisitions had a price, and the most expensive acquisition in the primary currency (ties go to the earlier acquisition).
+The system SHALL sum `PricePaid` of copies of games acquired in the year, grouped by currency. It SHALL show how many acquisitions have no price, if any, and, in the primary currency, the average price per priced acquisition and the most expensive acquisition (ties go to the earlier acquisition).
 
 The primary currency SHALL be the currency used by the most priced copies in the entire dataset, regardless of acquisition date. Ties SHALL be broken by currency code in alphabetical order. The amount in the primary currency SHALL be shown prominently, and amounts in other currencies SHALL be listed secondarily.
 
@@ -30,7 +30,7 @@ The primary currency SHALL be the currency used by the most priced copies in the
 
 #### Scenario: Partial price coverage
 - **WHEN** 20 of 26 acquisitions have an EUR price totalling 612.40
-- **THEN** the system shows €612 spent, based on 20 of 26 games
+- **THEN** the system shows €612 spent, that the price is missing for 6 of 26 games, and an average of €31 per game
 
 ### Requirement: Acquisition date
 If a copy has an `AcquisitionDate`, it SHALL always be the acquisition date, taking precedence over the date the owned flag was set in collection history. If there is no `AcquisitionDate`, the date the owned flag was set SHALL be used. If a game was owned several times, `AcquisitionDate` SHALL replace the start of the most recent ownership interval, and earlier intervals keep their history dates. A game that is back in the collection within 7 days (a tunable constant) of leaving it SHALL count as owned throughout, as the departure was undone, e.g. a sale that fell through.
@@ -58,7 +58,7 @@ A game whose first history entry is the owned flag on the date of the first coll
 - **THEN** the acquisition date is 2026-05-23
 
 ### Requirement: Patience award
-For the year's acquisitions of base and standalone games that were previously wishlisted, the system SHALL report the game with the longest time from first wishlist date to acquisition. Time before the game's release SHALL NOT count: as only the release year is known, the wait SHALL start no earlier than December 31 of the release year. Waits shorter than 180 days SHALL NOT count; without a wait of at least 180 days, there is no Patience award.
+For the year's acquisitions of base and standalone games that were previously wishlisted, the system SHALL report the game with the longest time from first wishlist date to acquisition. Time before the game's release SHALL NOT count: as only the release year is known, the wait SHALL start no earlier than December 31 of the release year. Waits shorter than 180 days SHALL NOT count; without a wait of at least 180 days, there is no Patience award. It SHALL also report how often the user has played the game since the acquisition date, up to the export and not only in the year, and whether they played it before.
 
 #### Scenario: Longest wait
 - **WHEN** Starhollow was wishlisted 500 days before it was acquired, longer than any other game
@@ -102,7 +102,8 @@ For each of these acquisitions, the system SHALL compute the number of days from
 ### Requirement: Shelf of shame and shelf utilization
 Considering base and standalone games owned at the end of the selected year, or at the export date for a partial year, the system SHALL report:
 - shelf utilization: the share of those games played at least once in the year
-- the shelf of shame: those games acquired in the year that have no play by the end of the year
+- the shelf of shame: those games acquired in the year that have no play by the end of the year, with the days since their acquisition, longest first
+- how many base and standalone games were acquired in the year, including those that left again, and how many of them were played by the end of the year
 
 A game counts as played if it was played, including as an expansion, or has `previouslyPlayedAmount` greater than 0. When an acquisition date comes from the first collection-history entry and no `AcquisitionDate` is set, the system SHALL present the duration as a minimum ("2.9 years or more"), because that entry may be the date tracking started.
 
@@ -115,14 +116,14 @@ A game counts as played if it was played, including as an expansion, or has `pre
 - **THEN** durations since its acquisition are shown as minimums ("or more")
 
 ### Requirement: Finally played
-The system SHALL award "Finally played" to each base or standalone game whose first play ever falls in the selected year and is at least a configurable minimum time after its acquisition date (default 180 days). The game must have been owned at the time of its first play. The badge SHALL feature the game with the longest time from acquisition to first play, shown as a time span (see wrapped-presentation, Time spans). The minimum rule from Shelf of shame applies.
+The system SHALL award "Finally played" to each base or standalone game whose first play ever falls in the selected year and is at least a configurable minimum time after its acquisition date (default 365 days). The game must have been owned at the time of its first play. The badge SHALL feature the game with the longest time from acquisition to first play, shown as a time span (see wrapped-presentation, Time spans). The minimum rule from Shelf of shame applies.
 
 #### Scenario: Long wait
 - **WHEN** The Lantern in the Fog was acquired on 2023-06-04 and first played on 2026-04-12
 - **THEN** it is featured as Finally played after 1,043 days, shown as "2.9 years"
 
 #### Scenario: Below minimum
-- **WHEN** a game was acquired 60 days before its first play in the year
+- **WHEN** a game was acquired 200 days before its first play in the year
 - **THEN** it does not receive the Finally played badge
 
 #### Scenario: Played elsewhere before

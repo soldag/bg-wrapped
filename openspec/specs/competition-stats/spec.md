@@ -50,7 +50,7 @@ The system SHALL report the user's competitive win rate and co-op success rate s
 - **THEN** The Towers of Avalora is reported with the competitive rate and Drift with the co-op rate; ties go to the game with more plays, then by name, and only a competitive rate above 50% or a co-op rate below 50% is reported
 
 ### Requirement: Streaks
-In chronological order (see data-import), the system SHALL report the longest win streak over competitive and co-op plays alike, with dates; plays of several players that all players won (mostly co-op games without the co-op flag) count as wins here, though they stay undecided elsewhere. The win streak SHALL include the play that ended it, if one followed within the year: its game, whether it was co-op, and its non-anonymous winners other than the user.
+In chronological order (see data-import), the system SHALL report the longest win streak over competitive and co-op plays alike, with dates; plays of several players that all players won (mostly co-op games without the co-op flag) count as wins here, though they stay undecided elsewhere. The win streak SHALL include the play that ended it, if one followed within the year: its game, whether it was a co-op play with other players, and its non-anonymous winners other than the user.
 
 The streak SHALL include the game of each of its plays, in order. Only plays within the selected year SHALL count toward a streak.
 
@@ -60,7 +60,7 @@ The streak SHALL include the game of each of its plays, in order. Only plays wit
 
 ### Requirement: Photo finish
 Considering only competitive plays where all players have numeric scores, the system SHALL report the number of **tiebreaker wins**: plays where the user is a winner and a non-winning player has the same score. The stat SHALL be omitted when there are no tiebreaker wins in the year. It SHALL also report:
-- the 3 most recent tiebreaker wins, most recent first, each with game, date, score and the tied non-anonymous players who lost
+- the 5 most recent tiebreaker wins, most recent first, each with game, date, score and the tied non-anonymous players who lost
 - the number of **tiebreaker losses**: plays where the user is not a winner and a winner has the same score as the user
 - the non-anonymous player who won the most tiebreaker losses against the user, if they won at least 2; ties go by name
 
@@ -85,7 +85,7 @@ For plays with numeric scores in games that are not flagged `noPoints`, the syst
 - **THEN** the raw total is shown together with High Rollers as its main source
 
 ### Requirement: Personal bests
-The system SHALL report the user's **new personal bests**: games where the user's best numeric score in the selected year beats their best score in all earlier years, with at least 3 (a tunable constant) earlier scored plays. Games first played in the year SHALL NOT count, as there is no earlier score to beat. The system SHALL report their number and up to 3 of them with the new best and the date it was first reached, the previous best and the number of earlier scored plays, most earlier plays first; ties go by name. For each, it SHALL also report how many plays it took to break the record: the scored plays from the last one that reached the previous best up to the first one that beat it, that one included.
+The system SHALL report the user's **new personal bests**: games where the user's best numeric score in the selected year beats their best score in all earlier years, with at least 3 (a tunable constant) earlier scored plays. Games first played in the year SHALL NOT count, as there is no earlier score to beat. The system SHALL report the number of these games, the number of **broken records** in them (every play that beat the record standing at the time, so one game can count several times) and up to 5 of the games with the new best and the date it was first reached, the previous best with the year it was first reached and the number of earlier scored plays, most earlier plays first; ties go by name. For each, it SHALL also report how many plays it took to break the record: the scored plays from the last one that reached the previous best up to the first one that beat it, that one included.
 
 #### Scenario: Record after many plays
 - **WHEN** the user scored 118 in Silk Caravan in 2026 after 12 earlier scored plays with a best of 104
@@ -93,7 +93,7 @@ The system SHALL report the user's **new personal bests**: games where the user'
 
 #### Scenario: Plays to break the record
 - **WHEN** the user last scored their old best of 50 in Amberfield in the 4th of 5 earlier plays, then scored 45, 55 and 70 in 2026
-- **THEN** the new best is 70, and it took 3 plays to break the record: the 5th earlier play, the 45 and the 55
+- **THEN** the new best is 70, 2 records were broken (55 and 70), and it took 3 plays to break the first: the 5th earlier play, the 45 and the 55
 
 #### Scenario: Too few earlier plays
 - **WHEN** the user's only earlier play of Hidden Bar scored 90 and they scored 240 in 2026

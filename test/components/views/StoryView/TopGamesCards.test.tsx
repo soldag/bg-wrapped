@@ -10,7 +10,11 @@ import { ME, createDataset, createRawGame } from "@test/helpers/fixtures";
 import { renderWithIntl } from "@test/helpers/renderWithIntl";
 
 const ds = createDataset({
-  games: [createRawGame(10, "Quizzle"), createRawGame(11, "Storm Island")],
+  games: [
+    createRawGame(10, "Quizzle"),
+    createRawGame(11, "Storm Island"),
+    createRawGame(12, "Drift"),
+  ],
   plays: [{ game: 10, date: "2026-01-01", players: [ME] }],
 });
 
@@ -43,8 +47,45 @@ describe("TopGamesCard", () => {
       />,
     );
     expect(
-      screen.getByText("Your top 2 make up 25% of all your plays."),
+      screen.getByText("Together, these 2 games make up 25% of your plays."),
     ).toBeInTheDocument();
+  });
+
+  it("notes the share of only the games that fit the card", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetParent", "get").mockReturnValue(
+      null,
+    );
+    // Too tall with 3 rows.
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
+      () => (screen.queryByText("Drift") ? 1 : 0),
+    );
+    renderInStory(
+      <TopGamesCard
+        games={[
+          { gameId: 10, plays: 30 },
+          { gameId: 11, plays: 10 },
+          { gameId: 12, plays: 10 },
+        ]}
+        totalPlays={160}
+      />,
+    );
+    expect(
+      screen.getByText("Together, these 2 games make up 25% of your plays."),
+    ).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it("has no note when the share rounds to 100%", () => {
+    renderInStory(
+      <TopGamesCard
+        games={[
+          { gameId: 10, plays: 300 },
+          { gameId: 11, plays: 99 },
+        ]}
+        totalPlays={400}
+      />,
+    );
+    expect(screen.queryByText(/make up/)).not.toBeInTheDocument();
   });
 });
 
@@ -63,6 +104,8 @@ describe("TopGamesByTimeCard", () => {
         /^«Storm Island» took 3\.5\shours per play on average\.$/,
       ),
     ).toBeInTheDocument();
+    expect(screen.getByText("in 30 plays")).toBeInTheDocument();
+    expect(screen.getByText("in 3 plays")).toBeInTheDocument();
   });
 
   it("gives short averages in minutes", () => {

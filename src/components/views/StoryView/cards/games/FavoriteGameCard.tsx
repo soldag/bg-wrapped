@@ -6,9 +6,12 @@ import { useFormat } from "@/hooks/useFormat";
 import type { FavoriteGame } from "@/stats/play/favoriteGame";
 import { Chapter } from "@/types/chapters";
 
+/** BG Stats rates like BoardGameGeek, from 1 to 10. */
+const MAX_RATING = 10;
+
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.FavoriteGameCard.headline",
-  defaultMessage: "This game is your number one",
+  defaultMessage: "Your personal game of the year",
 });
 
 interface FavoriteGameCardProps {
@@ -18,7 +21,7 @@ interface FavoriteGameCardProps {
 export default function FavoriteGameCard({ favorite }: FavoriteGameCardProps) {
   const intl = useIntl();
   const { formatNumber } = useFormat();
-  const { getGame } = useStory();
+  const { getGame, stats } = useStory();
 
   return (
     <FeaturedGameLayout
@@ -34,10 +37,13 @@ export default function FavoriteGameCard({ favorite }: FavoriteGameCardProps) {
       note={
         <FormattedMessage
           id="StoryView.FavoriteGameCard.note"
-          defaultMessage="With {rating} {count, plural, one {point} other {points}}, it is your highest rated game this year."
+          defaultMessage={
+            "Of all the games you played in {year}, you rated it highest, with {rating} out of {max}\u00a0stars."
+          }
           values={{
             rating: formatNumber(favorite.favorite.rating, 1),
-            count: favorite.favorite.rating,
+            max: MAX_RATING,
+            year: stats.year,
           }}
         />
       }

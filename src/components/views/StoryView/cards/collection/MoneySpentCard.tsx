@@ -8,7 +8,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.MoneySpentCard.headline",
-  defaultMessage: "spent on new games",
+  defaultMessage: "went into new games",
 });
 
 interface MoneySpentCardProps {
@@ -38,8 +38,15 @@ export default function MoneySpentCard({ money }: MoneySpentCardProps) {
       note={
         <FormattedMessage
           id="StoryView.MoneySpentCard.note"
-          defaultMessage="You dug deepest into your pockets for «{game}»: {price}."
+          defaultMessage={
+            "They averaged {average}\u00a0each, and «{game}» was the priciest at {price}."
+          }
           values={{
+            average: formatMoney(
+              money.primary.amount / money.primaryCount,
+              money.primary.currency,
+              0,
+            ),
             game: getGame(money.mostExpensive.gameId).name,
             price: formatMoney(
               money.mostExpensive.amount,
@@ -53,25 +60,26 @@ export default function MoneySpentCard({ money }: MoneySpentCardProps) {
         (money.pricedAcquisitions < money.acquisitions ||
           others.length > 0) && (
           <>
-            {money.pricedAcquisitions < money.acquisitions && (
-              <FormattedMessage
-                id="StoryView.MoneySpentCard.coverage"
-                defaultMessage="Based on {priced} of {total} purchases with a price."
-                values={{
-                  priced: money.pricedAcquisitions,
-                  total: money.acquisitions,
-                }}
-              />
-            )}
             {others.length > 0 && (
               <>
-                {" "}
                 <FormattedMessage
                   id="StoryView.MoneySpentCard.others"
                   defaultMessage="Plus {amounts}."
                   values={{ amounts: intl.formatList(others) }}
-                />
+                />{" "}
               </>
+            )}
+            {money.pricedAcquisitions < money.acquisitions && (
+              <FormattedMessage
+                id="StoryView.MoneySpentCard.coverage"
+                defaultMessage={
+                  "The price is missing for {missing, number}\u00a0of {total}\u00a0new games."
+                }
+                values={{
+                  missing: money.acquisitions - money.pricedAcquisitions,
+                  total: money.acquisitions,
+                }}
+              />
             )}
           </>
         )

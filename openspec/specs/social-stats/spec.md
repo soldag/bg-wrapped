@@ -7,7 +7,7 @@ Computes the people side of the year in review: who the user played with, who th
 ## Requirements
 
 ### Requirement: Top co-players
-The system SHALL rank other non-anonymous players by the tracked play time shared with the user in the year, and report the number of distinct co-players. When the user doesn't usually track durations (see the duration-tracking requirement in play-stats), it SHALL rank them by the number of shared plays instead.
+The system SHALL rank other non-anonymous players by the tracked play time shared with the user in the year, and report the number of distinct co-players and how many of them shared plays with the user on at least 10 days (a tunable constant). When the user doesn't usually track durations (see the duration-tracking requirement in play-stats), it SHALL rank them by the number of shared plays instead. It SHALL also report the game played most often with the top co-player, but only with at least 3 (a tunable constant) shared plays of it.
 
 #### Scenario: Top co-player by time
 - **WHEN** Vera shares 20 plays and 50 hours with the user, and Ida 45 plays and 30 hours
@@ -18,35 +18,47 @@ The system SHALL rank other non-anonymous players by the tracked play time share
 - **THEN** Nora is reported as the top co-player with 210 plays
 
 ### Requirement: New people
-The system SHALL count non-anonymous co-players whose first shared play with the user falls in the selected year.
+The system SHALL count non-anonymous co-players whose first shared play with the user falls in the selected year. It SHALL also report how many of them played with the user again later in the year. Plays on consecutive days SHALL count as one meeting, because a game night can end after midnight. Without plays before the selected year, there SHALL be no result, because everyone would count as new.
 
 #### Scenario: New person
 - **WHEN** a player first appears in the user's plays on 2026-08-15
 - **THEN** that player counts as a new person for 2026 and not for 2025
 
+#### Scenario: Game night past midnight
+- **WHEN** the user's only shared plays with a new person are on 2026-08-15 and 2026-08-16
+- **THEN** that person did not play with the user again
+
+#### Scenario: First year of logging
+- **WHEN** the user's first logged play is on 2026-02-01
+- **THEN** there are no new people and no new acquaintance for 2026
+
 ### Requirement: New acquaintance
-Of the non-anonymous co-players whose first shared play with the user falls in the selected year, the system SHALL feature the one with the most shared plays in the year, but only with more than 10 (a tunable constant) shared plays. Ties SHALL be broken by name. It SHALL report the date of the first shared play.
+Of the non-anonymous co-players whose first shared play with the user falls in the selected year, the system SHALL feature the one with the most shared plays in the year, but only with more than 10 (a tunable constant) shared plays and if they played together again later in the year (see New people). Ties SHALL be broken by name. It SHALL report the date of the first shared play. Without plays before the selected year, there SHALL be no new acquaintance.
 
 #### Scenario: Not enough plays
 - **WHEN** the person met this year with the most shared plays has 5
 - **THEN** there is no new acquaintance
 
+#### Scenario: A single weekend
+- **WHEN** all 12 shared plays with a person met this year are on a Saturday and the Sunday after it
+- **THEN** that person is not the new acquaintance
+
 ### Requirement: Discovery partner
-The system SHALL feature the non-anonymous co-player with the most distinct games that were new to both them and the user in the selected year, first played together in the same play (see play-stats, New-to-me games). Ties SHALL be broken by name. Fewer than 2 (a tunable constant) such games, or less than 25% (a tunable constant) of the user's new-to-me games in the year, SHALL yield no discovery partner. A discovery partner SHALL award the "Discovery duo" badge.
+The system SHALL feature the non-anonymous co-player with the most distinct games that were new to both them and the user in the selected year, first played together in the same play (see play-stats, New-to-me games). Ties SHALL be broken by name. Fewer than 5 (a tunable constant) such games, or less than 25% (a tunable constant) of the user's new-to-me games in the year, SHALL yield no discovery partner. A discovery partner SHALL award the "Discovery duo" badge.
 
 #### Scenario: Discovering games together
 - **WHEN** Nora and the user were both new to 15 games in shared plays, more than with anyone else
 - **THEN** Nora is the discovery partner with 15 games
 
 ### Requirement: Busiest day
-The system SHALL report the day of the selected year on which the user played with the most distinct non-anonymous co-players, with that number and the day's play count. Ties SHALL go to the earlier day. Fewer than 3 (a tunable constant) people SHALL yield no busiest day.
+The system SHALL report the day of the selected year on which the user played with the most distinct non-anonymous co-players, with that number and the day's play count. Ties SHALL go to the earlier day. Fewer than 3 (a tunable constant) people SHALL yield no busiest day. It SHALL also report how many of the people the user first played with on that day; without plays before the selected year, this SHALL be 0, because everyone would count as new.
 
 #### Scenario: Busiest day
 - **WHEN** the user played 6 plays with 12 different people on 2026-06-20, more than on any other day
 - **THEN** 2026-06-20 is the busiest day with 12 people and 6 plays
 
 ### Requirement: Most social game
-The system SHALL report the game the user played with the most distinct non-anonymous co-players in the selected year. Ties SHALL be broken by name. Fewer than 3 (a tunable constant) people SHALL yield no most social game.
+Among the games with at least 5 (a tunable constant) plays in the selected year, the system SHALL report the one the user played with the most distinct non-anonymous co-players, with that number and its plays. Ties SHALL be broken by name. Fewer than 3 (a tunable constant) people SHALL yield no most social game.
 
 #### Scenario: Most social game
 - **WHEN** the user played Echo with 11 different people, more than any other game
@@ -55,7 +67,7 @@ The system SHALL report the game the user played with the most distinct non-anon
 ### Requirement: Rivalry report card
 For each non-anonymous co-player, the system SHALL compute a head-to-head record over the year's competitive plays (as defined in competition-stats) in which exactly one of the user and that player is a winner. Only players with at least 10 such plays SHALL be shown.
 
-The report card SHALL show two separate lists instead of mixing them: up to 3 players the user usually beats (win rate above 50%, best first) and up to 3 players the user usually loses to (below 50%, worst first). Players at exactly 50% are in neither list. The system SHALL highlight the head of each list:
+The report card SHALL show two separate lists instead of mixing them: up to 2 players the user usually beats (win rate above 50%, best first) and up to 2 players the user usually loses to (below 50%, worst first). Players at exactly 50% are in neither list. The system SHALL highlight the head of each list:
 - the **nemesis**: the first player the user usually loses to, i.e. the lowest user win rate below 50%
 - the **favorite victim**: the first player the user usually beats, i.e. the highest user win rate above 50%
 
@@ -75,7 +87,7 @@ It SHALL report the player and the previous year's record, or nothing if none ap
 
 #### Scenario: Nemesis turned around
 - **WHEN** Oskar is the nemesis with 4–12 and the user's record against him the year before was 13–7
-- **THEN** the report card notes that the user still beat Oskar 13–7 the year before
+- **THEN** the report card notes that the user still won 65% of the plays against Oskar the year before
 
 #### Scenario: Below threshold
 - **WHEN** the user has only 6 decisive plays against a player

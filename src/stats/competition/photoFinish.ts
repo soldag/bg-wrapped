@@ -7,7 +7,7 @@ import type { StatFn } from "@/stats/types";
 import type { IsoDate } from "@/utils/date";
 
 const BADGE_MIN_WINS = 3;
-const LISTED_WINS = 3;
+const LISTED_WINS = 5;
 
 export interface TiebreakerWin {
   gameId: number;

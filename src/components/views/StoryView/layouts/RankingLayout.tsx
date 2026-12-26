@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import CardFooter from "@/components/views/StoryView/components/card/CardFooter";
 import CardHeader from "@/components/views/StoryView/components/card/CardHeader";
@@ -10,11 +10,8 @@ import ListRow, {
   type ListEntry,
 } from "@/components/views/StoryView/components/card/ListRow";
 import MoreRow from "@/components/views/StoryView/components/card/MoreRow";
-import {
-  MoreKind,
-  ThumbnailVariant,
-} from "@/components/views/StoryView/utils/enums";
 import { getStaggerStyle } from "@/components/views/StoryView/utils/styles";
+import { useFittingCount } from "@/hooks/useFittingCount";
 import type { BadgeId } from "@/types/badges";
 import { CHAPTER_TEXT, type Chapter } from "@/types/chapters";
 
@@ -25,29 +22,32 @@ interface RankingLayoutProps {
   kicker: ReactNode;
   headline: string;
   rows: ListEntry[];
+  /** How many games `rows` leaves out; undefined shows no "+ N more games" row. */
   more?: number;
-  moreKind?: MoreKind;
-  note?: ReactNode;
+  /** A function gets the number of rows that fit, for facts about exactly those. */
+  note?: ReactNode | ((shownCount: number) => ReactNode);
   badge?: BadgeId;
 }
 
+/** A ranked list with as many of the rows, up to 5, as fit the card's height. */
 export default function RankingLayout({
   chapter,
   kicker,
   headline,
   rows,
-  more = 0,
-  moreKind,
+  more,
   note,
   badge,
 }: RankingLayoutProps) {
-  // The "+ N more" row replaces the last entry, so lists fit the card.
-  const shown = rows.slice(0, more > 0 ? MAX_ROWS - 1 : MAX_ROWS);
-  const hidden = more > 0 ? more + rows.length - shown.length : 0;
+  const ref = useRef<HTMLDivElement>(null);
+  const shownCount = useFittingCount(ref, Math.min(rows.length, MAX_ROWS));
+
+  const shown = rows.slice(0, shownCount);
+  const hidden = more === undefined ? 0 : more + rows.length - shownCount;
   const [top, ...rest] = shown;
 
   return (
-    <CardShell chapter={chapter}>
+    <CardShell chapter={chapter} ref={ref}>
       <Kicker>{kicker}</Kicker>
       <CardHeader chapter={chapter} badge={badge} title={headline} />
       {top && (
@@ -61,8 +61,8 @@ export default function RankingLayout({
           {top.game && (
             <GameThumbnail
               game={top.game}
+              chapter={chapter}
               className="size-16 text-display-xs"
-              variant={ThumbnailVariant.Outlined}
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -98,19 +98,15 @@ export default function RankingLayout({
           className="origin-left animate-grow-in"
           style={getStaggerStyle(index + 2)}
         >
-          <ListRow rank={index + 2} {...row} />
+          <ListRow chapter={chapter} rank={index + 2} {...row} />
         </div>
       ))}
       {hidden > 0 && (
-        <MoreRow
-          count={hidden}
-          animationOrder={shown.length + 1}
-          kind={moreKind}
-        />
+        <MoreRow count={hidden} animationOrder={shown.length + 1} />
       )}
       <div className="flex-1" />
       <CardFooter
-        note={note}
+        note={typeof note === "function" ? note(shownCount) : note}
         noteAnimationOrder={shown.length + (hidden > 0 ? 2 : 1)}
       />
     </CardShell>

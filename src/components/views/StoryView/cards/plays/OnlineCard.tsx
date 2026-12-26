@@ -12,7 +12,7 @@ import { toHours } from "@/utils/hours";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.OnlineCard.headline",
-  defaultMessage: "of your plays happened online",
+  defaultMessage: "of your plays were online",
 });
 
 interface OnlineCardProps {
@@ -51,7 +51,7 @@ export default function OnlineCard({
       kicker={
         <FormattedMessage
           id="StoryView.OnlineCard.kicker"
-          defaultMessage="Online play"
+          defaultMessage="Online plays"
         />
       }
       value={formatPercent(online.share)}
@@ -60,13 +60,17 @@ export default function OnlineCard({
         online.minutes === undefined || online.minutesShare === undefined ? (
           <FormattedMessage
             id="StoryView.OnlineCard.subtitleWithoutTime"
-            defaultMessage="That's {count, plural, one {# play} other {# plays}} this year."
+            defaultMessage={
+              "{count, plural, one {That was #\u00a0play} other {Those were #\u00a0plays}} in total."
+            }
             values={{ count: online.plays }}
           />
         ) : (
           <FormattedMessage
             id="StoryView.OnlineCard.subtitle"
-            defaultMessage="{count, plural, one {That play took} other {Those # plays took}} {hours, plural, one {{time} hour} other {{time} hours}}, which is <hl>{share}</hl> of your play time."
+            defaultMessage={
+              "{count, plural, one {That play took} other {Together, those #\u00a0plays took}} {hours, plural, one {{time}\u00a0hour} other {{time}\u00a0hours}}. That's <hl>{share}</hl> of your play time."
+            }
             values={{
               count: online.plays,
               hours: toHours(online.minutes),
@@ -80,7 +84,9 @@ export default function OnlineCard({
       note={
         <FormattedMessage
           id="StoryView.OnlineCard.note"
-          defaultMessage={"Most played online: «{game}» ({count}×)."}
+          defaultMessage={
+            "Online, you played «{game}» the most, {count, plural, one {once} other {#\u00a0times}} in total."
+          }
           values={{ game: getGame(topGame.gameId).name, count: topGame.plays }}
         />
       }

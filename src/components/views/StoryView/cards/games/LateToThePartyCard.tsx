@@ -9,7 +9,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.LateToThePartyCard.headline",
-  defaultMessage: "Better late than never",
+  defaultMessage: "You finally got around to this game",
 });
 
 interface LateToThePartyCardProps {
@@ -40,7 +40,7 @@ export default function LateToThePartyCard({ late }: LateToThePartyCardProps) {
       factLabel={
         <FormattedMessage
           id="StoryView.LateToThePartyCard.label"
-          defaultMessage="{count, plural, one {year} other {years}} it took you to discover this game"
+          defaultMessage="{count, plural, one {year} other {years}} after its release, you played it for the first time"
           values={{ count: yearsLate }}
         />
       }

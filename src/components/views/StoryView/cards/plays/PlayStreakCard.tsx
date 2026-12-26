@@ -25,7 +25,7 @@ export default function PlayStreakCard({ streak }: PlayStreakCardProps) {
       kicker={
         <FormattedMessage
           id="StoryView.PlayStreakCard.kicker"
-          defaultMessage="Play streak"
+          defaultMessage="Longest play streak"
         />
       }
       length={streak.streak.days}
@@ -42,7 +42,9 @@ export default function PlayStreakCard({ streak }: PlayStreakCardProps) {
         streak.gap && (
           <FormattedMessage
             id="StoryView.PlayStreakCard.gap"
-            defaultMessage="Longest dry spell: {count, plural, one {# day} other {# days}}."
+            defaultMessage={
+              "Your longest break from gaming lasted {count, plural, one {a day} other {#\u00a0days}}."
+            }
             values={{ count: streak.gap.days }}
           />
         )

@@ -14,6 +14,8 @@ interface GamePrice {
 
 export interface MoneySpent {
   primary: Price;
+  /** Acquisitions priced in the primary currency. */
+  primaryCount: number;
   others: Price[];
   pricedAcquisitions: number;
   acquisitions: number;
@@ -47,15 +49,18 @@ export const computeMoneySpent: StatFn<MoneySpent> = (
     mainCurrency && totals.has(mainCurrency)
       ? mainCurrency
       : [...totals.keys()].toSorted()[0];
+  const primaryGames = pricedGames.filter(
+    ({ price }) => price.currency === primaryCode,
+  );
   // Ties go to the earlier acquisition.
-  const [mostExpensive] = pricedGames
-    .filter(({ price }) => price.currency === primaryCode)
+  const [mostExpensive] = primaryGames
     .toSorted(
       (a, b) => b.price.amount - a.price.amount || diffDays(b.date, a.date),
     )
     .map(({ gameId, price }): GamePrice => ({ gameId, amount: price.amount }));
   return {
     primary: { currency: primaryCode, amount: totals.get(primaryCode)! },
+    primaryCount: primaryGames.length,
     others: totals
       .entries()
       .filter(([currency]) => currency !== primaryCode)

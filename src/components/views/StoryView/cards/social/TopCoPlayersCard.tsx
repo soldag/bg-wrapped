@@ -3,7 +3,6 @@ import { FormattedMessage, defineMessage, useIntl } from "react-intl";
 import type { ListEntry } from "@/components/views/StoryView/components/card/ListRow";
 import { useStory } from "@/components/views/StoryView/contexts/StoryContext";
 import RankingLayout from "@/components/views/StoryView/layouts/RankingLayout";
-import { MoreKind } from "@/components/views/StoryView/utils/enums";
 import { useFormat } from "@/hooks/useFormat";
 import type { CoPlayer, CoPlayers } from "@/stats/social/coPlayers";
 import { Units } from "@/translations/messages/Units";
@@ -13,7 +12,7 @@ const MAX_ROWS = 5;
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.TopCoPlayersCard.headline",
-  defaultMessage: "The people you played with most",
+  defaultMessage: "These people joined you the most",
 });
 
 interface TopCoPlayersCardProps {
@@ -44,11 +43,7 @@ export default function TopCoPlayersCard({ coPlayers }: TopCoPlayersCardProps) {
       key: entry.playerId,
       title,
       detail: (
-        <FormattedMessage
-          id="StoryView.TopCoPlayersCard.playsDetail"
-          defaultMessage="in {count, plural, one {# play} other {# plays}}"
-          values={{ count: entry.plays }}
-        />
+        <FormattedMessage {...Units.inPlays} values={{ count: entry.plays }} />
       ),
       value: formatHours(entry.minutes),
       unit: formatHoursUnit(entry.minutes, "long"),
@@ -61,15 +56,19 @@ export default function TopCoPlayersCard({ coPlayers }: TopCoPlayersCardProps) {
     coPlayers.outweighedThroughPlace !== undefined ? (
       <FormattedMessage
         id="StoryView.TopCoPlayersCard.noteBeats"
-        defaultMessage="You spent more time with {name} than with places 2 to {place} combined."
+        defaultMessage={
+          "You played longer with {name} than with places 2\u00a0to {place} combined."
+        }
         values={{ name: topName, place: coPlayers.outweighedThroughPlace }}
       />
     ) : (
-      <FormattedMessage
-        id="StoryView.TopCoPlayersCard.noteTopGame"
-        defaultMessage="With {name}, you played «{game}» the most."
-        values={{ name: topName, game: getGame(coPlayers.topGameId).name }}
-      />
+      coPlayers.topGameId !== undefined && (
+        <FormattedMessage
+          id="StoryView.TopCoPlayersCard.noteTopGame"
+          defaultMessage="With {name}, «{game}» hit the table most often."
+          values={{ name: topName, game: getGame(coPlayers.topGameId).name }}
+        />
+      )
     );
 
   return (
@@ -83,8 +82,6 @@ export default function TopCoPlayersCard({ coPlayers }: TopCoPlayersCardProps) {
       chapter={Chapter.Social}
       headline={intl.formatMessage(HEADLINE_MESSAGE)}
       rows={rows.map(toRow)}
-      more={coPlayers.distinct - rows.length}
-      moreKind={MoreKind.Person}
       note={note}
     />
   );

@@ -30,27 +30,27 @@ const MESSAGES = defineMessages<Record<ComparisonId, ComparisonValues>>({
   workWeeks: {
     id: "StoryView.HoursCard.compare.workWeeks",
     defaultMessage:
-      "That's {days, plural, one {# full day} other {# full days}}, or {count, plural, one {a 40-hour work week} other {# 40-hour work weeks}}.",
+      "That's {days, plural, one {#\u00a0full day} other {#\u00a0full days}}, or {count, plural, one {a work week of 40\u00a0hours} other {#\u00a0work weeks of 40\u00a0hours each}}.",
   },
   lotr: {
     id: "StoryView.HoursCard.compare.lotr",
     defaultMessage:
-      "That's {days, plural, one {# full day} other {# full days}}, enough to watch the extended Lord of the Rings trilogy {count, plural, one {once} other {# times}}.",
+      "That's {days, plural, one {#\u00a0full day} other {#\u00a0full days}}, enough to watch the extended Lord of the Rings trilogy {count, plural, one {once} other {#\u00a0times}}.",
   },
   nights: {
     id: "StoryView.HoursCard.compare.nights",
     defaultMessage:
-      "That's {days, plural, one {# full day} other {# full days}}, or {count, plural, one {a night} other {# nights}} of eight hours' sleep.",
+      "That's {days, plural, one {#\u00a0full day} other {#\u00a0full days}}, or {count, plural, one {a night} other {#\u00a0nights}} of eight hours' sleep.",
   },
   iss: {
     id: "StoryView.HoursCard.compare.iss",
     defaultMessage:
-      "That's {days, plural, one {# full day} other {# full days}}. Meanwhile, the ISS circled the Earth {count, plural, one {once} other {# times}}.",
+      "That's {days, plural, one {#\u00a0full day} other {#\u00a0full days}}. Meanwhile, the ISS circled the Earth {count, plural, one {once} other {#\u00a0times}}.",
   },
   transSiberian: {
     id: "StoryView.HoursCard.compare.transSiberian",
     defaultMessage:
-      "That's {days, plural, one {# full day} other {# full days}}, enough to ride the Trans-Siberian from Moscow to Vladivostok {count, plural, one {once} other {# times}}.",
+      "That's {days, plural, one {#\u00a0full day} other {#\u00a0full days}}, enough to ride the Trans-Siberian from Moscow to Vladivostok {count, plural, one {once} other {#\u00a0times}}.",
   },
 });
 
@@ -82,7 +82,9 @@ function DaysNote({ days, minutes }: DaysNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.HoursCard.note"
-        defaultMessage="That's {days, plural, one {# full day} other {# full days}}."
+        defaultMessage={
+          "That's {days, plural, one {#\u00a0full day} other {#\u00a0full days}}."
+        }
         values={{ days }}
       />
     );
@@ -113,7 +115,7 @@ export default function HoursCard({ minutes }: HoursCardProps) {
       kicker={
         <FormattedMessage
           id="StoryView.HoursCard.kicker"
-          defaultMessage="Play time"
+          defaultMessage="Total play time"
         />
       }
       value={formatHours(minutes)}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import GameThumbnail from "@/components/views/StoryView/components/card/GameThumbnail";
 import type { Game } from "@/data/model";
+import type { Chapter } from "@/types/chapters";
 
 export interface ListEntry {
   key: string | number;
@@ -13,10 +14,12 @@ export interface ListEntry {
 }
 
 interface ListRowProps extends Omit<ListEntry, "key"> {
+  chapter: Chapter;
   rank?: number;
 }
 
 export default function ListRow({
+  chapter,
   rank,
   game,
   title,
@@ -31,7 +34,13 @@ export default function ListRow({
           {rank}
         </span>
       )}
-      {game && <GameThumbnail game={game} className="size-12 text-lead" />}
+      {game && (
+        <GameThumbnail
+          game={game}
+          chapter={chapter}
+          className="size-12 text-lead"
+        />
+      )}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="line-clamp-2 text-body/snug font-bold hyphens-auto">
           {title}

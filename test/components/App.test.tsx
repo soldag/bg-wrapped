@@ -51,7 +51,8 @@ const rawExport = createRawExport({
       urlImage: "https://cf.geekdo-images.com/image.png",
     }),
   ],
-  plays: Array(3)
+  // Enough wins in a row for a card with covers.
+  plays: Array(5)
     .keys()
     .map((index) => createDuel(10, `2026-02-0${index + 1}`, ME, 2))
     .toArray(),

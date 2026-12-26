@@ -3,19 +3,22 @@ import { getYearPlays } from "@/stats/context";
 import type { StatFn } from "@/stats/types";
 import { getMonth } from "@/utils/date";
 
+/** Half the year, so the game really went with the user through it. */
+const MIN_MONTHS = 6;
+
 export interface Loyal {
   gameId: number;
   months: number;
   plays: number;
 }
 
-/** The game played in the most months of the year. */
+/** The game played in the most months of the year, from six months on. */
 export const computeLoyal: StatFn<Loyal> = (dataset, year, subjectId) => {
   const byGame = Map.groupBy(
     getYearPlays(dataset, year, subjectId),
     (play) => play.gameId,
   );
-  const ranked = byGame
+  const [top] = byGame
     .entries()
     .map(([gameId, plays]) => ({
       gameId,
@@ -29,5 +32,5 @@ export const computeLoyal: StatFn<Loyal> = (dataset, year, subjectId) => {
         b.plays - a.plays ||
         compareGames(dataset, a.gameId, b.gameId),
     );
-  return ranked[0] ?? null;
+  return top && top.months >= MIN_MONTHS ? top : null;
 };

@@ -9,7 +9,7 @@ import { Chapter } from "@/types/chapters";
 
 const HEADLINE_MESSAGE = defineMessage({
   id: "StoryView.WinStreakCard.headline",
-  defaultMessage: "wins in a row",
+  defaultMessage: "wins in a row, your longest streak",
 });
 
 interface StreakEndNoteProps {
@@ -18,13 +18,14 @@ interface StreakEndNoteProps {
 
 function StreakEndNote({ endedBy }: StreakEndNoteProps) {
   const intl = useIntl();
-  const { getGame, getPlayer } = useStory();
+  const { stats, getGame, getPlayer } = useStory();
 
   if (!endedBy) {
     return (
       <FormattedMessage
         id="StoryView.WinStreakCard.unbroken"
-        defaultMessage="Nobody stopped you after that."
+        defaultMessage="Nobody broke this streak in {year}."
+        values={{ year: stats.year }}
       />
     );
   }
@@ -34,7 +35,7 @@ function StreakEndNote({ endedBy }: StreakEndNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.WinStreakCard.endedByCoop"
-        defaultMessage="A co-op loss at «{game}» ended the streak."
+        defaultMessage="Then you lost to «{game}» together."
         values={{ game }}
       />
     );
@@ -45,7 +46,7 @@ function StreakEndNote({ endedBy }: StreakEndNoteProps) {
     return (
       <FormattedMessage
         id="StoryView.WinStreakCard.endedBy"
-        defaultMessage="{names} ended the streak at «{game}»."
+        defaultMessage="Then {names} came along and beat you at «{game}»."
         values={{ names: intl.formatList(names), count: names.length, game }}
       />
     );
@@ -54,7 +55,7 @@ function StreakEndNote({ endedBy }: StreakEndNoteProps) {
   return (
     <FormattedMessage
       id="StoryView.WinStreakCard.endedByLoss"
-      defaultMessage="A loss at «{game}» ended the streak."
+      defaultMessage="Then you lost at «{game}»."
       values={{ game }}
     />
   );
@@ -75,7 +76,7 @@ export default function WinStreakCard({ streak }: WinStreakCardProps) {
       kicker={
         <FormattedMessage
           id="StoryView.WinStreakCard.kicker"
-          defaultMessage="Win streak"
+          defaultMessage="Longest win streak"
         />
       }
       length={streak.length}
