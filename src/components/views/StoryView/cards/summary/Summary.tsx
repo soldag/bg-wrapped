@@ -7,7 +7,7 @@ import type { SummaryControls } from "@/components/views/StoryView/components/St
 import { useStory } from "@/components/views/StoryView/contexts/StoryContext";
 import { getStaggerStyle } from "@/components/views/StoryView/utils/styles";
 import { useFittingScale } from "@/hooks/useFittingScale";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useHasMouse } from "@/hooks/useHasMouse";
 import { useTimeout } from "@/hooks/useTimeout";
 import { downloadImage, renderImage, shareImage } from "@/utils/shareImage";
 
@@ -40,7 +40,7 @@ export default function Summary({ controls }: SummaryProps) {
   const renderedRef = useRef<Promise<Blob> | null>(null);
   const [isSharing, setIsSharing] = useState(false);
   // Mouse devices: their share sheets rarely offer social apps, so save instead.
-  const hasMouse = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const hasMouse = useHasMouse();
 
   useTimeout(() => {
     const element = imageRef.current;

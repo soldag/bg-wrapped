@@ -7,7 +7,7 @@ Lets the user load their full BGStats JSON export locally in the browser, turns 
 ## Requirements
 
 ### Requirement: Local file loading
-The system SHALL let the user load a BGStats export file (`.json`) by file picker or drag and drop. The file contents SHALL be processed only in the browser and SHALL NOT be sent to any server. The only external requests SHALL be game cover images from the URLs in the export, sent once the user starts a review, which reveal to the BoardGameGeek image CDN which covers the review contains.
+The system SHALL let the user load a BGStats export file (`.json`) by file picker or drag and drop. The start screen SHALL explain in three numbered steps how to export the file from BG Stats and choose it, and SHALL mention drag and drop only on devices with a mouse or trackpad. The file contents SHALL be processed only in the browser and SHALL NOT be sent to any server. The only external requests SHALL be game cover images from the URLs in the export, sent once the user starts a review, which reveal to the BoardGameGeek image CDN which covers the review contains.
 
 #### Scenario: Valid export loaded
 - **WHEN** the user selects a valid BGStats export file
